@@ -1,0 +1,209 @@
+\chapter{OpenBench安装与配置指南}\label{OpenBench安装与配置指南}
+
+本附录给出当前 OpenBench 的最小安装、检查和运行流程。正文第~\ref{OpenBench评估系统} 章解释平台如何工作，本附录主要关注如何把环境、数据和 \texttt{openbench.yaml} 准备到可以运行的状态。命令示例按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。若安装的是更新版本，应以 \texttt{openbench --help} 和发行说明为准。
+
+\section{环境要求与推荐安装}
+
+OpenBench 当前要求 Python 3.10 及以上版本。日常使用建议创建独立虚拟环境，避免与模式后处理脚本或系统 Python 混用。
+
+\subsection{使用 \texttt{venv} 和 \texttt{pip} 安装}
+
+最直接的安装方式如下。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install colm-openbench
+\end{lstlisting}
+
+安装完成后先运行自检，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench smoke-test
+\end{lstlisting}
+
+若希望用内置样例完整跑一遍评估、绘图和报告生成，可执行。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench smoke-test --run
+\end{lstlisting}
+
+\subsection{可选功能依赖}
+
+OpenBench 的基础安装已经包含命令行评估、统计、绘图和 HTML 报告。以下可选依赖只在特定场景需要，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+pip install "colm-openbench[gui]"     # GUI 图形界面
+pip install "colm-openbench[remote]"  # GUI 中的 SSH 远程运行
+pip install "colm-openbench[report]"  # PDF 报告相关依赖
+pip install "colm-openbench[all]"     # 安装全部可选功能
+\end{lstlisting}
+
+如果机器上 Cartopy、NetCDF、PROJ 等地理依赖安装困难，官方推荐先用 conda-forge/mamba 准备科学计算栈，再用 pip 安装 OpenBench，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+mamba create -n openbench -c conda-forge python=3.12 cartopy netcdf4
+mamba activate openbench
+pip install colm-openbench
+\end{lstlisting}
+
+如果 conda-forge 尚未提供与你正在使用的 OpenBench 发行版对应的包，教材中的稳定建议是优先使用 \texttt{pip install colm-openbench}，需要 geospatial 库时再用 conda-forge 解决底层依赖。
+
+\subsection{源码开发安装}
+
+如果需要修改 OpenBench 源码、添加指标或调试 registry，可从源码安装，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+git clone https://github.com/CoLM-SYSU/OpenBench.git
+cd OpenBench
+python -m pip install -e ".[dev]"
+openbench smoke-test
+\end{lstlisting}
+
+源码开发安装只适合开发者。普通评估用户不应为了运行一个案例而修改源码目录。
+
+\section{Cartopy 底图与离线环境}\label{sec:naturalearth}
+
+绘制地图类图表时，Cartopy 可能需要 Natural Earth 底图。联网工作站通常会按 Cartopy 机制自动缓存。无外网的集群计算节点则可能在绘图阶段失败。稳妥做法是在可联网环境中按 Cartopy 官方说明准备共享缓存目录，并在运行 OpenBench 的作业脚本中设置同一个 \texttt{CARTOPY\_DATA\_DIR}。如果只生成不含地图底图的表格或分布图，该步骤不是必需的。
+
+\section{最小运行流程}
+
+安装通过后，从空目录开始建立一个评估项目，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+mkdir et_demo
+cd et_demo
+openbench init
+openbench check openbench.yaml
+openbench run openbench.yaml
+\end{lstlisting}
+
+\texttt{openbench init} 会交互式生成配置。正式运行前应执行 \texttt{openbench check openbench.yaml}，它会检查 YAML 结构、参照数据、模拟数据、变量映射和常见路径问题。运行结果默认写入 \path{output/<project_name>/}，其中 \path{reports/report.html} 是最适合首先阅读的入口。
+
+修改配置后重复运行即可复用缓存，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench run openbench.yaml
+\end{lstlisting}
+
+如果需要完整重算，使用，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench run openbench.yaml --force
+\end{lstlisting}
+
+\section{数据准备原则}
+
+OpenBench 不会随软件包分发用户的参照数据和模式输出。用户需要在本地准备两类目录，参照数据根目录和模拟数据根目录。配置文件中的 \path{reference.data_root} 指向参照数据根目录。\path{simulation.<label>.root_dir} 指向某个模式实验输出目录。
+
+建议把配置、参照数据、模拟输出和归档结果分开管理。一个最小项目可按如下方式组织，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+et_demo/
+  openbench.yaml
+  output/                    # OpenBench 写出结果与 run.log
+
+/data/OpenBench/reference/Grid/LowRes/
+  GLEAM_v4.2a_LowRes/
+  FLUXCOM_LowRes/
+
+/data/OpenBench/simulation/
+  colm2024_control/
+  colm2024_new_scheme/
+\end{lstlisting}
+
+其中 \path{et_demo/openbench.yaml} 记录本次评估设计，\path{/data/OpenBench/reference} 作为 \path{reference.data_root}，每个模拟实验目录作为一个 \path{simulation.<label>.root_dir}。目录名应使用 \texttt{reference registry} 中的条目名，例如 \path{FLUXCOM_LowRes} 而不是 \path{FLUXCOM}，后者不是有效条目。OpenBench 自身的运行日志写在 \path{output/<project_name>/run.log}，不会在项目根目录另建 \path{logs/}；若需要保存作业调度系统的日志，可自行增设目录并与之区分。不要为了某次评估临时改动原始数据目录。需要改变评估对象时，应修改 \texttt{openbench.yaml} 或注册新的 \texttt{profile}。
+
+\subsection{参照数据}
+
+优先使用 OpenBench 已知的 \texttt{reference registry} 名称，而不是在配置里手写任意数据集名。准备数据后可先扫描，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref list
+openbench ref show GLEAM_v4.2a_LowRes
+openbench ref scan /data/Reference
+\end{lstlisting}
+
+如果某个本地参照数据没有收录，应先注册 \texttt{profile}，再在 \texttt{openbench.yaml} 中引用它。注册和扩展细节见附录~\ref{扩展OpenBench的方法与技巧}。
+
+\subsection{模拟数据}
+
+模拟数据建议按实验独立存放，并保持文件命名规则稳定。对已有模式 \texttt{profile}，例如 CoLM2024、CLM5、NoahMP5 或 VIC5，配置中只需要给出 profile 名称、根目录和必要的文件名前后缀。对未知模式，应先查询或创建 model profile，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model list
+openbench model show CoLM2024
+openbench model validate CoLM2024
+openbench sim scan /data/Simulation/CoLM2024
+\end{lstlisting}
+
+当 \texttt{profile} 中的变量名与本次模式输出不完全一致时，可在 \path{simulation.<label>.variables} 下局部覆盖，而不必复制整个 \texttt{profile}。
+
+\section{\texttt{openbench.yaml} 的最小检查清单}
+
+附录~\ref{openbench.yaml完整配置模板} 给出完整模板。正式运行前，至少检查以下项目，
+
+\begin{enumerate}
+\item \texttt{project.name} 是否是简单项目名，\texttt{project.output\_dir} 是否可写。
+\item \texttt{project.years} 是否落在参照数据和模拟数据共同覆盖的时间范围内。
+\item \path{project.tim_res}、\path{project.grid_res}、\path{project.weight} 和 \path{project.unified_mask} 是否与实验设计一致。
+\item \texttt{evaluation.variables} 是否使用 OpenBench 标准变量名。
+\item \path{reference.data_root} 是否存在。每个变量绑定的数据源是否能被 \texttt{ref show} 查询到。
+\item \texttt{simulation} 下是否直接列出实验标签，并为每个实验指定 \texttt{model} 和 \texttt{root\_dir}。
+\item 每个模拟条目是否有 \texttt{model} 与 \texttt{root\_dir}，必要时是否给出 \texttt{prefix}、\texttt{suffix} 或变量覆盖。
+\item \texttt{metrics}、\texttt{scores}、\texttt{comparison.items} 和 \texttt{statistics.items} 是否只包含当前 OpenBench 支持的名称。
+\item 配置中是否含有当前版本尚未开放的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics} 八个顶层块（\texttt{options} 作为 \texttt{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。
+\item 论文级评估是否设置 \texttt{project.strict\_reference: true}，把参照数据低置信度来源标记从警告升级为错误。
+\end{enumerate}
+
+\section{集群与批处理运行}
+
+在集群上运行 OpenBench 有两种常见方式。最简单、最可复现的方式是在集群环境中直接安装 OpenBench，并通过作业脚本执行命令行。GUI 远程运行适合交互式项目配置和运行状态查看，但不是批量评估的首选。
+
+Slurm 作业脚本示例，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+#!/bin/bash
+#SBATCH -J openbench
+#SBATCH -N 1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH -t 04:00:00
+#SBATCH -o openbench_%j.log
+
+source ~/openbench-env/bin/activate
+export CARTOPY_DATA_DIR=/shared/cartopy
+
+openbench check openbench.yaml
+openbench run openbench.yaml --cores 16
+\end{lstlisting}
+
+文件锁不能代替并发写入控制，不应为了规避共享文件系统问题而默认设置 \path{HDF5_USE_FILE_LOCKING=FALSE}。只有在输入只读、每个任务使用独立输出目录、没有并发写者，并且集群管理员已确认文件系统兼容性时，才可按站点规范调整该变量。若节点内存有限，应减少 \texttt{--cores}，或在 \texttt{project.dask} 中配置更明确的 \texttt{worker} 数量和内存限制。
+
+\section{常见安装与运行问题}
+
+表~\ref{tab:openbench_install_faq} 汇总了 OpenBench 初次运行时的常见问题与处理建议。
+
+\begin{table}[!htbp]
+\centering
+\caption{OpenBench 初次运行常见问题}
+\label{tab:openbench_install_faq}
+\small
+\begin{tabular}{p{0.28\textwidth}p{0.58\textwidth}}
+\hline
+现象 & 处理建议 \\
+\hline
+\texttt{openbench} 命令不存在 & 确认虚拟环境已激活，并用 \texttt{python -m pip show colm-openbench} 检查是否安装到当前环境 \\
+\texttt{Cartopy} 或 \texttt{PROJ} 安装失败 & 用 \texttt{conda-forge} 安装 \texttt{cartopy}、\texttt{netcdf4} 等底层依赖，再用 \texttt{pip} 安装 OpenBench \\
+\texttt{check} 找不到参照数据 & 核对 \texttt{reference.data\_root}，再用 \texttt{openbench ref scan} 检查目录组织 \\
+\texttt{check} 找不到模拟变量 & 用 \texttt{openbench model show <model>} 核对 \texttt{profile}，必要时在 \path{simulation.<label>.variables} 覆盖变量名 \\
+地图绘制失败 & 在联网环境提前准备 \texttt{CARTOPY\_DATA\_DIR}，并在集群作业中导出该环境变量 \\
+重跑结果没有变化 & 检查是否命中缓存。需要完整重算时使用 \texttt{openbench run openbench.yaml --force} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{归档建议}
+
+一次正式评估完成后，应把运行配置、日志、版本、报告和关键图表放入同一归档目录。OpenBench 评估至少应保存 \texttt{openbench.yaml}、\path{reports/report.html}、OpenBench 版本号、参照数据版本、模式版本，以及所用 \texttt{metrics/scores} 列表与参数设置（如 \texttt{MFM、KGE/KGESS}），避免后续无法复现实验含义。

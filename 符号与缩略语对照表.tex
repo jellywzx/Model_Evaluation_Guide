@@ -1,0 +1,119 @@
+\chapter*{符号与缩略语对照表}
+\addcontentsline{toc}{chapter}{符号与缩略语对照表}
+\markboth{符号与缩略语对照表}{符号与缩略语对照表}
+
+本表汇总全书常用的缩略语、指标符号及其英文全称与中文含义，供查阅。各指标的完整数学定义见附录~\ref{评估指标公式详解}，常用数据集清单见附录~\ref{常用数据集来源与特性}，物理量的单位、正方向和时间语义见附录~\ref{物理量单位与守恒约定}。
+
+\begingroup
+\small
+\setlength{\LTpre}{0pt}
+\begin{longtable}{@{}>{\bfseries}p{2.6cm}p{6.6cm}p{5.6cm}@{}}
+\toprule
+缩写/符号 & 英文全称 & 中文含义 \\
+\midrule
+\endfirsthead
+
+\toprule
+缩写/符号 & 英文全称 & 中文含义 \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\multicolumn{3}{@{}l}{\textit{模式、平台与数据}} \\
+\midrule
+CoLM        & Common Land Model                                   & 通用陆面模式 \\
+CLM         & Community Land Model                                 & 公共陆面模式 \\
+LSM         & Land Surface Model                                   & 陆面模式 \\
+ESM         & Earth System Model                                   & 地球系统模式 \\
+OpenBench   & Open Benchmarking System                             & 本书示例的标准化评估平台 \\
+ILAMB       & International Land Model Benchmarking                 & 国际陆面模式基准评估系统 \\
+ESMValTool  & Earth System Model Evaluation Tool                   & 地球系统模式评估工具 \\
+PLUMBER     & Land surface model benchmarking project              & 站点通量基准比较计划 \\
+FLUXNET     & Global eddy-covariance flux tower network            & 全球通量塔观测网络 \\
+GRDC        & Global Runoff Data Centre                            & 全球径流数据中心 \\
+ERA5        & ECMWF Reanalysis v5                                  & 第五代欧洲中期再分析资料 \\
+IGBP        & International Geosphere--Biosphere Programme          & 国际地圈生物圈计划（土地覆盖分类） \\
+PFT         & Plant Functional Type                                & 植物功能型 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{通量与状态变量}} \\
+\midrule
+ET          & Evapotranspiration                                  & 蒸散发 \\
+LH          & Latent Heat flux                                    & 潜热通量 \\
+SH          & Sensible Heat flux                                  & 感热通量 \\
+$\boldsymbol{R_n}$ & Net Radiation                                 & 净辐射 \\
+GPP         & Gross Primary Productivity                           & 总初级生产力 \\
+NPP         & Net Primary Productivity                             & 净初级生产力 \\
+NEE         & Net Ecosystem Exchange                              & 净生态系统碳交换 \\
+LAI         & Leaf Area Index                                     & 叶面积指数 \\
+SM          & Soil Moisture                                       & 土壤湿度 \\
+SWE         & Snow Water Equivalent                               & 雪水当量 \\
+TWS(C)      & Terrestrial Water Storage (Change)                  & 陆地水储量（变化） \\
+VPD         & Vapor Pressure Deficit                              & 水汽压亏缺（饱和水汽压减实际水汽压） \\
+EF          & Evaporative Fraction, LE/(H+LE)                     & 蒸发比 \\
+$\boldsymbol{\beta}$ & Bowen Ratio, H/LE                           & 波文比 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{误差与量级指标}} \\
+\midrule
+BIAS        & Bias                                                & 偏差 \\
+PBIAS       & Percent Bias                                        & 百分比偏差（历史别名 PC\_BIAS） \\
+APB         & Absolute Percent Bias                               & 绝对百分比偏差 \\
+MAE         & Mean Absolute Error                                 & 平均绝对误差 \\
+NMAE        & Normalized Mean Absolute Error                      & 归一化平均绝对误差 \\
+MSE         & Mean Square Error                                   & 均方误差 \\
+RMSE        & Root Mean Square Error                              & 均方根误差 \\
+ubRMSE      & Unbiased Root Mean Square Error                     & 无偏均方根误差 \\
+NRMSE       & Normalized Root Mean Square Error                   & 归一化均方根误差 \\
+CRMSD       & Centered Root Mean Square Difference                & 中心化均方根差 \\
+RSR         & RMSE--Standard Deviation Ratio                      & 均方根误差与参照标准差之比 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{相关、效率与综合指标}} \\
+\midrule
+$\boldsymbol{r}$ & (Pearson) Correlation Coefficient               & 相关系数 \\
+$\boldsymbol{R^2}$ & Coefficient of Determination                  & 决定系数 \\
+NSE         & Nash--Sutcliffe Efficiency                          & 纳什效率系数 \\
+LNSE        & Log Nash--Sutcliffe Efficiency                      & 对数纳什效率系数 \\
+KGE         & Kling--Gupta Efficiency                             & Kling--Gupta 效率系数 \\
+KGESS       & Standardized Kling--Gupta Efficiency                & 标准化 KGE \\
+mKGE        & Modified Kling--Gupta Efficiency                    & 改进 KGE \\
+IA          & Index of Agreement                                  & 一致性指数 \\
+CP          & Coefficient of Persistence                          & 持久性系数 \\
+MFM         & Model Fidelity Metric                               & 模式保真度指标 \\
+SMPI        & Single Model Performance Index                      & 单模式性能指数 \\
+IPE         & Ideal Point Error score                             & 理想点误差分数 \\
+TSS         & Taylor Skill Score                                  & 泰勒技巧评分 \\
+SS          & Skill Score                                         & 技巧评分 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{概率、分类与极端事件指标}} \\
+\midrule
+CRPS        & Continuous Ranked Probability Score                 & 连续分级概率评分 \\
+BS          & Brier Score                                         & 布莱尔评分 \\
+POD         & Probability of Detection                            & 命中率 \\
+FAR         & False Alarm Ratio                                   & 空报率 \\
+CSI         & Critical Success Index                              & 临界成功指数 \\
+HSS         & Heidke Skill Score                                  & 海德克技巧评分 \\
+ROC/AUC     & Receiver Operating Characteristic / Area Under Curve & 受试者工作特征曲线/曲线下面积 \\
+FDC         & Flow Duration Curve                                 & 流量历时曲线 \\
+GEV         & Generalized Extreme Value distribution              & 广义极值分布 \\
+GPD         & Generalized Pareto Distribution                     & 广义帕累托分布 \\
+p-factor    & Coverage of the uncertainty bounds                  & 不确定性范围的参照覆盖率 \\
+R-factor    & Width of the uncertainty bounds / $\sigma_O$        & 不确定性带宽（相对参照标准差） \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{方法与不确定性}} \\
+\midrule
+QC          & Quality Control                                     & 质量控制 \\
+UQ          & Uncertainty Quantification                          & 不确定性量化 \\
+LHS         & Latin Hypercube Sampling                            & 拉丁超立方采样 \\
+MCMC        & Markov Chain Monte Carlo                            & 马尔可夫链蒙特卡洛 \\
+GLUE        & Generalized Likelihood Uncertainty Estimation       & 广义似然不确定性估计 \\
+EC          & Emergent Constraints                                & 涌现约束 \\
+KL          & Kullback--Leibler Divergence                        & KL 散度（相对熵） \\
+Spin-up     & Model spin-up                                       & 模式预热 \\
+\end{longtable}
+\endgroup

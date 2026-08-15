@@ -1,0 +1,226 @@
+\chapter{OpenBench扩展速查}\label{扩展OpenBench的方法与技巧}
+
+本附录面向已经能运行基础案例的读者。扩展 OpenBench 时，优先考虑配置和注册机制，最后才修改源码。这样做的好处是，评估项目仍可通过 \texttt{openbench check} 检查，配置仍可复查和复现。本附录命令按 \texttt{colm-openbench \OpenBenchVersion} 核对。实际使用时请先运行 \texttt{openbench <command> --help} 确认本地版本的参数。
+
+\section{扩展前的基本原则}
+
+\begin{enumerate}
+\item 能用 \texttt{openbench.yaml} 局部覆盖变量名、单位、文件前缀和后缀时，不创建新 \texttt{profile}。
+\item 能用 \texttt{openbench ref register} 或 \texttt{openbench model register} 注册时，不修改源码。
+\item 只有新指标、新评分、新统计方法、新图表或特殊滤镜无法通过配置表达时，才进入代码级扩展。
+\item 每次扩展后都运行 \texttt{openbench check} 和一个小范围 \texttt{openbench run}，不要直接投入长时间批量实验。
+\end{enumerate}
+
+\section{注册和管理参照数据}
+
+Reference registry 描述参照数据如何被 OpenBench 识别和读取。常用查询命令如下。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref list
+openbench ref list --variable Evapotranspiration
+openbench ref show GLEAM_v4.2a_LowRes
+openbench ref path GLEAM_v4.2a_LowRes
+\end{lstlisting}
+
+如果本地参照数据目录遵循 OpenBench 约定，可先扫描，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref scan /data/Reference --dry-run
+openbench ref scan /data/Reference --auto
+\end{lstlisting}
+
+扫描适合批量登记目录中已有的数据。对于单个新数据集，可直接注册，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref register MyET \
+  --root-dir /data/Reference/MyET \
+  --data-type grid \
+  --tim-res Month \
+  --grid-res 0.5 \
+  --years 2001 2020 \
+  --category Water \
+  -v "Evapotranspiration:ET:mm day-1"
+\end{lstlisting}
+
+对于新数据集包含多个变量，可直接注册多个变量，使用\texttt{sub\_dir}进行区分数据集所在位置，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+	openbench ref register MyET \
+	--root-dir /data/Reference/MyET \
+	--data-type grid \
+	--tim-res Month \
+	--grid-res 0.5 \
+	--years 2001 2020 \
+	--category Water \
+	-v 'Evapotranspiration name=E unit="mm day-1" sub_dir=Water/Evapotranspiration/Mytest prefix=E_ suffix=_Mytest' \
+	v 'Transpiration name=Et unit="mm day-1" sub_dir=Water/Transpiration/Mytest prefix=Et_ suffix=_Mytest'
+\end{lstlisting}
+
+对站点数据，需要提供站点列表。若站点 NetCDF 中包含站点编号、经纬度和时间信息，可尝试自动生成列表，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref generate-station-list /data/Reference/PLUMBER2 -o station_list.csv
+openbench ref register MyFluxSites \
+  --root-dir /data/Reference/MyFluxSites \
+  --data-type stn \
+  --tim-res Day \
+  --fulllist /data/Reference/MyFluxSites/station_list.csv \
+  -v "Latent_Heat:Qle:W m-2"
+\end{lstlisting}
+
+若多个分辨率版本共享同一组变量映射，可注册 reference profile，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench ref register-profile MyET \
+  --tim-res Month \
+  --category Water \
+  -v "Evapotranspiration:ET:mm day-1"
+\end{lstlisting}
+
+\section{注册或调整模式 profile}
+
+Model profile 描述某个模式输出中的标准变量名、实际 NetCDF 变量名、单位、时间分辨率和数据类型。查询已有 profile，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model list
+openbench model show CoLM2024
+openbench model status
+openbench model validate CoLM2024
+\end{lstlisting}
+
+注册新模式 profile 的最小示例，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model register MyModel \
+  --data-type grid \
+  --grid-res 0.5 \
+  --tim-res Month \
+  --description "Monthly land model output" \
+  -v "Evapotranspiration:ET:mm day-1" \
+  -v "Latent_Heat:Qle:W m-2"
+\end{lstlisting}
+
+如果已有 profile 只缺少一个变量，可直接更新，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model register CoLM2024 \
+  -v "Snow_Depth:f_snowdp:m"
+\end{lstlisting}
+
+如果 profile 某一变量并未直接由模式输出，可直接通过派生变量添加，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+	openbench model register CoLM2024 \
+	--var-attr "Net_Radiation:compute=ds['FSDS']-ds['FSR']"
+
+	# 单步计算
+	compute: "ds['f_xy_rain'] + ds['f_xy_snow']"
+	
+	# 多步计算：分号分隔，最后一个表达式是结果
+	compute: "total = ds['a'] + ds['b']; total / 100"
+	
+	# 条件分支
+	compute: "ds['x'] if 'x' in ds else ds['y']"
+\end{lstlisting}
+
+如果 profile 某一变量出错，可直接删除，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+	openbench model remove-var CoLM2024 Snow_Depth
+\end{lstlisting}
+
+如果某个变量有备用变量名或需要单位换算，可添加 fallback，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model register CoLM2024 \
+  -v "Gross_Primary_Productivity:f_gpp:g m-2 s-1" \
+  -f "Gross_Primary_Productivity:f_assim:mol m-2 s-1:value * 12.011"
+\end{lstlisting}
+
+profile 写好后，应立即运行，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench model validate CoLM2024
+openbench model show CoLM2024
+\end{lstlisting}
+
+\section{扫描模拟数据并生成配置片段}
+
+当一个目录下有多个实验或多个站点文件时，手工填写 \texttt{simulation} 容易出错。可以用扫描命令先生成配置片段，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench sim scan /data/Simulation --dry-run
+openbench sim scan /data/Simulation --model auto 
+openbench sim scan /data/Simulation \
+  --model CoLM2024 \
+  --output sims.yaml \
+  --report sim_scan_report.yaml \
+  --auto
+\end{lstlisting}
+
+生成的 \texttt{sims.yaml} 可在主配置中通过 \texttt{!include} 引入，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+simulation: !include sims.yaml
+\end{lstlisting}
+
+扫描结果不是最终结论。仍需人工检查每个实验标签、模式 profile、\texttt{root\_dir}、文件名前后缀、时间分辨率和变量覆盖。
+
+\section{添加指标、评分、统计模块与图表}
+
+代码级扩展应尽量小，并且要有可运行小案例验证。常见入口如下。
+
+\begin{itemize}
+\item 指标，入口文件为 \texttt{openbench/core/metrics.py}，在 \texttt{metrics} 类中新增方法。适合新增 MFM 分量、极端事件误差、分位数误差等逐对计算指标。
+\item 评分，入口文件为 \texttt{openbench/core/scores.py}，适合把原始指标归一化为 0 到 1 的 skill score。
+\item 统计模块，入口为 \texttt{openbench/core/statistics/} 下的 \texttt{stat\_*.py} 文件。新增模块后还要在 \texttt{openbench/core/statistics/\_\_init\_\_.py} 中注册，适合趋势检验、相关分析、不确定性估计或函数响应。
+\item 比较图表，入口为 \path{openbench/visualization/} 下的 \texttt{Fig\_*.py}，并通过 \path{openbench/visualization/__init__.py}、\texttt{only\_drawing.py} 和 \path{openbench/core/comparison.py} 接入，适合新增跨模式、跨参照数据或分类分组图表。
+\item 自定义滤镜，入口目录为 \texttt{openbench/data/custom/}，适合对特定数据集做质量控制、时间轴修正、站点筛选或变量派生。
+\end{itemize}
+
+新增指标时，至少要回答四个问题，输入是网格数据还是站点数据，是否需要时间维度，缺测值如何处理，输出的数值范围和最佳方向是什么。新增评分时，还要明确归一化公式和边界行为。新增图表时，应先确认现有 Taylor、Target、HeatMap、Ridgeline、Portrait 或 Parallel Coordinates 是否已经能表达结论，避免为单个案例增加难以维护的专用图。
+
+\section{自定义滤镜与特殊数据处理}
+
+当数据存在特殊时间轴、变量派生或质量控制规则时，可以通过自定义滤镜处理，而不是在评估前手工生成不可追踪的临时文件。典型场景包括以下内容。把多个通量变量合成为净辐射。修正某个模式输出的时间戳。剔除特定质量标记的站点观测。或把数据源中的非标准变量名映射为 OpenBench 标准变量。
+
+滤镜应只做数据读取后的必要修正，不应隐藏实验设计决定。例如，“只评估干旱区站点”应写入研究设计和配置说明，而不是悄悄写在滤镜内部。滤镜改变了样本集合时，应在报告中说明规则。
+
+\section{缓存、重算与可复现归档}\label{sec:dev-cache}
+
+OpenBench 有两类常见缓存。第一类是评估任务缓存，索引通常位于输出目录内的 \texttt{.openbench\_cache.json}。第二类是守恒重网格权重缓存，可通过 CLI 查看或清理，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench cache status --regrid
+openbench cache status --regrid --json
+openbench cache clear --regrid --yes
+\end{lstlisting}
+
+缓存可以节省大量时间，但正式归档时应记录是否完整重算。若对输入数据、指标实现或变量映射做了实质修改，建议至少运行一次，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench run openbench.yaml --force --dump-config
+\end{lstlisting}
+
+对论文级结果，建议额外保存 \texttt{openbench check} 输出、\texttt{--dump-config} 写入 \path{output/<project_name>/debug/} 的五个中间配置文件（\path{runner_config.yaml}、\path{main_nl.yaml}、\path{ref_nml.yaml}、\path{sim_nml.yaml} 和 \path{fig_nml.yaml}）、平台自动生成的 \path{run_manifest.json}，以及任何本地 profile 或滤镜文件，以便未来审查默认值和路径解析。
+
+\section{扩展后的验收流程}
+
+无论扩展的是新参照数据、新模式 \texttt{profile} 还是新指标，都应按以下顺序验收，
+
+\begin{enumerate}
+\item 用 \texttt{openbench ref show} 或 \texttt{openbench model show} 确认注册项可见。
+\item 用 \texttt{openbench check openbench.yaml} 确认配置和数据可解析。
+\item 把评估范围缩小到一个变量、一个模式、一个参照数据和很短时间窗，运行一次小案例。
+\item 检查输出表格、图表和日志，确认单位、时间范围、空间范围和有效样本数符合预期。
+\item 扩大到正式实验前，记录扩展内容和检查结果。
+\end{enumerate}
+
+最小验收命令如下。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench check openbench.yaml
+openbench run openbench.yaml --variable Evapotranspiration
+\end{lstlisting}
+
+这一流程看似繁琐，但比在完整评估结束后才发现变量单位、路径或 profile 错误要便宜得多。

@@ -1,0 +1,1076 @@
+\chapter{评估指标公式详解}\label{评估指标公式详解}
+
+
+本附录作为公式和查表材料使用，保留本书正文重点覆盖指标的定义、计算公式、简要说明和参考文献。指标的理论解释、适用范围和组合策略见第~\ref{评估指标}~章。不同软件平台可能只实现其中一部分指标，且同名指标在量纲、归一化分母和缺测处理上可能不同。涉及 OpenBench 平台输出时，本附录以 \texttt{colm-openbench \OpenBenchVersion} 的实现为准，并把理论写法与平台实现分开说明。除非另有说明，公式中的 $S_i$ 表示模拟值，$O_i$ 表示参照值。参照值可以来自站点观测、遥感、再分析或融合产品，不能被简单等同于无误差真值。
+
+\section{使用说明与选择索引}
+
+\subsection{公式覆盖说明}\label{公式覆盖说明}
+
+本附录不承诺收录所有可能指标和全部软件变体，而是覆盖本手册正文中用于解释和复核的核心公式。TSS、CRPS、Brier Score、POD、FAR、ROC/AUC、GEV/GPD、Mann-Kendall 检验和 Sen 斜率属于必须说明边界的指标或方法：TSS、POD、FAR、Brier Score、CRPS 和 Mann-Kendall/Sen 在本附录给出可复核定义；ROC/AUC、GEV/GPD 属于曲线或分布族方法，本附录给出标准构造和报告要点。极端事件变化、排名稳定性和简单归因投影不作为单一标准公式承诺，应按正文要求分项报告。
+
+\subsection{指标适用性综合推荐表}\label{指标适用性综合推荐表}
+
+按预测量类型选择指标时，可先查表~\ref{tab:metric_task_map}。本附录用于查阅公式、平台计算差异、适用条件和特殊情况处理，不再重复指标推荐表。具体选择方法见第~\ref{按预测量类型细化指标组合}~节。
+
+\subsection{指标相似性与冗余判断}\label{指标相似性与冗余判断}
+
+指标越多不等于证据越强。若两个指标对同一批格点、流域或站点给出几乎相同的排序，它们往往只是在重复表达同一类信息。一个简单的检查办法，是先把每个指标值转换为分位等级，再比较测试指标与基准指标之间的排序差异。若分位等级记为 $q_i$，样本数为 $N$，每个样本的等级范围为 1 到 10，则形态相似性可写为
+\begin{equation}
+S_{\mathrm{rank}} =
+\left(1 - \frac{\sum_{i=1}^{N}|q_{i,\mathrm{test}} - q_{i,\mathrm{base}}|}{5N}\right) \times 100\%.
+\end{equation}
+
+形态相似性高，说明两个指标给出的空间或样本排序接近。敏感性相似性则比较同一扰动前后排序变化是否一致，可用于判断两个指标对误差结构变化的响应是否相近。这里的相似性不是优劣评分，只是冗余和互补性的诊断工具。若两个指标相似性很高，通常只需保留其中一个作为主指标，再配一个表达不同信息的指标。若相似性较低，则说明它们可能从不同角度描述误差结构。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{总径流性能指标相似性压缩示例}
+\label{tab:metric_similarity_runoff_compact}
+\begin{tabularx}{\textwidth}{p{0.11\textwidth}p{0.18\textwidth}p{0.18\textwidth}p{0.18\textwidth}X}
+\toprule
+指标 & 与 NMAE 形态/敏感 & 与 MAE/Bias 形态 & 与 $r$/RV 形态 & 读法 \\
+\midrule
+KGE & 79.5/44.2 & 26.4/32.6 & 49.4/67.2 & 更接近归一化综合性能，不能替代原始误差和偏差。 \\
+MFM & 74.4/52.6 & 26.6/31.4 & 52.7/60.8 & 与综合性能较接近，优势在分量解释，仍需配合误差、相关和变率指标。 \\
+NSE & 70.5/53.3 & 29.8/24.6 & 54.4/57.0 & 对归一化误差响应较强，低流量和低变率场景仍需分段检查。 \\
+mKGE & 71.1/38.5 & 30.7/38.1 & 54.3/54.7 & 可作为 KGE 变体使用，报告时应同时给出分量。 \\
+ubKGE & 79.5/44.3 & 26.4/32.6 & 49.4/67.2 & 与 KGE 的总体现象接近，适合去偏后比较，不宜单独排名。 \\
+ubNSE & 71.6/57.8 & 26.6/21.2 & 57.1/55.2 & 与 NSE 类似，但偏差处理不同，需和 Bias 一起解释。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表~\ref{tab:metric_similarity_runoff_compact} 说明，KGE、MFM、NSE 及其变体在总径流示例中都更接近归一化性能评价，而不是非归一化误差评价。因此，报告综合性能指标时，仍应保留 MAE 或 RMSE 描述误差量级，保留 Bias 描述方向性偏差，保留相关性和变率指标描述结构差异。逐变量测试还显示，RMSE 与 MAE 通常高度相似，平方相关项与未平方相关项表达的信息接近但敏感性不同，PC\_AMPLI、PC\_MAX 和 PC\_MIN 对变率与极值区间的侧重点不同。实际选指标时，应少选重复指标，多保留互补指标。
+
+\section{误差、偏差与变率指标}
+
+\subsection{均方根误差 (Root Mean Square Error, \texorpdfstring{$RMSE$}{RMSE})}
+
+$RMSE$~衡量模拟值与参照值之间的平均误差幅度。
+
+\begin{equation}
+RMSE = \sqrt{\frac{1}{n} \sum_{i=1}^n (S_i - O_i)^2}
+\end{equation}
+
+\textbf{说明} $RMSE$ 值越小越好,理想值为0。
+
+\textbf{参考文献} \citep{kenney1962root} 
+
+\subsection{均方误差 (Mean Square Error, \texorpdfstring{$MSE$}{MSE})}
+
+$MSE$~是误差平方的平均值。
+
+\begin{equation}
+MSE = \frac{1}{n} \sum_{i=1}^n (S_i - O_i)^2
+\end{equation}
+
+\textbf{说明} $MSE$~值越小越好,理想值为0。
+
+\textbf{参考文献} \citep{makridakis1982accuracy} 
+
+\subsection{无偏均方根误差 (Unbiased Root Mean Square Error, \texorpdfstring{$ubRMSE$}{ubRMSE})}
+
+$ubRMSE$~移除了模拟与参照之间的平均偏差，衡量去均值后两序列的差异。
+
+\begin{equation}
+ubRMSE = \sqrt{\frac{1}{n} \sum_{i=1}^n [(S_i - \bar{S}) - (O_i - \bar{O})]^2}
+\end{equation}
+
+其中~$\bar{S}$~和~$\bar{O}$~分别是模拟值和参照值的平均值。
+
+\textbf{说明} $ubRMSE$~反映了去除平均偏差后的误差大小，理想值为 0。它仍可能包含相位、季节性、异方差和条件性结构误差，不能解释为“只剩随机误差”。
+
+\textbf{参考文献} \citep{entekhabi2010performance} 
+
+
+\subsection{中心化均方根差（Centered Root Mean Square Difference, \texorpdfstring{$CRMSD$}{CRMSD}）}
+
+$CRMSD$~衡量模拟值与参照值之间的模式差异，移除了平均偏差。
+
+\begin{equation}
+CRMSD = \sqrt{\sigma_s^2 + \sigma_o^2 - 2\sigma_s\sigma_o r}
+\end{equation}
+
+其中$\sigma_s$是模拟数据的标准差，$\sigma_o$是参照数据的标准差，$r$是模拟数据和参照数据之间的相关系数。
+
+\textbf{说明} $CRMSD$反映了去除系统偏差后的误差大小, 理想值为 0。
+
+\textbf{参考文献} \citet{taylor2001summarizing}
+
+
+\subsection{归一化均方根误差（Normalized Root Mean Square Error, \texorpdfstring{$NRMSE$}{NRMSE}）}
+
+$NRMSE$~是 $RMSE$ 的归一化版本，便于不同尺度数据的比较。
+
+\begin{equation}
+NRMSE_{\mu} = \frac{RMSE}{|\bar{O}|} = \frac{\sqrt{\frac{1}{n} \sum_{i=1}^n (S_i - O_i)^2}}{|\bar{O}|}
+\end{equation}
+
+\textbf{说明} $NRMSE_{\mu}$ 值越小越好，理想值为 0，仅在 $|\bar O|>0$ 且参照平均值能代表变量尺度时使用。对均值接近零、跨零或正负抵消明显的变量，应改用预先声明的参照标准差、四分位距、物理量程或其他非零尺度归一化，并在报告中注明分母；不同分母下的 NRMSE 不可直接比较。
+
+\textbf{参考文献} \citet{willmott1982some}
+
+
+\subsection{标准差比 (Ratio of Standard Deviations, \texorpdfstring{$rSD$}{rSD})}
+
+$rSD$ 比较模拟值和参照值的标准差。
+
+\begin{equation}
+rSD = \frac{\sigma_S}{\sigma_O}
+\end{equation}
+
+\textbf{说明} 仅在 $\sigma_O>0$ 时有定义。$rSD = 1$ 表示模拟和参照具有相同的变异性；大于 1 表示模拟的变异性更大，小于 1 表示参照的变异性更大。
+
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+
+\textbf{参考文献} \citet{everitt2010cambridge}
+
+\subsection{RSR 即 RMSE 与参照标准差之比}
+
+$RSR$（RMSE-observations Standard Deviation Ratio）用参照数据的标准差对 $RMSE$ 进行标准化。
+
+\begin{equation}
+RSR = \frac{RMSE}{\sigma_O} = \frac{\sqrt{\sum_{i=1}^n (S_i - O_i)^2}}{\sqrt{\sum_{i=1}^n (O_i - \bar{O})^2}}
+\end{equation}
+
+\textbf{说明} 仅在 $\sigma_O>0$ 时有定义。$RSR$ 值越小越好，$RSR = 0$ 表示理想匹配；是否“可接受”应由评估任务、变量和基准预先规定，不采用跨任务统一数值阈值。
+
+\textbf{参考文献} \citet{moriasi2007model}
+
+
+\subsection{R-factor 即不确定性带宽与参照标准差之比}
+
+$R\_factor$（average width of uncertainty bounds normalized by the standard deviation）表示不确定性范围的平均宽度与参照数据标准差的比值。
+\begin{equation}
+R\_factor = \frac{\text{不确定性范围的平均宽度}}{\sigma_O}
+\end{equation}
+
+\textbf{说明} 仅在 $\sigma_O>0$ 时有定义。$R\_factor$ 越小只表示不确定性范围越窄，不自动表示更好；必须与 $p\_factor$ 或其他覆盖率指标联合解释，防止以过窄区间换取表面锐度。
+
+\textbf{参考文献} \citet{Abbaspour2007}
+
+\subsection{残差平方和 (Residual sum of squares, \texorpdfstring{$RSS$}{RSS})}
+
+$RSS$ 是模式预测与参照值之差的平方和。
+
+\begin{equation}
+RSS = \sum_{i=1}^n (S_i - O_i)^2
+\end{equation}
+
+\textbf{说明} $RSS$ 值越小越好，0 表示理想拟合。
+
+\textbf{参考文献} \citet{archdeacon1994correlation}
+
+
+\subsection{相对变异性 (Relative Variability, \texorpdfstring{$RV$}{RV})}
+
+相对变异性，也称为振幅比，比较模拟值和参照值的标准差。
+
+\begin{equation}
+RV = \frac{\sigma_S}{\sigma_O} - 1
+\end{equation}
+
+其中，$\sigma_S$ 和 $\sigma_O$ 分别是模拟值和参照值的标准差。
+
+\textbf{说明} 仅在 $\sigma_O>0$ 时有定义。$RV = 0$ 表示模拟和参照具有相同的变异性；正值表示模拟的变异性更大，负值表示参照的变异性更大。
+
+\textbf{参考文献} \citet{everitt2010cambridge}
+
+
+%基于偏差的指标
+\subsection{偏差 (Bias, \texorpdfstring{$BIAS$}{BIAS})}
+
+偏差衡量模拟值与参照值之间的平均差异。
+
+\begin{equation}
+BIAS = \frac{1}{n} \sum_{i=1}^n (S_i - O_i)
+\end{equation}
+
+\textbf{说明} 正值表示模式平均过估计,负值表示平均低估。理想值为0。
+
+\textbf{参考文献} \citet{dodge2008concise}
+
+
+\subsection{百分比偏差 (Percent Bias, \texorpdfstring{$PBIAS$}{PBIAS})}
+
+
+百分比偏差衡量模拟值相对于参照值的平均趋势,指示模式是否倾向于过估计或低估。
+\begin{equation}
+PBIAS = \frac{\sum_{i=1}^n (S_i - O_i)}{\sum_{i=1}^n O_i} \times 100\%
+\end{equation}
+
+其中~$S_i$~是模拟值,~$O_i$~是参照值, $n$是样本数量。
+
+
+\textbf{说明} 正值表示模式过估计,负值表示模式低估。理想值为0。历史文本或旧配置中可能写作 $PC\_BIAS$，本手册统一记为 $PBIAS$；OpenBench \OpenBenchVersion 的 \texttt{percent\_bias} 实现与上式一致，并在 $\sum O_i=0$ 时返回缺测。
+
+\textbf{参考文献} \citet{sorooshian1993calibration}
+
+
+\subsection{平均绝对误差 (Mean Absolute Error, \texorpdfstring{$MAE$}{MAE})}
+
+$MAE$ 衡量模拟值与参照值之间的平均绝对差异。
+
+\begin{equation}
+MAE = \frac{1}{n} \sum_{i=1}^n |S_i - O_i|
+\end{equation}
+
+\textbf{说明} $MAE$ 值越小越好,理想值为0。相比 $RMSE$, MAE对异常值不太敏感。
+
+\textbf{参考文献} \citet{dodge2008concise}
+
+\subsection{归一化平均绝对误差 (Normalized Mean Absolute Error, \texorpdfstring{$NMAE$}{NMAE})}
+
+$NMAE$ 是 $MAE$ 的归一化版本，用于把绝对误差放到参照量级中解释。
+
+\begin{equation}
+NMAE = \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n |O_i|}
+\end{equation}
+
+\textbf{说明} $NMAE$ 值越小越好。上式以 $\sum|O_i|$ 为分母，不会发生参照值正负抵消；但当参照整体量级接近零时仍不稳定，应返回缺测或改用预先声明的非零物理尺度。
+
+\textbf{参考文献} \citet{willmott2005advantages}
+
+
+\subsection{绝对百分比偏差 (Absolute Percent Bias, \texorpdfstring{$APB$}{APB})}
+
+绝对百分比偏差衡量模拟值与参照值之间的绝对误差百分比。
+
+\begin{equation}
+APB_{\mathrm{theory}} = \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n |O_i|} \times 100\%
+\end{equation}
+
+\textbf{OpenBench \OpenBenchVersion 实现} 平台中的 \texttt{absolute\_percent\_bias} 使用总偏差绝对值而不是逐点绝对误差之和，
+\begin{equation}
+APB_{\mathrm{OpenBench}} =
+\frac{\left|\sum_{i=1}^n (S_i - O_i)\right|}{\left|\sum_{i=1}^n O_i\right|} \times 100\%.
+\end{equation}
+
+\textbf{说明} 在相应分母非零时，$APB$ 始终为非负值，越接近 0 表示总量偏差越小。若要衡量逐点绝对误差，应使用 $MAE$、$NMAE$ 或上面的理论型绝对百分比误差，并在报告中说明采用哪一种定义；分母为零时返回缺测。
+
+\textbf{参考文献} \citet{sorooshian1993calibration}
+
+\subsection{最大值的百分比偏差 (Percent Bias of Maximum, \texorpdfstring{$PC\_MAX$}{PCMAX})}
+
+$PC\_MAX$ 衡量模式在预测最大值时的偏差。
+
+\begin{equation}
+PC\_MAX_{\mathrm{OpenBench}} = \frac{\max(S) - \max(O)}{|\max(O)|}
+\end{equation}
+
+\textbf{说明} 平台中三个百分比变化指标的函数名与配置名均为小写，即 \texttt{pc\_max}、\texttt{pc\_min} 和 \texttt{pc\_ampli}，写成大写会被当作未知指标。平台绘图把这三项的单位标注为百分号，但输出数值是相对比例，读图时需注意。仅在 $|\max(O)|>0$ 时有定义。正值表示模式过估计最大值，负值表示低估。OpenBench \OpenBenchVersion 原始输出是相对比例；若报告为百分数，可再乘以 $100\%$。
+
+\textbf{参考文献} \citet{zhou2024benchmark}
+
+\subsection{最小值的百分比偏差 (Percent Bias of Minimum, \texorpdfstring{$PC\_MIN$}{PCMIN})}
+
+$PC\_MIN$ 衡量模式在预测最小值时的偏差。
+
+\begin{equation}
+PC\_MIN_{\mathrm{OpenBench}} = \frac{\min(S) - \min(O)}{|\min(O)|}
+\end{equation}
+
+\textbf{说明} 仅在 $|\min(O)|>0$ 时有定义。正值表示模拟最小值高于参照最小值，负值表示更低；这不等同于对所有变量都表示“过估计”或“低估”，尤其在负值变量中应直接说明最小值的移动方向。若报告为百分数，可再乘以 $100\%$。
+
+\textbf{参考文献} \citet{zhou2024benchmark}
+
+\subsection{振幅的百分比偏差 (Percent Bias of Amplitude, \texorpdfstring{$PC\_AMPLI$}{PCAMPLI})}
+
+$PC\_AMPLI$~衡量模式在预测数据范围时的偏差。
+
+\begin{equation}
+PC\_AMPLI_{\mathrm{OpenBench}} = \frac{\max(S) - \min(S)}{\max(O) - \min(O)} - 1
+\end{equation}
+
+\textbf{说明} 仅在 $\max(O)-\min(O)>0$ 时有定义。正值表示模式过估计数据范围，负值表示低估。OpenBench \OpenBenchVersion 原始输出是相对比例；若报告为百分数，可再乘以 $100\%$。
+
+\textbf{参考文献} \citet{zhou2024benchmark}
+
+
+
+\subsection{年流量高值偏差 (Annual high flow percentage bias, \texorpdfstring{$APFB$}{APFB})}
+
+$APFB$~是一个评估水文模式年度峰值流量偏差的指标。它计算模拟的年度峰值流量与参照年度峰值流量之间的相对偏差。
+
+\begin{equation}
+APFB = \frac{\sum_{i=1}^N (Q_{p,sim,i} - Q_{p,obs,i})}{\sum_{i=1}^N Q_{p,obs,i}} \times 100\%
+\end{equation}
+
+其中 $N$ 是年份的总数，$Q_{p,sim,i}$ 是第 $i$ 年模拟的峰值流量，$Q_{p,obs,i}$ 是第 $i$ 年参照峰值流量。
+
+\textbf{OpenBench \OpenBenchVersion 实现} 平台的 \texttt{APFB} 不按总量之比计算，而是先算逐年相对偏差再取等权算术平均，且不乘 $100\%$，
+\begin{equation}
+APFB_{\mathrm{OpenBench}} = \frac{1}{N}\sum_{i=1}^{N}\frac{Q_{p,sim,i}-Q_{p,obs,i}}{Q_{p,obs,i}}.
+\end{equation}
+两者一般不相等，等权平均使小流量年份与大流量年份获得相同权重。参照峰值为零的年份被剔除。平台输出为相对比例，报告为百分数时需自行乘以 $100\%$。
+
+\textbf{说明} 在参照年度峰值和非零时有定义。正值表示模式高估年度峰值流量，负值表示低估，0 表示平均年度峰值总偏差为零；正负年份可能抵消，因此还应报告逐年误差分布。
+
+\textbf{参考文献} \citet{mizukami2019choice}
+
+
+\subsection{高流量的百分比偏差 (Percent Bias of High Flows, \texorpdfstring{$PBIAS_{HF}$}{PBIASHF})}
+
+$PBIAS_{HF}$~评估模式对高流量样本的预测偏差。阈值应在计算前由参照序列定义；以下以参照数据第 98 百分位数为说明性示例，记
+\begin{equation}
+\mathcal I_H=\{i:O_i\ge Q_{0.98}(O)\}.
+\end{equation}
+
+\begin{equation}
+PBIAS_{HF} = \frac{\sum_{i\in\mathcal I_H} (S_i - O_i)}{\sum_{i\in\mathcal I_H} O_i} \times 100\%
+\end{equation}
+
+\textbf{说明} 正值表示模式过估计高流量，负值表示低估。模拟和参照必须使用同一组由参照阈值选出的配对时刻；若采用其他百分位数、事件阈值或 FDC 区间，应报告其依据和有效样本数。
+
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+
+\textbf{参考文献} \citet{mizukami2019choice}
+
+\subsection{低流量百分比偏差 (Percent Bias of Low Flows, \texorpdfstring{$PBIAS_{LF}$}{PBIASLF})}
+
+$PBIAS_{LF}$~评估模式对低流量样本的预测偏差。以下以参照数据第 30 百分位数为说明性示例，记
+\begin{equation}
+\mathcal I_L=\{i:O_i\le Q_{0.30}(O)\}.
+\end{equation}
+
+\begin{equation}
+PBIAS_{LF} = \frac{\sum_{i\in\mathcal I_L} (S_i - O_i)}{\sum_{i\in\mathcal I_L} O_i} \times 100\%
+\end{equation}
+
+\textbf{说明} 解释类似于 $PBIAS_{HF}$，但针对低流量。模拟和参照必须使用同一组配对时刻；当低流量包含零值或分母接近零时，不应计算百分比偏差，应改报绝对误差、分位数误差或其他有明确尺度的指标。
+
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+
+\textbf{参考文献} \citet{mizukami2019choice}
+
+\subsection{流量持续曲线中段斜率的百分比偏差 (Percent Bias in the Slope of the Midsegment of the Flow Duration Curve, \texorpdfstring{$pbiasfdc$}{pbiasfdc})}
+
+$pbiasfdc$~评估模式在预测中等流量时的性能。
+
+\begin{equation}
+pbiasfdc = \frac{(\log Q_{S,h} - \log Q_{S,l}) - (\log Q_{O,h} - \log Q_{O,l})}{(\log Q_{O,h} - \log Q_{O,l})} \times 100\%
+\end{equation}
+
+其中，$Q_h$ 和 $Q_l$ 分别是高和低百分位数的流量（例如，第 33 和第 66 百分位数）。
+
+\textbf{说明} 仅在参与取对数的流量均为正且参照中段对数斜率非零时有定义。正值表示模式过估计中等流量的变化率，负值表示低估；所用超越概率端点必须随结果报告。
+
+\textbf{参考文献} \citet{yilmaz2008process}
+
+
+\subsection{p-factor 即给定不确定性范围内的参照覆盖率}
+
+$p\_factor$ 是评估模式不确定性的指标，表示参照值落在给定不确定性范围内的比例。
+
+\begin{equation}
+p\_factor = \frac{\text{参照值落在不确定性范围内的次数}}{\text{总参照次数}}
+\end{equation}
+
+\textbf{说明} $p\_factor$ 值越接近 1，表示模式的不确定性范围越能覆盖参照值。解释时还需同时查看不确定性带宽。
+
+\textbf{参考文献} \citet{Abbaspour2007}
+
+\section{相关性与一致性指标}
+
+\subsection{相关系数 (Correlation Coefficient, \texorpdfstring{$r$}{r})}
+
+相关系数衡量模拟值与参照值之间的线性关系强度。
+
+\begin{equation}
+r = \frac{\sum_{i=1}^n (S_i - \bar{S})(O_i - \bar{O})}{\sqrt{\sum_{i=1}^n (S_i - \bar{S})^2} \sqrt{\sum_{i=1}^n (O_i - \bar{O})^2}}
+\end{equation}
+
+\textbf{说明} 仅在模拟和参照两侧方差均大于零时有定义。$r$ 值介于 -1 和 1 之间；1 表示完全正线性相关，-1 表示完全负线性相关，0 表示无线性相关。相关本身不能唯一识别时间滞后或相位误差。
+
+\textbf{参考文献} \citet{pearson1920notes}
+
+
+\subsection{决定系数 (Coefficient of Determination, \texorpdfstring{$R^{2}$}{R2})}
+
+$R^2$~在本附录中按相关系数平方定义，用于表示模拟与参照在线性相关意义下的共同变率比例。
+
+\begin{equation}
+R^2 = r^2
+\end{equation}
+
+\textbf{说明} $R^{2}$ 值介于0和1之间,越接近1表示线性同步性越强。它不度量偏差和误差量级，因此不能单独解释为模式准确或过程正确。
+
+\textbf{参考文献} \citet{box1966use} and \citet{barrett1974coefficient}
+
+\subsection{无偏相关系数 (Unbiased Correlation Coefficient, \texorpdfstring{$ubR$}{ubR})}
+
+无偏相关系数有两类常见含义。统计理论中，Olkin-Pratt 形式把样本相关系数修正为总体相关的近似无偏估计，
+
+\begin{equation}
+G(r)=r\cdot F(\frac{1}{2}, \frac{1}{2}; \frac{n-1}{2}; 1-r^2)
+\end{equation}
+
+其中
+
+\begin{equation}
+	F(a,b;c;x)=\sum_{k=0}^{\infty} \frac{\Gamma(a+k)\Gamma(b+k)\Gamma(c)}{\Gamma(a)\Gamma(b)\Gamma(c+k)}\frac{x^k}{k!}
+\end{equation}
+
+其中 $\Gamma$ 是 Gamma 函数， $F$ 是超几何高斯函数， $r$ 是相关系数。
+
+\textbf{OpenBench \OpenBenchVersion 实现} 平台的 \texttt{ubcorrelation} 不是 Olkin-Pratt 小样本修正，而是先分别去除模拟和参照序列均值，再计算相关系数：
+\begin{equation}
+ubcorrelation_{\mathrm{OpenBench}} = r(S-\bar{S}, O-\bar{O}).
+\end{equation}
+由于 Pearson 相关本身对各序列平移不变，而该实现只是各自减去自身时间均值，因此它在数值精度内恒等于普通相关系数，并非存在会不同的情形。报告时应避免把它解释为严格统计意义上的无偏相关估计。
+
+\textbf{说明} 理论型 $G(r)$ 与平台型 \texttt{ubcorrelation} 含义不同，应按具体实现注明。
+
+\textbf{参考文献} \citet{olkin1958unbiased} 
+
+\subsection{无偏决定系数 (Unbiased Coefficient of Determination, \texorpdfstring{$ubR^{2}$}{ubR2})}
+
+无偏决定系数可按理论型无偏相关系数的平方定义。部分平台中也记为 \texttt{ubcorrelation\_R2}。
+
+\begin{equation}
+ubR^2 = G(r)^2
+\end{equation}
+
+\textbf{OpenBench \OpenBenchVersion 实现} 平台的 \texttt{ubcorrelation\_R2} 是去均值后相关平方，即
+\begin{equation}
+ubcorrelation\_R2_{\mathrm{OpenBench}} = r(S-\bar{S}, O-\bar{O})^2.
+\end{equation}
+
+\textbf{说明} 与普通决定系数类似，但不能单独说明误差小。若采用平台输出，应按平台实现解释，而不是按 Olkin-Pratt 公式解释。
+
+\textbf{参考文献} \citet{olkin1958unbiased} 
+
+\subsection{持久性系数 (Coefficient of Persistence, \texorpdfstring{$CP$}{CP})}
+
+持续性系数将模式性能与使用前一天的参照值作为当天预测的简单模式进行比较。
+
+\begin{equation}
+CP = 1 -\frac { \sum_{i=2}^N { \left( S_i - O_i \right)^2 } } { \sum_{i=1}^{N-1} { \left( O_{i+1} - O_i \right)^2 } }
+\end{equation}
+
+\textbf{说明} 当参照持续性误差平方和大于零时，取值上限为 1 且可为负值。其数值越大越好，$CP>0$ 表示模式优于这里定义的持续性预报；参照序列恒定时返回缺测。
+
+\textbf{参考文献} \citet{kitanidis1980real} 
+
+
+
+\subsection{Spearman 秩相关系数 (Spearman's Rank Correlation Coefficient, \texorpdfstring{$rSpearman$}{rSpearman})}
+
+$Spearman$~秩相关系数衡量两个变量之间的单调关系。
+
+当两序列均无并列秩时，可用简式
+\begin{equation}
+rSpearman = 1 - \frac{6 \sum_{i=1}^n d_i^2}{n(n^2-1)}.
+\end{equation}
+
+其中，$d_i$ 是第 $i$ 个配对样本在模拟序列与参照序列中的秩差。
+
+\textbf{说明} 出现并列秩时，应先为并列值赋平均秩，再计算两组秩的 Pearson 相关，而不能直接套用上述无并列秩简式。值范围从 -1 到 1；1 表示完全正单调关系，-1 表示完全负单调关系，0 表示无单调相关。
+
+\textbf{参考文献} \citet{spearman1961proof} 
+
+
+\subsection{斜率修正决定系数 (R-squared multiplied by regression slope, \texorpdfstring{$br^{2}$}{br2})}
+
+$br^{2}$~把回归斜率与线性拟合优度结合，用于补充 $R^2$ 无法反映振幅比例偏差的问题。它不等价于一般意义上的平均偏差，也不能替代 Bias 或 MAE。
+
+
+为避免完全反相关因 $R^2=1$ 和 $|b|=1$ 被误判为理想结果，本手册只在正斜率条件下把它解释为一致性评分，
+\begin{equation}
+br^{2}_{+} = 
+\begin{cases}
+    b R^2, & 0 < b \leq 1 \\
+    \frac{R^2}{b}, & b > 1 \\
+    \mathrm{NA}, & b \leq 0.
+\end{cases}
+\end{equation}
+
+\textbf{说明} $b$ 是以参照值为自变量、模拟值为因变量的回归斜率。$br^{2}_{+}=1$ 只在 $r=1$ 且 $b=1$ 时表示理想线性一致。OpenBench \OpenBenchVersion 的 \texttt{br2} 默认 \texttt{use\_abs=True}，即默认对回归斜率取绝对值，因此负斜率同样可能得到很高分；报告平台输出时必须同时检查 $r$ 和 $b$，并将 $b\leq0$ 的结果标为不适用，不能参与“越高越好”的排名。
+
+
+\textbf{参考文献} \citet{Krause2005} and \citet{Krstic2016}
+
+
+
+%基于一致性的指标
+\subsection{一致性指数 (Index of Agreement, \texorpdfstring{$IA$}{IA})}
+
+一致性指数衡量模式预测值偏离参照平均值的程度与参照值偏离参照平均值的程度之间的比率。
+
+\begin{equation}
+IA= 1 - \frac{\sum_{i=1}^n (S_i - O_i)^2}{\sum_{i=1}^n (|S_i - \bar{O}| + |O_i - \bar{O}|)^2}
+\end{equation}
+
+\textbf{说明} 分母非零时，$IA$ 值范围从 0 到 1。1 表示理想一致，0 表示在该归一化下达到最大不一致；分母为零时返回缺测。
+
+\textbf{参考文献} \citet{willmott1981validation} 
+
+
+\subsection{修正一致性指数 (Modified Index of Agreement, \texorpdfstring{$MIA$}{MIA})}
+
+$MIA$ 是一致性指数的改进版本，减少了对极端值的敏感性。
+
+\begin{equation}
+MIA = 1 - \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n (|S_i - \bar{O}| + |O_i - \bar{O}|)}
+\end{equation}
+
+\textbf{说明} 在分母非零时，三角不等式保证 $MIA$ 位于 0 和 1 之间。1 表示理想匹配，0 表示该绝对误差与分母给出的最大偏差尺度相当；分母为零时返回缺测。
+
+\textbf{参考文献} \citet{Krause2005} 
+
+\subsection{相对一致性指数 (Relative Index of Agreement, \texorpdfstring{$RIA$}{RIA})}
+
+$RIA$ 是一致性指数的相对版本。
+
+\begin{equation}
+RIA = 1 - \frac{\sum_{i=1}^n |S_i - O_i| / O_i}{\sum_{i=1}^n (|S_i - \bar{O}| + |O_i - \bar{O}|) / \bar{O}}
+\end{equation}
+
+\textbf{说明} 上式只适用于所有 $O_i>0$ 且 $\bar O>0$ 的正值变量。在该定义域内，RIA 的上限为 1，但一般无有限下界，误差足够大时可为负值。若参照包含零值、负值或跨零变化，不应添加任意小常数后继续计算，而应使用 MAE、ubRMSE、相关或预先定义了非零尺度的归一化指标。
+
+\textbf{参考文献} \citet{Krause2005} 
+
+
+\subsection{改进的一致性指数 (The Refined Index of Agreement, \texorpdfstring{$ReIA$}{ReIA})}
+
+\begin{equation}
+\begin{aligned}
+    c &= 2 \\
+    A &= \sum_{i=1}^N {\left| S_i - O_i \right|} \\
+    B &= c \sum_{i=1}^N {\left| O_i - \bar{O} \right|} \\
+    ReIA &= 
+    \begin{cases}
+        1 - \frac{A}{B}, & A \leq B \\
+        \frac{B}{A} - 1, & A > B
+    \end{cases}
+\end{aligned}
+\end{equation}
+
+\textbf{说明} 当 $B>0$ 时，$ReIA$ 值介于 -1 和 1 之间；1 表示理想匹配，0 表示 $A=B$，负值表示总绝对误差超过 $B$ 所定义的参照偏差尺度。$B=0$ 时该指标未定义，应返回缺测。参照绝对离差很小时，较小的绝对误差也可能造成较大分数变化，因此应同时报告 MAE 和参照变率，并谨慎比较低变率样本。
+
+\textbf{参考文献} \citet{willmott2012refined} 
+
+
+\subsection{有效指数 (Valid Index, \texorpdfstring{$valindex$}{valindex})}
+
+
+有效指数衡量模式预测落在可接受范围内的比例。
+
+\begin{equation}
+valindex = \frac{1}{n} \sum_{i=1}^n I(|S_i - O_i| \leq \varepsilon)
+\end{equation}
+
+其中，$I()$ 是指示函数，$\varepsilon$ 是可接受的误差阈值。
+
+\textbf{说明} 值范围从 0 到 1。1 表示所有预测都在可接受范围内，0 表示没有预测在可接受范围内。
+
+\textbf{参考文献} \citet{criss2008nash} 
+
+\subsection{体积效率 (Volumetric Efficiency, \texorpdfstring{$VE$}{VE})}
+
+$VE$ 衡量模式在预测总体积方面的效率。
+
+\begin{equation}
+VE = 1 - \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n O_i}
+\end{equation}
+
+\textbf{说明} 上式只适用于 $\sum_iO_i>0$ 的非负体积或流量变量。此时 $VE$ 上限为 1 且可为负值；1 表示理想匹配，0 表示逐点绝对误差之和等于参照总量。对跨零通量或参照总量为零的变量不应使用。
+
+
+\textbf{参考文献} \citet{criss2008nash} 
+
+
+
+\section{分类基础指标}
+
+\subsection{Kappa 系数 (Kappa Coefficient)}
+
+$Kappa$ 系数用于评估分类模式的性能，特别是在考虑随机一致性的情况下。
+
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e}
+\end{equation}
+
+其中，$p_o$ 是观察到的一致性比例，$p_e$ 是预期的随机一致性比例。
+
+\textbf{说明} $Kappa$ 值范围从 -1 到 1。1 表示完全一致，0 表示随机一致，负值表示比随机更差。
+
+\textbf{参考文献} \citet{mchugh2012interrater} 
+
+\subsection{临界成功指数 (Critical Success Index, \texorpdfstring{$CSI$}{CSI})}
+
+$CSI$ 用于评估二元事件预报，综合考虑命中、误报和漏报。
+
+\begin{equation}
+CSI = \frac{\text{命中数}}{\text{命中数} + \text{误报数} + \text{漏报数}}
+\end{equation}
+
+\textbf{说明} $CSI$ 值介于 0 和 1 之间，1 表示所有事件均被正确识别且无误报。稀有事件评估中应同时报告事件数。
+
+\textbf{参考文献} \citet{wilks2020statistical}
+
+\section{效率与综合性能指标}
+
+\subsection{似然估计 (Likelihood Estimation, \texorpdfstring{$L$}{L})}
+
+下式是把归一化平方误差单调映射到 0--1 的说明性似然型评分，不是由明确概率误差模型推导出的统计似然。
+
+\begin{equation}
+L = \exp\left(-N\frac{\sum_{i=1}^n (S_i - O_i)^2}{\sum_{i=1}^n (O_i - \bar{O})^2}\right)
+\end{equation}
+
+其中 $N>0$ 是控制衰减速度的尺度参数，不存在适用于所有变量和任务的统一取值；OpenBench \OpenBenchVersion 的 \texttt{L} 默认 $N=5$，且评估流程不暴露该参数。若沿用某一文献或平台默认值，必须记录其来源并做参数敏感性检查。
+
+\textbf{说明} 仅在参照方差大于零时有定义。$L$ 值介于 0 和 1 之间，越接近 1 只表示该归一化平方误差越小；除非另行给出概率模型，否则不能把它解释为模式为真的概率。
+
+\textbf{参考文献} \citet{myung2003tutorial} 
+
+
+
+%基于综合性能的指标
+
+\subsection{Nash-Sutcliffe 效率系数 (Nash-Sutcliffe Efficiency, \texorpdfstring{$NSE$}{NSE})}
+
+$NSE$ 衡量模式预测相对于参照平均值的相对优势。
+
+\begin{equation}
+NSE = 1 - \frac{\sum_{i=1}^n (S_i - O_i)^2}{\sum_{i=1}^n (O_i - \bar{O})^2}
+\end{equation}
+
+\textbf{说明} 仅在参照方差大于零时有定义。$NSE$ 可以从负无穷到 1；1 表示理想匹配，0 表示模式预测与参照平均值基准具有相同平方误差，负值表示不如该基准。
+
+\textbf{参考文献} \citet{nash1970river} 
+
+\subsection{对数 NSE (Log Nash-Sutcliffe Efficiency, \texorpdfstring{$LNSE$}{LNSE})}
+
+$LNSE$~是对正值序列取对数后计算的 $NSE$，主要增强对低流量相对差异的敏感性，并相对弱化洪峰绝对误差。
+
+\begin{equation}
+LNSE = 1 - \frac{\sum_{i=1}^n (\ln S_i - \ln O_i)^2}{\sum_{i=1}^n (\ln O_i - \overline{\ln O})^2}
+\end{equation}
+
+\textbf{说明} $LNSE$ 的解释与 $NSE$ 类似，但仅在所有参与计算的 $S_i>0$、$O_i>0$ 且 $\operatorname{Var}(\ln O)>0$ 时有定义。零流量、负值和检测下限数据不能直接取对数；若采用偏移量、删失模型或其他变换，必须预先声明其物理依据，并做敏感性分析。LNSE 不应作为洪峰技巧的替代指标。
+
+\textbf{参考文献} \citet{Krause2005} 
+
+
+\subsection{无偏 NSE (Unbiased Nash-Sutcliffe Efficiency, \texorpdfstring{$ubNSE$}{ubNSE})}
+
+$ubNSE$~是 $NSE$ 的修改版本，移除了均值偏差的影响。
+
+\begin{equation}
+ubNSE = 1 - \frac{\sum_{i=1}^n [(S_i - \bar{S}) - (O_i - \bar{O})]^2}{\sum_{i=1}^n (O_i - \bar{O})^2}
+\end{equation}
+
+\textbf{说明} 仅在参照方差大于零时有定义。$ubNSE$ 移除了平均偏差，但仍会受相位、条件性偏差和其他结构误差影响，不能表述为不受所有系统误差影响。
+
+
+\textbf{参考文献} \citet{duc2023signal}
+
+
+\subsection{修正 NSE (Modified Nash-Sutcliffe Efficiency, \texorpdfstring{$mNSE$}{mNSE})}
+
+$mNSE$~通过使用绝对差值而不是平方差值来修改 $NSE$。
+
+\begin{equation}
+mNSE = 1 - \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n |O_i - \bar{O}|}
+\end{equation}
+
+\textbf{说明} 仅在参照绝对离差和大于零时有定义。$mNSE$ 对异常值的敏感度低于标准 $NSE$。
+
+\textbf{参考文献} \citet{legates1999evaluating} 
+
+
+\subsection{相对 NSE (Relative Nash-Sutcliffe Efficiency, \texorpdfstring{$rNSE$}{rNSE})}
+
+$rNSE$~是 $NSE$ 的相对版本，更适合评估相对误差。
+
+\begin{equation}
+rNSE = 1 - \frac{\sum_{i=1}^n \left(\frac{S_i - O_i}{O_i}\right)^2}{\sum_{i=1}^n \left(\frac{O_i - \bar{O}}{\bar{O}}\right)^2}
+\end{equation}
+
+\textbf{说明} $rNSE$~的解释类似于~$NSE$，但它更关注相对误差而不是绝对误差。
+
+\textbf{定义域} 上式只适用于所有 $O_i\neq0$、$\bar O\neq0$ 且分母非零的情形。对包含零值、跨零变化或参照均值接近零的变量，$rNSE$ 数值不稳定，不应通过任意小常数修补；应改用 MAE、NSE、分位数误差或采用预先声明的非零物理尺度。
+
+
+\textbf{参考文献} \citet{Krause2005} 
+
+
+\subsection{加权 NSE (Weighted Nash-Sutcliffe Efficiency, \texorpdfstring{$wNSE$}{wNSE})}
+
+$wNSE$~是 $NSE$ 的加权版本，允许对不同参照值赋予不同的重要性。
+
+\begin{equation}
+\bar O_w=\frac{\sum_{i=1}^{n}w_iO_i}{\sum_{i=1}^{n}w_i},\qquad
+wNSE = 1 - \frac{\sum_{i=1}^n w_i(S_i - O_i)^2}{\sum_{i=1}^n w_i(O_i - \bar{O}_w)^2}
+\end{equation}
+
+其中，$w_i\geq0$ 是第 $i$ 个配对样本的预先设定权重，且 $\sum_iw_i>0$。分母必须使用同一组权重对应的加权参照均值 $\bar O_w$。
+
+\textbf{说明} $wNSE$ 的解释类似于 $NSE$，但它允许强调预先指定的样本类别。若加权参照方差为零则返回缺测；权重依据、归一化和有效权重和必须随结果报告。
+
+\textbf{参考文献} \citet{hundecha2004modeling} 
+
+
+
+\subsection{加权季节性 NSE (Weighted Seasonal Nash-Sutcliffe Efficiency, \texorpdfstring{$wsNSE$}{wsNSE})}
+
+$wsNSE$~结合了加权和季节性考虑的 $NSE$。
+
+\begin{equation}
+wsNSE = 1 - \frac{\sum_{j=1}^m \sum_{i=1}^{n_j} w_j(S_{ji} - O_{ji})^2}{\sum_{j=1}^m \sum_{i=1}^{n_j} w_j(O_{ji} - \bar{O}_j)^2}
+\end{equation}
+
+其中，$j$ 表示季节，$n_j$ 是每个季节的参照数，$w_j$ 是每个季节的权重。
+
+\textbf{说明} $w_j\geq0$ 且权重和应大于零；每个 $\bar O_j$ 是对应季节的参照均值。加权季节参照离差和为零时返回缺测。$wsNSE$ 允许评估模式在不同季节的性能，同时考虑预先规定的季节相对重要性。
+
+\textbf{参考文献} \citet{zambrano2012comparing} 
+
+
+
+\subsection{Kling-Gupta 效率 (Kling-Gupta Efficiency, \texorpdfstring{$KGE$}{KGE})}
+
+$KGE$综合考虑了相关性、偏差和变异性。
+
+\begin{equation}
+KGE = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2}
+\end{equation}
+
+其中$r$是相关系数, $\alpha = \sigma_S / \sigma_O$ ($\sigma$为标准差), $\beta = \mu_S / \mu_O$ ($\mu$为平均值)。标准 KGE 只在 $\sigma_O>0$ 且 $\mu_O\neq0$ 时有定义；均值接近零或跨零变量应改用适合该变量的 KGE 变体或分项指标，不能通过任意小常数强行计算。
+
+\textbf{说明} 在上述定义域内，$KGE$ 值从负无穷到 1，1 表示理想匹配。$r$、$\alpha$ 和 $\beta$ 是互补分量，但不保证统计独立，应与总分同时报告。
+
+\textbf{参考文献} \citet{gupta2009decomposition} 
+
+\subsection{标准化 KGE (Standardized Kling-Gupta Efficiency, \texorpdfstring{$KGESS$}{KGESS})}
+
+$KGESS$~是 $KGE$ 的标准化版本，便于不同模式间的比较。
+
+\begin{equation}
+KGESS = \frac{KGE - KGE_O}{1 - KGE_O}
+\end{equation}
+
+其中~$KGE_O$通常取~-0.41。
+
+\textbf{说明} $KGESS$ 值介于负无穷和 1 之间，1 表示理想匹配，0 表示与基准模式性能相当。
+
+\textbf{参考文献} \citet{knoben2019inherent} 
+
+
+
+
+\subsection{改进 KGE (Modified Kling-Gupta Efficiency, \texorpdfstring{$mKGE$}{mKGE})}
+
+$mKGE$~是 $KGE$ 的改进版本，用相对变异性替代变异性之比。
+
+\begin{equation}
+mKGE = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
+\end{equation}
+
+其中，$r$ 是相关系数， $\beta = \mu_S / \mu_O$ ($\mu$为平均值)， $\gamma = (\sigma_S / \mu_S) / (\sigma_O / \mu_O)$ 是变异系数比。
+
+\textbf{说明} $mKGE$ 提供了一个能够反映偏移的 $KGE$ 版本。
+
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台未实现 $mKGE$。$ubKGE$ 虽有实现但已从可选指标清单中排除，且其平台形式是去均值后的两分量式 $1-\sqrt{(r-1)^2+(\alpha-1)^2}$，因为去均值后 $\beta$ 退化为 $0/0$，并非 KGE 三分量的去偏版本。
+
+\textbf{参考文献} \citet{kling2012mkge} 
+
+
+\subsection{分离 Kling-Gupta 效率 (Split Kling-Gupta Efficiency, \texorpdfstring{$sKGE$}{sKGE})}
+
+$sKGE$ 将 $KGE$ 分解为不同的成分，以更好地理解模式性能的不同方面。
+
+\begin{equation}
+sKGE = [r, \beta, \gamma]
+\end{equation}
+
+其中，$r$ 是相关系数，$\beta = \mu_S / \mu_O$，$\gamma = (\sigma_S / \mu_S) / (\sigma_O / \mu_O)$。
+
+\textbf{说明} $sKGE$ 不是单一的数值，而是一个包含三个成分的向量，分别反映相关性、偏差和变异性。
+
+\textbf{参考文献} \citet{gupta2009decomposition} 
+
+
+
+
+
+
+
+\subsection{已知矩 KGE (Kling-Gupta Efficiency with Known Moments, \texorpdfstring{$KGE_{km}$}{KGEkm})}
+
+$KGE_{km}$~是 $KGE$ 的一个变体，适用于已知参照数据矩的情况。
+
+\begin{equation}
+KGE_{km} = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
+\end{equation}
+
+其中，$r$ 是相关系数，$\alpha = \sigma_S / \sigma_O$，$\beta = \mu_S / \mu_O$，$\gamma = CV_S / CV_O$（$CV$ 为变异系数）。
+
+\textbf{说明} $KGE_{km}$ 提供了一个更全面的模式评估，特别是在参照数据统计特性已知的情况下。
+
+\textbf{参考文献} \citet{fu2024fze} 
+
+
+
+\subsection{低流量 KGE (Kling-Gupta Efficiency for Low Flows, \texorpdfstring{$KGE_{lf}$}{KGElf})}
+
+$KGE_{lf}$~专注于评估模式对低流量的预测能力。
+
+\begin{equation}
+KGE_{lf} = 1 - \sqrt{(r_l-1)^2 + (\alpha_l-1)^2 + (\beta_l-1)^2}
+\end{equation}
+
+其中下标 $lf$ 表示仅考虑低流量数据。
+
+\textbf{说明} $KGE_{lf}$ 特别适用于需要可靠识别或预测低流量的情况，如干旱研究。
+
+\textbf{参考文献} \citet{garcia2017objective} 
+
+
+\subsection{非参数 KGE (Non-parametric Kling-Gupta Efficiency, \texorpdfstring{$KGE_{np}$}{KGEnp})}
+
+$KGE_{np}$~使用非参数统计量来评估模式性能。
+
+\begin{equation}
+KGE_{np} = 1 - \sqrt{(\rho-1)^2 + (\alpha_{np}-1)^2 + (\beta_{np}-1)^2}
+\end{equation}
+
+其中，$\rho$ 是 $Spearman$ 秩相关系数，$\alpha_{np}$ 和 $\beta_{np}$ 分别是基于分位数的散布和中心度量。
+
+\textbf{说明} $KGE_{np}$ 适用于数据分布不符合正态分布假设的情况。
+
+
+\textbf{参考文献} \citet{pool2018evaluating} 
+
+
+
+\subsection{单模式性能指数 (Single Model Performance Index, \texorpdfstring{$SMPI$}{SMPI})}
+
+$SMPI$~是一种综合评估模式性能的指标。理论文献中常把每个模式、变量和空间点的误差按参照变率归一化，再相对于多模式平均误差标准化；平台实现则可能采用更直接的单模式摘要。因此报告 SMPI 时必须说明采用的是理论多模式尺度，还是具体软件平台输出。
+
+\textbf{理论型多模式写法} 对模式 $m$、变量 $j$ 和空间格点 $g=1,\ldots,G$，设 $a_g$ 为面积或其他空间权重，$W=\sum_{g=1}^{G} a_g$ 为权重和，$\sigma_{jg}$ 为参照时间标准差。可先定义
+\begin{equation}
+    e_{mj}^2 = \frac{1}{W} \sum_{g=1}^{G} a_g {\left(\frac{\bar{s}_{mjg} - \bar{o}_{jg}}{\sigma_{jg}}\right)}^2.
+\end{equation}
+
+若有 $M$ 个模式，可进一步相对于多模式平均标准化，
+\begin{equation}
+    E_{mj}^2 = \frac{e_{mj}^2}{\frac{1}{M} \sum_{m=1}^{M} e_{mj}^2}, \qquad
+    SMPI_m = \sqrt{\frac{1}{J} \sum_{j=1}^{J} E_{mj}^2}.
+\end{equation}
+
+其中 $J$ 是变量数。这里 $G$ 表示格点数，$W$ 表示权重和，两者不能混用。
+
+\textbf{OpenBench \OpenBenchVersion 实现} 平台的 \texttt{smpi} 与比较工作流以气候态均值差为核心，不使用逐时间步瞬时误差。对每个空间单元先计算
+\begin{equation}
+    D_g = \frac{{(\bar{S}_g - \bar{O}_g)}^2}{\operatorname{Var}_t(O_g)},
+\end{equation}
+再对有效空间单元求平均或面积加权平均，并通过 bootstrap 给出置信区间。网格输出保存的是 $D_g$ 型归一化差异场，汇总输出是其空间平均。该实现的尺度是“气候态均值差相对于参照时间方差”，不应与逐时间步 MSE 型公式混用。
+
+\textbf{说明} 理论型 $SMPI<1$ 可解释为优于多模式平均，$SMPI>1$ 表示差于多模式平均。OpenBench \OpenBenchVersion 的单模式平台输出没有自动携带“多模式平均为 1”的含义，解释时应以同一平台、同一变量、同一参照和同一权重下的结果为准。。平台侧应通过 \texttt{comparison} 的 \texttt{Single\_Model\_Performance\_Index} 项获取 SMPI 及其网格场，直接把 \texttt{smpi} 写进 \texttt{metrics} 会因该函数返回三元组而无法正常输出；站点汇总行给出的置信区间是各站区间的算术平均，不是汇总量自身的重采样区间
+
+\textbf{参考文献} \citet{reichler2008well} 
+
+
+\subsection{理想点误差分数 (The Ideal Point Error Score, \texorpdfstring{$IPE$}{IPE})}
+
+理想点误差($IPE$)分数通过结合三个关键指标,即决定系数($R^2$)、均方根误差($RMSE$)和百分比偏差($PBIAS$), 提供了对模式性能的全面评估。
+
+\begin{equation}
+IPE = 1 - \left[\frac{1}{3}\left(\left(\frac{RMSE_i}{\max(RMSE)}\right)^2 + \left(\frac{R_i^2 - 1}{\min(R^2) - 1}\right)^2 + \left(\frac{PBIAS_i}{\max(|PBIAS|)}\right)^2\right)\right]^{\frac{1}{2}}
+\end{equation}
+\textbf{说明} 在三个归一化分母均为正且候选集合固定时，IPE 分数位于 0 到 1，1 表示该候选达到公式中的理想点。若所有候选的 RMSE 或 $|PBIAS|$ 都为零，或所有 $R^2$ 都为 1，相应分母为零，该项应从组合中移除并按剩余项重新归一化，不能产生 $0/0$。由于最大值和最小值取自候选集合，新增或删除候选模式会改变 IPE，报告时必须固定比较集合。
+
+\textbf{参考文献} \citet{elshorbagy2010experimental} and \citet{dawson2012ideal} 
+
+
+\section{分类、概率、极值与趋势方法}
+
+\subsection{Heidke 技巧评分 (Heidke Skill Score, \texorpdfstring{$HSS$}{HSS})}
+
+Heidke 技巧评分是一种用于评估分类预测性能的指标，特别适用于气象预报。它比较预测的正确率与随机猜测的正确率。
+
+\begin{equation}
+HSS = \frac{2(ad - bc)}{(a + c)(c + d) + (a + b)(b + d)}
+\end{equation}
+其中，对于二分类问题，$a$是正确预测发生的次数（真正例），$b$是错误预测发生的次数（假正例），$c$是错误预测不发生的次数（假负例），$d$是正确预测不发生的次数（真负例）。
+
+对于多类别问题，HSS 可以表示为：
+
+\begin{equation}
+HSS = \frac{P_o - P_e}{1 - P_e}
+\end{equation}
+
+其中 $P_o$ 是观察到的正确预测比例，$P_e$ 是预期随机正确的比例。
+\textbf{说明} $HSS$ 的上限为 1，$HSS < 0$ 表示预测技巧比随机基准更差；理论下界随类别边际分布而变。类别高度不平衡时，HSS 会受事件基率影响，应同时报告列联表、事件数、POD 和 FAR，不能单独用 HSS 概括罕见事件能力。
+
+\textbf{参考文献} \citet{heidke1926berechnung}
+
+
+\subsection{泰勒技巧评分 (Taylor Skill Score, \texorpdfstring{$TSS$}{TSS})}
+
+泰勒技巧评分把相关系数和标准差比压缩为单一技巧分数，常用于 Taylor 图的数值摘要。
+\begin{equation}
+TSS = \frac{4{(1+r)}^4}{{(1+r_0)}^4{(\sigma_r + 1/\sigma_r)}^2}
+\end{equation}
+
+其中 $r$ 是相关系数，$\sigma_r=\sigma_S/\sigma_O$ 是标准差比，$r_0$ 是参考相关系数。$TSS$ 适合作为图表摘要，不能替代 Bias、RMSE 或空间/时间分项诊断。
+
+
+\subsection{Brier 评分与分解 (Brier Score, \texorpdfstring{$BS$}{BS})}
+
+Brier 评分用于二元事件概率预报。若 $p_i$ 是第 $i$ 次预报的事件概率，$y_i\in\{0,1\}$ 是事件是否发生，
+\begin{equation}
+BS = \frac{1}{n}\sum_{i=1}^{n}{(p_i-y_i)}^2.
+\end{equation}
+
+按概率分箱后，可写成可靠性、分辨率和不确定性三项：
+\begin{equation}
+BS = \frac{1}{n}\sum_{k=1}^{K} n_k{(p_k-\bar{y}_k)}^2
+- \frac{1}{n}\sum_{k=1}^{K} n_k{(\bar{y}_k-\bar{y})}^2
++ \bar{y}(1-\bar{y}).
+\end{equation}
+
+\textbf{说明} 三项分别对应 Reliability、Resolution 和 Uncertainty。Brier 评分越小越好；解释时应同时查看可靠性图。
+
+\textbf{参考文献} \citet{brier1950verification,murphy1973score,wilks2020statistical}
+
+
+\subsection{连续分级概率评分 (Continuous Ranked Probability Score, \texorpdfstring{$CRPS$}{CRPS})}
+
+CRPS 用于连续变量概率预报。若 $F$ 是预测累积分布函数，观测值为 $y$，
+\begin{equation}
+CRPS(F,y)=\int_{-\infty}^{\infty}{\left(F(x)-\mathbf{1}\{x\ge y\}\right)}^2\,dx.
+\end{equation}
+
+对集合预报 $x_1,\ldots,x_M$，经验形式可写为
+\begin{equation}
+CRPS = \frac{1}{M}\sum_{m=1}^{M}|x_m-y|
+-\frac{1}{2M^2}\sum_{m=1}^{M}\sum_{\ell=1}^{M}|x_m-x_{\ell}|.
+\end{equation}
+
+\textbf{说明} CRPS 越小越好，综合惩罚偏差、离散度和分布形态。它不只评价集合平均。
+
+\textbf{参考文献} \citet{wilks2020statistical}
+
+
+\subsection{POD、FAR 与 ROC/AUC}
+
+命中率（Probability of Detection, POD）、空报率（False Alarm Ratio, FAR）、受试者工作特征曲线（Receiver Operating Characteristic, ROC）与曲线下面积（Area Under Curve, AUC）均用于二元事件预报。对二元事件，设 $H$ 为命中次数，$F$ 为空报次数，$M$ 为漏报次数，$C$ 为正确否定次数，则
+\begin{equation}
+POD = \frac{H}{H+M}, \qquad
+FAR = \frac{F}{H+F}.
+\end{equation}
+
+ROC 曲线在一系列阈值下绘制
+\begin{equation}
+TPR=\frac{H}{H+M}, \qquad FPR=\frac{F}{F+C}.
+\end{equation}
+AUC 是 ROC 曲线下的面积，可用阈值积分或梯形法近似。
+
+\textbf{说明} POD 越高表示漏报越少，FAR 越低表示空报越少。ROC/AUC 评价阈值变化下的区分能力，不直接包含误报和漏报的业务成本。
+
+\textbf{参考文献} \citet{bradley1997roc,mason2002roc,fawcett2006roc}
+
+
+\subsection{GEV/GPD 极值分布}
+
+广义极值分布（Generalized Extreme Value distribution, GEV）常用于分块极大值。其分布函数可写为
+\begin{equation}
+G(z)=\exp\left\{-{\left[1+\xi\left(\frac{z-\mu}{\sigma}\right)\right]}^{-1/\xi}\right\},
+\end{equation}
+其中 $\mu$ 是位置参数，$\sigma>0$ 是尺度参数，$\xi$ 是形状参数，且 $1+\xi(z-\mu)/\sigma>0$。
+
+广义 Pareto 分布（Generalized Pareto Distribution, GPD）常用于超过阈值 $u$ 的超额量 $Y=X-u$：
+\begin{equation}
+H(y)=1-{\left(1+\xi\frac{y}{\sigma_u}\right)}^{-1/\xi}, \qquad y>0.
+\end{equation}
+
+\textbf{说明} GEV/GPD 是极值统计框架，不是单一误差指标。报告时应说明阈值或分块方式、样本长度、参数估计方法、置信区间和重现期换算。
+
+\textbf{参考文献} \citet{wilks2020statistical}
+
+
+\subsection{Mann-Kendall 检验与 Sen 斜率}
+
+Mann-Kendall 检验用于非参数趋势判断。给定序列 $x_1,\ldots,x_n$，
+\begin{equation}
+S = \sum_{i=1}^{n-1}\sum_{j=i+1}^{n}\operatorname{sign}(x_j-x_i).
+\end{equation}
+在无趋势原假设下，可用 $S$ 的方差标准化得到 $Z$ 统计量。Sen 斜率取所有成对斜率的中位数：
+\begin{equation}
+\hat{\beta}_{Sen} = \operatorname{median}_{j>i}\left(\frac{x_j-x_i}{j-i}\right).
+\end{equation}
+
+\textbf{说明} Mann-Kendall 不要求正态分布，但自相关、季节性和缺测会影响显著性判断；必要时应使用修正方差或季节 Mann-Kendall。
+
+\textbf{参考文献} \citet{mann1945nonparametric,sen1968tau,hamed1998modified}
+
+
+\section{诊断型综合指标}
+
+\subsection{模式保真度指标 (Model Fidelity Metric, \texorpdfstring{$MFM$}{MFM})}\label{MFM完整数学定义与参数说明}
+
+模式保真度指标（MFM）从精确性、变异性和分布相似性三个维度量化模拟与参照数据的一致程度~\citep{wu2026mfm}。它不是为了替代 NSE、KGE、RMSE 或平台综合评分，而是用于补充这些指标在低变率、非正态、相位偏移和误差抵消场景下的诊断能力。实际报告中，MFM 总分应与三个分量、时间序列、分布图和传统指标共同解释。
+
+\begin{equation}
+MFM = 1 - \sqrt{\frac{(\omega - 1)^2 + (\varphi - 1)^2 + (\eta - 1)^2}{3}}
+\end{equation}
+
+其中，$\omega$ 表示精确性，$\varphi$ 表示变异性，$\eta$ 表示分布相似性。三者都以 1 为理想值。当三个分量都接近 1 时，MFM 接近 1。若总分偏低，应先判断是哪一个分量拉低结果，而不是直接判定为“模式整体失败”。
+
+\textbf{计算前提} $S_i$ 和 $O_i$ 分别表示第 $i$ 个时刻或样本上的模拟值和参照值，$n$ 为样本数。计算前应先完成同一时空尺度、单位、掩膜、缺测值和有效样本处理。精确性分量还要求 $|\bar O| \neq 0$；若参照均值接近零，应返回缺测或改用预先声明的非零尺度，而不能任意添加小常数。相位惩罚只适用于采样规则一致、样本长度足以识别主导周期且主导周期具有科学意义的序列；短序列、趋势主导、多峰谱或非周期事件序列应关闭相位解释并另报事件时刻或交叉相关滞后。若模拟与参照数据覆盖期、空间支持或变量定义不同，MFM 公式本身不能修复这些可比性问题。
+
+\textbf{精确性分量} $\omega$ 由相位惩罚因子（Phase Penalty Factor, $PPF$）和归一化绝对误差（$NMAE_p$）共同决定。这样做的目的，是把时间相位错位与幅度误差分开处理，减轻传统点对点误差对相位偏移的二次惩罚，
+
+\begin{equation}
+\begin{aligned}
+    \tilde{\theta}_{lag} &= (\theta_{lag}+\pi)\bmod(2\pi)-\pi\\
+    PPF &= \cos(\frac{\tilde{\theta}_{lag}}{c})\\
+    NMAE_p &= \frac{{(\frac{1}{n} \sum_{i=1}^n |S_i - O_i|^p)}^{1/p}}{|\bar{O}|}\\
+    \omega &= PPF \times e^{- NMAE_p}
+\end{aligned}
+\end{equation}
+
+其中，$\theta_{lag}$ 是通过快速 Fourier 变换（FFT）或等价相位识别方法估计的主导相位差，单位为弧度。平台从参照序列的频谱中选取记录内至少出现两个完整周期的最强分量作为主导频率，因此评估期不足两个主周期时该分量并不代表季节相位；有效样本数少于 4 时相位惩罚被直接置为 1，即不作惩罚。$\tilde{\theta}_{lag}$ 是归一化到 $[-\pi,\pi]$ 的相位差。$c$ 是相位差放缩系数，OpenBench \OpenBenchVersion 默认 $c=4$（参数名 \texttt{phase\_penalty\_scaling}），$p$ 控制误差对异常值的敏感性。图~\ref{fig:mfm_phase_geometry_appendix} 给出相位几何关系，同样的点对点差值可能同时包含相位偏移和幅度差异，$PPF$ 的作用是让 MFM 在精确性分量中显式记录这种错位，而不是只把它并入绝对误差。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth,alt={参照与模拟周期序列之间的主导相位差及不同相位位置的幅度差示意}]{Figures/MFM/mfm_phase_geometry.png}
+\caption{MFM 精确性分量中的相位几何示意。蓝线为参照序列，红线为模拟序列。$\theta$ 表示主导相位差，$d_1$ 和 $d_2$ 分别表示原始误差与相位校准后的误差。该图说明相位偏移和幅度误差应被分开诊断，而不宜只用单一点对点误差概括。}
+\label{fig:mfm_phase_geometry_appendix}
+\end{figure}
+
+\textbf{变异性分量} $\varphi$ 基于 Shannon 熵差（Shannon entropy difference, $SED$），并用 SUSE 同时考虑缩放后和未缩放条件下的变异性差异，
+
+\begin{equation}
+\begin{aligned}
+    H &= - \sum_{k=1}^{n_{\varphi}} P_k \log P_k\\
+    SED &= |H_S - H_O|\\
+    SUSE &= \max (SED_{scaled}, SED_{unscaled})\\
+    \varphi &= e^{- SUSE}
+\end{aligned}
+\end{equation}
+
+其中，$n_{\varphi}$ 是分箱数，$P_k$ 是第 $k$ 个分箱的概率，$SED_{scaled}$ 是将 $S$ 与 $O$ 限制在同一取值范围下的熵差，$SED_{unscaled}$ 是在各自取值范围下的熵差。采用二者较大值，是为了避免只在缩放后看似相似、但原始变率明显不同的序列获得过高评分。
+
+\textbf{分布相似性分量} $\eta$ 使用直方图交叠比例（Percentage of Histogram Intersection, $PHI$）衡量模拟与参照数据的分布重合程度，
+
+\begin{equation}
+\begin{aligned}
+    PHI &= \sum_{k=1}^{n_{\eta}} \min(P_{S, k}, P_{O, k})\\
+    \eta &= PHI
+\end{aligned}
+\end{equation}
+
+其中，$n_{\eta}$ 是分箱数，$P_{S,k}$ 与 $P_{O,k}$ 分别表示模拟值和参照值在第 $k$ 个分箱中的概率。$PHI=1$ 表示两个直方图完全重合，$PHI=0$ 表示没有交叠。
+
+\textbf{参数与解释} 三个分量的定义使得它们满足 $0\leq\omega,\varphi,\eta\leq1$ ，因此 MFM 总是位于 0 到 1。OpenBench \OpenBenchVersion 默认设置 $c = 4$、$p = 1$、$n_{\varphi} = n_{\eta} = 10$ 和 \texttt{phase=True}，相位差按弧度计并先归一化到 $[-\pi,\pi]$。把 \texttt{phase} 置为 \texttt{False} 后不再施加相位惩罚，$\omega$ 退化为 $e^{-NMAE_p}$，这正是短样本或趋势主导序列下关闭相位解释的操作方式。当 $c\geq 4$ 时，改变 $c$、$p$ 或分箱数不会改变三个分量的取值范围（$[0, 1]$），只是调整对误差的惩罚强度，而不是引入额外权重，此时应在报告中说明参数改变的原因；短样本或多峰分布更应报告分箱和相位识别敏感性，不能用不同参数下的 MFM 直接排名。
+
+\textbf{诊断顺序} 读 MFM 时建议遵循“总分--三分量--底层量--原始图表”的顺序。总分用于发现问题，$\omega$、$\varphi$ 和 $\eta$ 用于定位问题类型，$PPF$、$NMAE_p$、SUSE 和 PHI 用于解释分量来源，最后再回到时间序列、流量持续曲线、分位数图或空间图确认机制。若 MFM 与 KGE/KGESS、RMSE 或 Overall Score 给出不同判断，应将这种差异作为诊断线索，而不是把其中一个指标当作最终裁决。
+
+\textbf{参考文献}\citet{wu2026mfm}。SUSE 和 PHI 的分量思想分别参考 \citet{pechlivanidis2014suse} 和 \citet{swain1991phi}。

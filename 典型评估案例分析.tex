@@ -1,0 +1,325 @@
+\chapter{典型评估案例分析}\label{典型评估案例分析}
+
+前几章分别讨论了评估对象、参照数据、指标体系、实验设计和平台实现。本章结合具体图表说明评估结果适用于哪些变量、区域、时期、参照数据和实验设置，以及哪些问题仍不能由现有材料回答。
+
+\section{案例材料与可信结论}\label{案例材料与可信结论}
+
+一个正式可复现案例至少包含六个环节，即问题、数据、方法、结果、诊断和结论。问题需要具体到变量、区域、时期和比较对象。数据部分要说明参照数据的代表性与局限，方法部分要列出关键指标、评分和图表。结果部分只报告与问题有关的主要发现，诊断部分解释误差来源，结论部分写清楚模式在哪些条件下可信，以及哪些判断仍受数据或实验设计限制。
+
+本章把材料分为三种状态。正式可复现案例应完整呈现上述六个环节，并提供足以重建计算过程的模式版本、配置、数据和运行环境信息。工作流示例可以压缩部分环节，用于说明配置、读图或诊断顺序，但不能据此评价模式的一般性能或作机制归因。待执行协议只列出需要补做的实验和所需材料，不报告尚未产生的结果。当前章内材料均属于后两类，尚无完整的正式可复现案例。
+
+本章先用 ET/LH/SH、多模式比较、分类分组和 MFM 诊断说明基本读图顺序，再补充水文过程、人类活动、径流参数化和多参照数据示例。这些图表主要来自 OpenBench 的原始示例和描述论文~\citep{wei2025openbench}。表~\ref{tab:case_material_boundaries}概括了各类材料可以支持的判断及其限制。
+
+\begin{table}[H]
+\centering
+\caption{案例材料可以支持的判断及其限制}
+\label{tab:case_material_boundaries}
+\small
+\begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.26\textwidth}p{0.25\textwidth}X}
+\toprule
+案例类型 & 优先读取的材料 & 可以支持的结论 & 限制条件 \\
+\midrule
+工作流示例（最小可运行案例） & \path{reports/}、综合热图、单变量空间图、站点时间序列 & 流程是否跑通，变量映射和数据对齐是否合理 & 不能外推为长期模式性能 \\
+工作流示例（固定参照多模式比较） & 统一掩膜下的 \texttt{HeatMap}、\texttt{Taylor} 图和单项指标表 & 不同模式在特定变量和固定参照数据下的相对表现 & 排名依赖参照数据、评估期和指标组合 \\
+工作流示例（分类分组诊断） & IGBP/PFT/气候区分组图、区域空间图、分组样本量 & 偏差是否具有下垫面或气候条件依赖性 & 分组结果不能自动证明机制原因 \\
+工作流示例（MFM 与指标冲突诊断） & MFM 总分与分量、\texttt{KGE/KGESS}、时间序列、分布图和样本数 & 不同指标是否暴露互补的误差特征 & MFM 是诊断补充，不是唯一判据 \\
+工作流示例（水文、参数化与多参照比较） & 站点过程线、空间图、方案对比图和多参照热图 & 示例配置下的空间差异、方案差异或参照敏感性 & 缺少完整复现信息时不能宣布方案或模式普遍更优 \\
+待执行协议（人类活动与极端事件） & 开关实验、管理数据、事件清单、阈值、持续时间和恢复期 & 尚待检验的人为过程或极端事件问题 & 不能用现有示意图替代所要求的额外实验 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+正式可复现案例应按问题、数据、方法、结果、诊断和结论六个环节组织，并在正文、补充材料或项目归档中提供完整复现信息。这里的复现信息是指模式与平台版本、配置和命令、数据来源、时空范围、预处理规则、有效样本、指标设置、运行环境及输出校验值。表~\ref{tab:case_reproducibility_card}提供集中记录这些内容的模板，也可用于整理待执行协议所需的实验和材料。
+
+\begin{table}[H]
+\centering
+\caption{案例复现信息表模板}
+\label{tab:case_reproducibility_card}
+\small
+\begin{tabularx}{\textwidth}{p{0.24\textwidth}X}
+\toprule
+字段 & 填写要求 \\
+\midrule
+案例状态 & 正式可复现案例、工作流示例或待执行协议。后两类不能用于评价模式的一般性能或作机制归因 \\
+模式与平台版本 & 模式版本和 \texttt{commit}，OpenBench 统一写为 \OpenBenchVersion，并记录配置文件版本或哈希 \\
+配置与命令 & \path{openbench.yaml}、运行命令、是否 \texttt{--force}、缓存策略和随机种子（如适用） \\
+数据来源 & 参照数据 DOI 或版本、访问日期、许可证、变量名和单位 \\
+时空范围 & 评估起止日期、区域范围、站点列表或掩膜范围 \\
+预处理规则 & 重网格方法、时间对齐、空间掩膜、缺测值处理和质量控制 \\
+样本与指标 & 有效格点数或站点数、时间样本数、指标参数、评分权重和分组规则 \\
+环境锁定 & OS、Python、依赖锁定文件、容器或 Conda 环境、HPC 作业脚本 \\
+输出与来源记录 & 指标表、图表、日志、项目生成的机器可读来源与处理过程记录路径、输入和输出校验值。不得把推荐文件误写为平台自动产物 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{案例一 ET/LH/SH 最小可运行评估}\label{最小可运行ET案例}
+
+\subsection{问题与数据}
+
+本案例的目标是走通一次最小评估。用一个格点模拟和一个站点模拟，分别评估蒸散发（ET）、潜热通量（LH）和感热通量（SH）。参照数据包括格点产品和通量塔站点产品。它不追求完整科学结论，只说明如何完成配置与运行、读取图表并确定当前结果的适用范围。
+
+本例收紧为 2004--2005 年流程示例，只回答三个问题。一是配置、变量映射、数据读取和报告生成能否跑通。二是网格评估和站点评估是否给出一致的诊断信号。三是多参照数据之间的差异是否足以提示结论敏感性。
+
+\subsection{证据读取}
+
+综合分数热图适合作为入口，但不能作为终点。图~\ref{fig:case1-overall-heatmap}显示不同变量、参照数据和模拟形态下的整体评分差异。若某个变量在所有参照数据下都低分，可以优先怀疑模式或变量映射。若分数随参照数据大幅变化，则应先讨论参照数据不确定性。
+
+\begin{figure}[H]
+\centering
+\includegraphics[alt={ET、潜热和感热在不同参照数据与模拟类型下的综合评分热图},width=0.82\linewidth]{Figures/OpenBench/case1_overall_score_heatmap.jpg}
+\caption{ET/LH/SH 最小案例的综合分数热图。热图用于快速定位变量、参照数据和模拟形态之间的差异，但不能替代单项指标诊断。}
+\label{fig:case1-overall-heatmap}
+\end{figure}
+
+空间指标图用于定位偏差区域。图~\ref{fig:case1-grid-map}展示格点 ET 指标的空间分布。若偏差集中在特定气候区或下垫面类型，结论就不能外推为全局性能问题，而应转向区域或过程诊断。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={格点蒸散发评估指标的全球空间分布图},width=0.82\linewidth]{Figures/OpenBench/case1_grid_metric_map.jpg}
+\caption{格点 ET 指标空间图。空间图的主要作用是定位偏差区域，而不是给出最终排名。}
+\label{fig:case1-grid-map}
+\end{figure}
+
+站点结果用于检查过程时间变化。图~\ref{fig:case1-station}同时给出站点相关性分布和单站时间序列。站点相关性较高只说明总体共变较一致，不能单独证明峰值时刻或相位正确。若时间序列峰值偏低，应进一步检查振幅偏差。若峰值时刻错位，即使 RMSE 不大，也不能认为过程模拟可靠。
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[alt={潜热通量站点相关系数的空间分布},width=\linewidth]{Figures/OpenBench/case1_lh_stn_correlation.jpg}
+\caption{LH 站点相关性分布}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[alt={单个站点潜热通量模拟与参照数据的时间序列},width=\linewidth]{Figures/OpenBench/case1_lh_stn_timeseries.jpg}
+\caption{LH 单站时间序列}
+\end{subfigure}
+\caption{LH 站点评估的空间分布和时间序列视角。站点案例应同时看统计量和原始时间变化。}
+\label{fig:case1-station}
+\end{figure}
+
+\subsection{结论的适用范围}
+
+在该最小样例的 2004--2005 年评估期内，ET/LH/SH 评估流程能够按既定配置完成，并产生可供检查的综合热图、空间图和站点时间序列。不同参照数据和评估形态给出的分数存在差异。因此，本案例只能说明最小评估流程已经展开，不能外推为模式长期气候态性能。
+
+\section{案例二 固定参照数据下的多模式比较}\label{固定参照数据下的多模型比较案例}
+
+\subsection{问题与方法}
+
+多模式比较的目标不是简单排序，而是在统一规则下识别不同模式的优势和短板。本案例比较 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 对 LH 与 SH 的模拟表现。四个模式固定使用图中标注的 ILAMB FLUXCOM 参照数据、同一评估期、同一重网格分辨率和同一指标集合，用于展示公平的多模式比较应如何读。
+
+该案例的关键是公平性。不同模式原生分辨率、文件组织和变量名不同。若不先统一变量定义、单位、时间范围、空间网格和掩膜，任何排名都没有意义。标准化平台或脚本的作用，是把这些差异显式写入配置，并在运行时采用一致处理。
+
+参照数据敏感性不属于本例已有结果。若研究目标包含该问题，应把同一套多模式比较流程在多套独立参照数据上重复执行，再比较模式排名、变量结论和空间偏差是否稳定。这样可以区分两类问题，一类是模式差异本身较稳健，另一类是模式排名主要由参照数据选择决定。
+
+\subsection{综合比较}
+
+图~\ref{fig:case2-heatmap}用综合分数热图展示四个模式在固定参照数据下 LH 和 SH 的相对表现。热图适合定位值得进一步检查的模式与变量组合，但它不能独立说明哪个模式更好或好在哪里。若 LH 和 SH 的排序不同，不应笼统认为某个模式整体最好，而应回到单项指标并按变量分别讨论。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={CoLM2024、CLM5、TE 和 GLDAS 的潜热与感热综合评分热图},width=0.72\linewidth]{Figures/OpenBench/case2_multimodel_heatmap.jpg}
+\caption{固定参照数据下四模式 LH/SH 综合分数热图。综合分数用于总览，但解释应回到具体变量和具体指标。}
+\label{fig:case2-heatmap}
+\end{figure}
+
+\subsection{Taylor 图解释}
+
+Taylor 图把相关系数、标准差和中心化均方根差放在同一图中，适合检查模式与参照数据的共变结构和变率幅度。图~\ref{fig:case2-taylor}中，如果某模式相关性较高但标准差明显偏离参照值，只能说明共变较一致而变率幅度仍不匹配。是否存在时间相位或事件时序偏差，仍需回到时间序列或事件图检查。相关性较低则提示变化形态一致性不足，但不能单独定位原因。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={四个模式潜热通量的相关系数、标准差和中心化均方根差 Taylor 图},width=0.68\linewidth]{Figures/OpenBench/case2_taylor_lh.jpg}
+\caption{模式多方案潜热通量 Taylor 图。Taylor 图应与 bias、RMSE 和空间图共同解释，不能单独决定模式优劣。}
+\label{fig:case2-taylor}
+\end{figure}
+
+\subsection{结论的适用范围}
+
+在固定参照数据和评估期下，不同模式在 LH 与 SH 上的示例分数并不完全一致。综合热图可用于定位需要进一步核查的模式与变量组合，Taylor 图用于呈现相关性和变率坐标。由于示例图只展示单一参照数据下的结果，不能据此形成稳健的模式排名。
+
+\section{案例三 分类分组诊断}\label{分类分组诊断案例}
+
+区域平均分数常常掩盖条件性偏差。分类分组可以把诊断从定位偏差区域推进到识别偏差所依赖的下垫面或气候条件。若平台、脚本或后处理流程支持按 IGBP、PFT 或气候区分组，就可以进一步诊断植被类型、土地覆盖和气候区依赖的误差。
+
+图~\ref{fig:case3-igbp}展示 ET 指标按 IGBP 类型分组后的结果。若总体评分尚可，但某些植被类型偏差明显，应将其解释为条件性偏差，而不是简单判定模式整体性能。分类分组尤其适合服务于模式改进，例如常绿阔叶林偏差可能指向冠层导度或辐射传输，草地和作物偏差可能指向根系、水分胁迫或管理过程。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={按 IGBP 地表覆盖类型分组的蒸散发指标热图},width=0.9\linewidth]{Figures/OpenBench/case3_igbp_et_metrics.jpg}
+\caption{ET 按 IGBP 地表覆盖类型分组的指标热图。分类统计把区域平均偏差拆解为下垫面依赖问题。}
+\label{fig:case3-igbp}
+\end{figure}
+
+总体平均指标与 IGBP 分组结果并不完全一致，提示偏差可能具有土地覆盖条件依赖性。可优先检查特定植被类型下的水分胁迫、冠层导度、LAI 或土壤参数设置。当前分组图本身不能证明具体机制原因。
+
+\section{案例四 MFM 诊断案例}\label{MFM诊断案例}
+
+MFM 诊断案例用于展示为什么传统指标可能给出不完整判断。这里使用本地径流评估输出作为示例，参照数据为 GRDC 月径流站点，模拟为带汇流的 CoLM 输出。图~\ref{fig:streamflow-traditional-mfm}对比 KGESS 和 MFM 的空间分布，图~\ref{fig:streamflow-overall-score}给出 Overall Score（综合评分）的对应结果。
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.76\linewidth}
+\centering
+\includegraphics[alt={GRDC 径流站点 KGESS 的空间分布},width=\linewidth]{Figures/OpenBench/streamflow_kgess.jpg}
+\caption{KGESS 效率空间分布}
+\end{subfigure}
+\vspace{0.8em}
+
+\begin{subfigure}{0.76\linewidth}
+\centering
+\includegraphics[alt={GRDC 径流站点 MFM 总分的空间分布},width=\linewidth]{Figures/OpenBench/streamflow_mfm.jpg}
+\caption{MFM 总分空间分布}
+\end{subfigure}
+\caption{径流站点评估中传统效率指标与 MFM 的对比。两类指标回答的问题不同，不应互相替代。}
+\label{fig:streamflow-traditional-mfm}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={GRDC 径流站点综合评分的空间分布},width=0.76\linewidth]{Figures/OpenBench/streamflow_overall_score.jpg}
+\caption{径流站点评估中的综合评分空间分布。综合评分便于总览，但解读时仍需回到 KGESS、MFM、时间序列和分布图。}
+\label{fig:streamflow-overall-score}
+\end{figure}
+
+KGESS 强调相关、偏差和变率的综合效率，Overall Score（综合评分）便于汇总多个评分维度，而 MFM 更强调精确性、变异性和分布相似性的联合诊断。若某些站点在 KGESS 上表现尚可，但 MFM 较低，只能说明两类指标给出的诊断信号不同。误差抵消、相位、变率或分布尾部都属于待检查的可能原因，不能由分数差异直接裁定。若 MFM 与 KGESS 都较低，则提示该站点或流域值得优先复查，仍需结合强迫、汇流参数、流域属性和原始序列判断原因。
+
+表~\ref{tab:mfm_case_reading}给出 MFM 案例的最小读法。实际报告中不必把所有指标都解释一遍，但应说明分数差异对应的后续检查方向。若结果中只有 MFM 总分，应回到原始时间序列、流量历时曲线和分位数误差。若已有 MFM 分量图，则优先按精确性、变异性和分布相似性定位问题。
+
+\begin{table}[!htbp]
+\centering
+\caption{径流 MFM 案例的诊断读法}
+\label{tab:mfm_case_reading}
+\small
+\begin{tabularx}{\textwidth}{p{0.25\textwidth}p{0.32\textwidth}X}
+\toprule
+指标信号 & 优先解释 & 下一步证据 \\
+\midrule
+KGESS 较高、MFM 较低 & 相关、均值或方差可能尚可，但点对点误差、相位或分布结构仍有问题 & 查 MFM 分量、月径流时间序列、洪峰月份和流量历时曲线 \\
+KGESS 较低、MFM 也较低 & 模式在该站点或流域可能存在较稳定的系统性偏差 & 查强迫降水、汇流参数、流域面积匹配和水库/取水影响 \\
+Overall Score（综合评分）较高、MFM 局地低值明显 & 综合评分掩盖了部分站点或部分流域的问题 & 分流域、气候区或径流量级重画空间图和分组统计 \\
+MFM 较高但 bias 明显 & 分布形态可能接近，但水量闭合或总量偏差仍需解释 & 查年累计径流、蒸发和降水闭合，不把 MFM 高分视为完全通过 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+不能据此案例判断引入 MFM 后模式反而变差。更稳妥的结论是，MFM 与传统指标给出了不同诊断信号。后续应查看 MFM 分量、站点时间序列和流量历时曲线，再判断差异是否与相位、变异性、低流量偏差或洪峰模拟有关。
+
+\section{案例五 指标冲突与样本代表性}\label{指标冲突与样本代表性案例}
+
+指标冲突并不罕见。以径流或排水过程为例。NSE 可能因为少数高流量事件得到较高值，KGE 可能因为相关性、变率和均值偏差之间的补偿给出另一种排序，MFM 又可能因为分布相似性或相位问题给出较低分。此时不应把某个指标当作最终判据，而应把冲突当作诊断入口。
+
+一个最小读法是先把全样本分数拆开，再检查样本支配问题。若全样本 NSE 较高，但低流量时段、稳态时段或枯水期分数明显下降，只能认为模式在高流量事件贡献较大的时期表现较好，对低流量过程的模拟仍不稳健。若 MFM 低而 KGE 尚可，应进一步检查 MFM 分量，判断问题来自点对点精确性、变异性还是分布相似性。若所有指标对某些站点都不稳定，则需要先检查站点代表性、参照数据不确定性和流域调控影响。表~\ref{tab:metric_conflict_case}给出指标冲突案例的常见信号、可能解释与应补充的证据。
+
+\begin{table}[H]
+\centering
+\caption{指标冲突案例的读法}
+\label{tab:metric_conflict_case}
+\small
+\begin{tabularx}{\textwidth}{p{0.26\textwidth}p{0.32\textwidth}X}
+\toprule
+观察到的信号 & 可能解释 & 应补充的证据 \\
+\midrule
+NSE 高，低流量分段指标差 & 高流量样本支配全样本分数 & 流量历时曲线、低流量 KGE、分位数误差和样本数 \\
+KGE 高，MFM 低 & 低阶矩接近，但相位、分布或局部误差结构仍有问题 & MFM 三分量、时间序列、PDF/KDE 和峰值月份 \\
+RMSE 高，MAE 不高 & 少数大误差或极端事件主导均方误差 & 误差箱线图、极端事件列表和剔除敏感性 \\
+区域总分高，部分分组低 & 背景区或样本密集区稀释关键区域失败 & 分气候区、PFT、流域或海拔带统计 \\
+多模式排名随采样改变 & 排名受站点选择、评估期或权重控制 & bootstrap 或分层抽样下的排名稳健性 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这种案例的结论应明确写出适用的样本范围。在全样本月尺度径流评估中，模式 A 的 NSE 高于模式 B，但分位数诊断显示该优势主要来自高流量阶段，低流量和退水过程并不稳定。MFM 分布相似性分量也提示模式 A 在流量分布尾部存在偏差。因此，本次结果支持模式 A 在洪峰相关指标上具有优势，但不能支持其在完整水文过程上全面优于模式 B。
+
+\section{案例六 水文过程的站点与空间联合评估}\label{水文过程联合评估案例}
+
+水文过程评估通常同时需要站点过程线和空间分布图。站点水文图能检查洪峰、枯水、相位和年际变化，空间图则能判断偏差是否集中在某些气候区、流域或人类活动强烈区域。这里以 CaMa-Flood、GRFR 径流驱动、GRDC 径流站和 GIEMS 淹没比例为例，说明这种联合评估~\citep{wei2025openbench,yang2021global,Prigent2020}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[alt={径流站点过程线、KGESS 空间图和淹没比例相关系数图的组合},width=0.85\linewidth]{Figures/其他案例/Figure2.jpg}
+\caption{径流和淹没比例评估示例。站点过程线用于检查洪峰相位和幅度，径流 KGESS 空间图用于定位流域尺度差异，淹没比例相关系数图用于检查水文过程向地表水状态的传递。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\label{fig:hydrology-discharge-inundation}
+\end{figure}
+
+图~\ref{fig:hydrology-discharge-inundation}的读法不是先看全球平均分数，而是先问三个问题。一是站点过程线是否同时再现洪峰时间、洪峰幅度和退水过程。二是低分站点是否集中在特定流域或人类调控强烈区域。三是径流误差是否传递到淹没比例、湿地范围或河网状态。若站点过程线表现较好，但空间图在干旱区或水库密集区低分，只能说明自然产汇流过程在部分区域可接受，人类水管理、降水强迫或汇流参数仍需检查。若高纬淹没比例相关性偏低，则应优先检查降雪、融雪、冻土和降水相态过程，而不是只调径流参数。
+
+\section{案例七 人类活动过程评估需要额外实验}\label{人类活动过程案例}
+
+城市、作物、灌溉、水库调度和取用水等人为过程，不能只用自然过程评估逻辑处理。它们往往改变水量、能量和碳循环的边界条件，也改变参照数据的含义。例如，灌溉会使 ET 增加、土壤湿度升高、地表温度降低。若只看到 ET 偏高就判定蒸散参数化错误，可能把人为管理效应误判为自然过程缺陷。
+
+这类案例需要额外实验。以灌溉评估为例，至少应设计两组模拟，即无灌溉基准实验和开启灌溉实验。二者使用同一强迫、同一初始状态、同一作物或植被输入，只改变灌溉过程。评估变量不应只有 ET，还应包括土壤湿度、感热通量、地表温度、径流和作物产量或 LAI。参照数据也应分层，ET 可用遥感融合产品，土壤湿度可用卫星或站点数据，产量或管理强度则需要农业统计或灌溉面积数据。
+
+表~\ref{tab:human_activity_case_matrix}给出这类案例的最小实验矩阵。它的关键不是把所有人类活动变量都纳入综合评分，而是先用开关实验检查人为过程是否改变了目标物理量，再用管理数据判断这种改变是否发生在预期区域和季节。灌溉范围、作物用水、作物产量、水库运行和城市热环境等数据可作为外部约束~\citep{Wang2024,tian2025gmie,Zhang2025,Shen2023,stewart2021time}。
+
+\begin{table}[!htbp]
+\centering
+\caption{人类活动过程评估的最小实验矩阵}
+\label{tab:human_activity_case_matrix}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
+评估对象 & 必做实验 & 主要材料 & 不能忽略的条件和限制 \\
+\midrule
+灌溉 & 关闭灌溉与开启灌溉对照 & ET、土壤湿度、感热通量、灌溉面积或用水量 & 管理数据误差大，结论应按灌溉区与非灌溉区分开写 \\
+作物 & 固定自然植被与作物管理实验对照 & LAI、物候期、产量、GPP 或水分利用效率 & 产量受品种、施肥和管理制度影响，不能只归因于陆面水热过程 \\
+水库调度 & 自然径流与水库调度实验对照 & 月径流、蓄泄水季节相位、水库水位或库容 & 下游流量受取水和调度规则影响，不能直接当作自然径流参照 \\
+城市过程 & 自然下垫面与城市参数化实验对照 & 地表温度、感热通量、潜热通量、人为热通量 & 城市观测代表性强依赖站点位置和下垫面分类 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+图~\ref{fig:human-activity-urban-crop}以城市人为热通量和玉米产量为例，说明人类活动评估中的两类限制。城市热通量图可以检查人为热排放空间格局与参照数据的对应关系，作物产量偏差图可帮助定位需要进一步核查的区域。农业管理、作物分布和产量参照数据的不确定性仍需独立资料量化。这两类图不能直接支撑灌溉模块结论。若要评价灌溉，必须另设关闭和开启灌溉的对照实验，并补充灌溉面积或用水量数据、作物分布、土壤湿度、地表温度、径流和 LAI 或产量等材料。
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.45\linewidth}
+\centering
+\includegraphics[alt={城市人为热通量相关系数的空间分布},width=\linewidth]{Figures/其他案例/Figure4.jpg}
+\caption{城市人为热通量相关系数}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.45\linewidth}
+\centering
+\includegraphics[alt={玉米产量百分偏差的空间分布},width=\linewidth]{Figures/其他案例/Figure5.jpg}
+\caption{玉米产量百分偏差}
+\end{subfigure}
+\caption{人类活动过程评估示例。城市案例应结合地表温度、感热通量、潜热通量和人为热排放解释。作物案例应同时检查作物分布、播种面积、管理制度和产量参照数据，不宜把产量偏差直接归因于单一水热过程。图表复用自 OpenBench 论文示例~\citep{wei2025openbench,varquez2021global,iizumi2020global}。}
+\label{fig:human-activity-urban-crop}
+\end{figure}
+
+本节更稳妥的结论是待验证实验设计，而不是现有图表直接给出的灌溉结论。关闭灌溉与开启灌溉的对照实验，应显示灌溉区的 ET、土壤湿度、感热通量、地表温度、径流以及 LAI 或产量都朝着接近独立参照数据的方向变化。只有当这些变化同时出现，且主要发生在独立灌溉范围内时，才可讨论灌溉过程是否改善水热分配。当前城市和作物示例只能说明人类活动评估需要管理数据与开关实验，不能断言灌溉模块整体适用。
+
+\section{短案例补充 参数化、多参照与极端事件协议}\label{短案例补充}
+
+有些案例不需要展开为完整章节，但适合用来突出一个方法点。径流参数化案例应关注高流量、低流量和季节相位，而不是只报告 NSE/KGE。区域评估案例应把区域平均和空间分布结合，避免一个好分数掩盖内部差异。本章尚未给出独立极端事件案例，因此这里只说明所需的实验设计。事件评估需要定义事件清单、阈值、事件窗口、峰值、持续时间、恢复期、样本量和剔除敏感性，不能只计算全年 RMSE。
+
+图~\ref{fig:runoff-parameterization-case}展示同一模式中三种径流生成方案的对比。空间图用于识别受方案影响最大的区域，山脊图用于判断总体分布是否整体右移或左移。若某方案中位数最高，但少数流域出现明显低分，只能说明该方案在此示例配置下总体分布更靠近参照，但仍存在区域失败。缺少参数化代码版本、配置差异、站点样本量和来源与处理过程记录时，不应简单宣布某方案最优。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={三种径流参数化方案的站点 KGESS 空间图和评分山脊图},width=0.88\linewidth]{Figures/其他案例/Figure8.jpg}
+\caption{径流参数化方案比较示例。站点 KGESS 空间图揭示区域差异，山脊图显示三个方案的整体分布和中位数。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\label{fig:runoff-parameterization-case}
+\end{figure}
+
+图~\ref{fig:multi-reference-lh-case}展示同一潜热通量模拟在多套参照数据下的表现。若相关系数在多套数据中都较高，只能在该示例的时空范围、变量单位和时间对齐规则下说结果对主要变化信号较一致。若 bias 或 RMSE 随参照数据明显改变，结论就应限定为参照数据敏感性，而不是把差异全部归为模式误差。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[alt={潜热通量模拟在多个参照数据下的指标热图},width=0.64\linewidth]{Figures/其他案例/Figure9.jpg}
+\caption{潜热通量多参照数据评估示例。多参照热图用于检查结论是否依赖某一数据产品。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\label{fig:multi-reference-lh-case}
+\end{figure}
+
+短案例应一次只回答一个明确问题，给出一张关键图或一个关键表，再用两三句话说明结论适用于哪些数据、时期、区域和实验设置。
+
+\section{案例共性总结}\label{案例共性总结}
+
+每个案例都应围绕一个明确问题，用可复查的材料说明结果及其适用范围。正式可复现案例应依次说明问题、数据、方法、结果、诊断和结论。工作流示例可以压缩这一结构，重点说明配置、读图和诊断顺序。待执行协议只说明下一步需要什么实验和材料。结论应明确说明，在给定参照数据、时空范围和指标组合下，模式在哪些方面表现可信，哪些偏差得到多项结果支持，以及哪些判断仍然受到限制。
+
+整理案例时，应同时说明适用条件、主要发现、支撑材料和限制。归档时保留配置、日志、数据 DOI、版本、访问日期、许可证、模式 commit、运行环境、有效样本数、关键图表、指标表和机器可读的来源与处理过程记录路径，以便后续复查。
+
+回到本书开篇的立场，评估是对适用性的有条件判断。案例的价值不在于给某个模式下定论，而在于把条件写清楚，让别人知道这个结论在什么范围内成立，又在哪里失效。做到这一点，评估才能在下一轮模式改进中继续发挥作用。

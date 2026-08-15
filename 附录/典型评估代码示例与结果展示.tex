@@ -1,0 +1,272 @@
+\chapter{典型评估代码示例与结果展示}\label{典型评估代码示例与结果展示}
+
+本附录是第~\ref{OpenBench评估系统} 章平台工作流和第~\ref{典型评估案例分析} 章案例读图的操作补充，给出当前 OpenBench 的最小可复制配置和结果读取方式。示例按 OpenBench \OpenBenchVersion 核对。若本地版本更新，应先用 \texttt{smoke-test} 和 \texttt{--help} 确认可用命令。
+
+\section{使用 \texttt{smoke-test} 的最小样例}
+
+安装后先运行内置样例。该命令会解包小型参照数据和模拟数据，生成可运行配置，并执行检查，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench smoke-test
+openbench smoke-test --run --keep
+\end{lstlisting}
+
+\texttt{--run} 会完整执行评估。\texttt{--keep} 会保留解包后的样例目录和替换占位符后的配置文件，便于学习。保留下来的配置文件名通常是 \path{openbench-smoke.yaml}，不是正式项目默认使用的 \path{openbench.yaml}。不要手动运行 OpenBench 源码目录中仍带占位符的模板文件，例如，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+{output_dir}
+{reference_root}
+{simulation_root}
+\end{lstlisting}
+
+\section{样例配置骨架}
+
+内置样例的配置结构如下。它同时包含格点模拟和站点模拟，评估 ET、LH 和 SH 三个变量，并对 ET 使用两个参照数据源，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+project:
+  name: openbench_initial_test_smoke
+  output_dir: ./output
+  years: [2004, 2005]
+  min_year_threshold: 1
+  lat_range: [-90, 90]
+  lon_range: [-180, 180]
+  tim_res: Month
+  grid_res: 2.0
+  weight: none
+  num_cores: 1
+  time_alignment: intersection
+  unified_mask: true
+  generate_report: false
+  IGBP_groupby: false
+  PFT_groupby: false
+  climate_zone_groupby: false
+
+evaluation:
+  variables:
+    - Evapotranspiration
+    - Latent_Heat
+    - Sensible_Heat
+
+reference:
+  data_root: /path/to/reference
+  Evapotranspiration:
+    - OpenBench_Smoke_GLEAM4_2a
+    - OpenBench_Smoke_GLEAM_hybrid_PLUMBER2
+  Latent_Heat:
+    - OpenBench_Smoke_ILAMB_monthly
+    - OpenBench_Smoke_PLUMBER2
+  Sensible_Heat:
+    - OpenBench_Smoke_ILAMB_monthly
+    - OpenBench_Smoke_PLUMBER2
+
+simulation:
+  grid_case:
+    model: CoLM
+    root_dir: /path/to/simulation/grid
+    data_type: grid
+    tim_res: Month
+    data_groupby: Month
+    grid_res: 2.0
+    prefix: grid_case_hist_
+    suffix: ""
+    variables:
+      Evapotranspiration:
+        varname: f_fevpa
+        varunit: mm s-1
+      Latent_Heat:
+        varname: f_lfevpa
+        varunit: W m-2
+      Sensible_Heat:
+        varname: f_fsena
+        varunit: W m-2
+
+  station_case:
+    model: CoLM
+    root_dir: /path/to/simulation/station
+    data_type: stn
+    tim_res: Day
+    data_groupby: single
+    grid_res: 1.0
+    fulllist: /path/to/station_list.csv
+    prefix: ""
+    suffix: ""
+    variables:
+      Evapotranspiration:
+        varname: f_fevpa
+        varunit: mm s-1
+      Latent_Heat:
+        varname: f_lfevpa
+        varunit: W m-2
+      Sensible_Heat:
+        varname: f_fsena
+        varunit: W m-2
+
+metrics: [bias, RMSE, correlation]
+scores: [Overall_Score]
+
+comparison:
+  enabled: true
+  items: [HeatMap]
+
+statistics:
+  enabled: false
+\end{lstlisting}
+
+该配置展示了三个关键点，参照数据使用 \texttt{data\_root} 加变量绑定。模拟实验直接位于 \texttt{simulation} 下。指标、评分、比较图表和统计模块分别在独立顶层块中声明。
+
+\section{结果目录}
+
+配置检查、首次运行、缓存复用和 \texttt{--force} 完整重算的唯一入门命令链见附录~\ref{OpenBench安装与配置指南} 的“最小运行流程”。复跑 \texttt{smoke-test --run --keep} 保留的样例时，应把其中的配置路径替换为命令实际输出的路径。本节只说明运行后应检查哪些目录和证据，不重复维护命令清单。
+
+典型输出目录如下。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+output/<project_name>/
+  data/            # 预处理后的逐对数据和站点时间序列图
+  metrics/         # bias, RMSE, correlation, KGESS, MFM 等指标图和数据
+  scores/          # Overall_Score 等评分图和数据
+  figures/         # 单组合的诊断图
+  comparisons/     # HeatMap, Taylor_Diagram, Target_Diagram 等比较图
+  reports/         # report.html
+  scratch/         # 中间产物
+  tmp/             # 临时文件
+  debug/           # 仅在 --dump-config 时生成，含五个中间配置文件
+  run.log          # 运行日志
+  stn_station_case_list.csv # 站点适配选择，仅寻找适配站点评估
+  run_manifest.json  # 解析后配置、各任务缓存键与配置哈希
+  .openbench_cache.json
+\end{lstlisting}
+
+内置 \texttt{smoke} 样例默认关闭报告生成，因此不一定生成 \path{reports/report.html}。
+正式项目若需要 HTML 报告，应打开 \path{project.generate_report}。
+正式解读时，建议先打开报告，再回到 \path{metrics/}、\path{scores/}
+和 \path{comparisons/} 查看细节。第~\ref{典型评估案例分析} 章中的图表也可按这些目录类别回查其证据角色。
+
+\section{多模型配置片段}
+
+多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段与案例二的图表对象保持一致，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ILAMB/FLUXCOM 参照数据下进行 LH/SH 比较的核心结构。\texttt{ILAMB\_FLUXCOM} 是说明性 \texttt{registry} 名称，正式运行时应替换为本地 \texttt{openbench ref list} 中对应数据源的实际名称，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+evaluation:
+  variables: [Latent_Heat, Sensible_Heat]
+
+reference:
+  data_root: /data/reference
+  Latent_Heat:
+    - ILAMB_FLUXCOM
+  Sensible_Heat:
+    - ILAMB_FLUXCOM
+
+simulation:
+  CoLM2024:
+    model: CoLM2024
+    root_dir: /data/simulations/CoLM2024
+    data_type: grid
+    tim_res: Month
+    data_groupby: Month
+    grid_res: 2.0
+    prefix: Global_Grid_2x2_PFT_VG_BGC_hist_
+    variables:
+      Latent_Heat:
+        varname: f_lfevpa
+        varunit: W m-2
+      Sensible_Heat:
+        varname: f_fsena
+        varunit: W m-2
+
+  CLM5:
+    model: CLM5
+    root_dir: /data/simulations/CLM5
+    data_type: grid
+    tim_res: Month
+    data_groupby: Month
+    prefix: IHistClm50BgcCropGSWP_CWD.clm2.h0.
+    variables:
+      Latent_Heat:
+        varname: EFLX_LH_TOT
+        varunit: W m-2
+      Sensible_Heat:
+        varname: FSH
+        varunit: W m-2
+
+  TE:
+    model: TE
+    root_dir: /data/simulations/TE
+    data_type: grid
+    tim_res: Month
+    data_groupby: Month
+    variables:
+      Latent_Heat:
+        varname: LTNT
+        varunit: W m-2
+      Sensible_Heat:
+        varname: SENS
+        varunit: W m-2
+
+  GLDAS:
+    model: GLDAS
+    root_dir: /data/simulations/GLDAS
+    data_type: grid
+    tim_res: Month
+    data_groupby: Month
+    grid_res: 0.25
+    prefix: GLDAS_NOAH025_M.A
+    suffix: ".021"
+    variables:
+      Latent_Heat:
+        varname: Qle_tavg
+        varunit: W m-2
+      Sensible_Heat:
+        varname: Qh_tavg
+        varunit: W m-2
+
+metrics: [bias, RMSE, correlation]
+scores: [Overall_Score]
+comparison:
+  enabled: true
+  items: [HeatMap, Taylor_Diagram]
+\end{lstlisting}
+
+注意两个常见细节，如果后缀以点开头，例如 \texttt{.021}，应加引号。如果某个模式按变量分文件，可在具体变量下覆盖 \texttt{prefix}。
+
+\section{开启 MFM 和分类分组}
+
+若要使用 MFM，只需把它加入 \texttt{metrics}。若要按 IGBP、PFT 或气候区分组，可在 \texttt{project} 中打开对应开关，
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+project:
+  IGBP_groupby: true
+  PFT_groupby: false
+  climate_zone_groupby: false
+
+metrics:
+  - bias
+  - RMSE
+  - correlation
+  - KGESS
+  - MFM
+
+comparison:
+  enabled: true
+  items:
+    - HeatMap
+    - Taylor_Diagram
+    - Ridgeline_Plot
+\end{lstlisting}
+
+MFM 的数学含义见第~\ref{MFM稳健诊断型模型保真度指标} 节和附录~\ref{MFM完整数学定义与参数说明}。在结果解读中，MFM 应与 bias、RMSE、correlation、KGE/KGESS 和图表共同使用。
+
+\section{结果展示与复查清单}
+
+第~\ref{典型评估案例分析} 章讨论的结果图类型包括综合热图、空间指标图、站点时间序列、Taylor 图、IGBP 分组热图和 MFM 指标图。读图时建议逐项复查，
+
+\begin{enumerate}
+\item 图表标题中的变量、参照数据和模拟标签是否与配置一致。
+\item 颜色条方向是否与指标含义一致，例如 RMSE 越低越好，correlation 和 MFM 通常越高越好。
+\item 有效样本数是否足够，站点图是否存在大量缺测或被跳过站点。
+\item 多参照数据结论是否一致。若不一致，应把参照数据差异写入结论边界。
+\item 综合分数是否被单项指标支持。若综合分数好但 MFM 或分布图异常，应回到分量诊断。
+\end{enumerate}
+
+最终归档除 \texttt{openbench.yaml}、日志、报告和关键图表外，还应保存 OpenBench 版本、模式版本、参照数据版本和任何本地 \texttt{registry/profile} 修改。这样案例才从“能跑”变成“可复查”。

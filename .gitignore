@@ -1,0 +1,41 @@
+# ---- LaTeX 构建产物 ----
+*.aux
+*.bbl
+*.blg
+*.log
+*.lof
+*.lot
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex
+*.xdv
+*.nav
+*.snm
+*.vrb
+*.dvi
+*.ps
+
+# ---- 构建目录 ----
+/build/
+/build-0/
+/out/
+/tmp/
+
+# ---- macOS ----
+.DS_Store
+
+# ---- IDE ----
+/.idea/
+*.iml
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- 临时 / 备份 ----
+*~
+*-bk.tex
+*-premerge-*.tex

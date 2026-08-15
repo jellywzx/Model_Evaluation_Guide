@@ -1,0 +1,147 @@
+% !TEX encoding = UTF-8 Unicode
+\documentclass[a4paper,12pt,twoside]{report}
+\usepackage[left=2.5cm,right=2.5cm,top=3cm,bottom=3cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric} % Added to use trapezium shape
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage[UTF8,heading=true,scheme=chinese]{ctex}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Arial}
+  {\setsansfont{Arial}}
+  {\setsansfont{TeX Gyre Heros}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}}
+  {\setmonofont{TeX Gyre Cursor}}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\ttfamily\small\upshape,
+  commentstyle=\ttfamily\small\upshape,
+  stringstyle=\ttfamily\small\upshape,
+  showstringspaces=false
+}
+\ctexset{
+    chapter/number = \arabic{chapter},
+    chapter/numberformat = \color{blue}\zihao{1},
+    appendix={
+    %   name={附录},
+       %numbering=false,
+       number={\Alph{chapter}}
+    }
+}
+
+\usepackage[nottoc]{tocbibind} % used to add bibliography to toc with correct bookmark and page number
+   
+%\usepackage[T1]{fontenc}
+\newcommand{\arial}[1]{{\fontencoding{T1}\usefont{T1}{phv}{m}{n}{#1}}}
+\newcommand{\courier}[1]{{\fontencoding{T1}\usefont{T1}{pcr}{m}{n}{#1}}}
+\newcommand{\Times}[1]{{\fontencoding{T1}\usefont{T1}{ptm}{m}{n}{#1}}}
+\newcommand{\Rom}[1]{{\fontencoding{T1}\usefont{T1}{cmr}{m}{n}{#1}}}
+
+\input{CoLM.preamble}
+% Keep alternative text in the source even when the XeLaTeX build is untagged.
+% A future tagged-PDF build can provide the real graphicx key before this guard.
+\makeatletter
+\@ifundefined{KV@Gin@alt}{\define@key{Gin}{alt}{}}{}
+\makeatother
+\setlength{\parskip}{0em}
+\setcounter{secnumdepth}{3}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage{pdflscape}
+\usepackage{xr}
+\usepackage{threeparttable}
+\usepackage{longtable} % for 'longtable' environment
+\usepackage{threeparttablex} % for 'ThreePartTable' environment
+\usepackage{makecell}
+\raggedbottom
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\usepackage{siunitx}
+%\PassOptionsToPackage{hyphens}{url}
+\usepackage[%hidelinks
+   citecolor=Blue,linkcolor=Blue,urlcolor=Blue,colorlinks=true,breaklinks=true,hypertexnames=false]{hyperref}
+\hypersetup{
+  pdftitle={通用陆面模式 2024：陆面模式评估系统},
+  pdfauthor={中山大学大气科学学院},
+  pdfsubject={Evaluation methods for land and Earth system models},
+  pdfkeywords={land surface model, Earth system model, model evaluation, OpenBench, CoLM, MFM},
+  pdflang={zh-CN}
+}
+\usepackage{xurl}
+\usepackage{doi}
+\setstretch{1.5}
+\usepackage{bookmark}
+
+\begin{document}
+%\include{uhead.sty}
+
+\title{\huge {\bfseries 通用陆面模式 2024\\[1.5ex]
+陆面模式评估系统}\\[1.5em]
+%\vspace{2mm}
+\fontsize{22}{24}\selectfont
+{\bfseries The Land Model Evaluation System}\\[0.1in]
+\fontsize{20}{23}\selectfont%\\[3in]
+% \vskip 3in
+}
+
+\author{%
+ {\large 中山大学}\\[0.1in]
+ {\bfseries 大气科学学院}\\[0.1in]
+% \vskip 1in
+ \upshape
+ \large%\\[0.5in]
+% \vskip 0.5in
+版本 \GuideRevision\quad 2026 年 7 月%
+}
+
+%\normallinespacing
+\maketitle
+
+\body
+
+\clearpage
+\phantomsection
+\include{符号与缩略语对照表}
+
+\include{陆面与地球系统模式评估概论}
+\include{从测量到评估}
+\include{参照数据}
+\include{评估指标}
+\include{评估流程}
+\include{OpenBench评估系统}
+\include{典型评估案例分析}
+
+
+
+\clearpage
+\phantomsection % Correct the link in toc for Appendix
+\addcontentsline{toc}{part}{附录}
+\part*{附录}
+
+%\cleardoublepage
+\appendix
+\clearpage
+%\addcontentsline{toc}{chapter}{附录}
+\include{附录/OpenBench安装与配置指南}
+\include{附录/openbench.yaml完整配置模板}
+\include{附录/典型评估代码示例与结果展示}
+\include{附录/常用数据集来源与特性}
+\include{附录/评估指标公式详解}
+\include{附录/扩展OpenBench的方法与技巧}
+\include{附录/物理量单位与方向契约}
+
+\clearpage
+ \renewcommand{\bibname}{参考文献}
+%\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{agufull08-mod}
+\bibliography{References/References}
+
+\end{document}
