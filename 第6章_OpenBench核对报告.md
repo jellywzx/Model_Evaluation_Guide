@@ -1,5 +1,7 @@
 # 第 6 章与 OpenBench 仓库当前版本的核对报告
 
+> **已被 b11 修订取代（2026-08）：** 本报告对应 3.0.0b10。书中 `\OpenBenchVersion` 已更新为 3.0.0b11，且 `uncertainty` 顶层块已在 b11 开放（九块口径生效）；A1（uncertainty 块会报错）、C9（版本号更新到 b10）等版本相关结论不再有效。当前状态以 `CoLM.preamble.tex` 和最新编译 PDF 为准。
+
 核对日期：2026-08-12
 仓库：`github.com/zhongwangwei/OpenBench`，main 分支 `804de31`（2026-08-11），`__version__ = 3.0.0b10`
 书中标注版本：`\OpenBenchVersion` = **3.0.0b8**（`CoLM.preamble.tex:18`）

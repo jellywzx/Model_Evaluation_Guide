@@ -68,15 +68,13 @@ scores:
   - nSpatialScore
   - Overall_Score
 
-# uncertainty 顶层块尚未在 colm-openbench 3.0.0b10 中开放，
-# 写入会被配置校验直接拒绝。相应功能发布后再取消下面的注释。
-# uncertainty:
-#   enabled: true
-#   metrics: [RMSE, correlation, KGE]
-#   n_resamples: 1000
-#   confidence_level: 0.95
-#   block_length: 12
-#   seed: 42
+uncertainty:
+  enabled: true
+  metrics: [RMSE, correlation, KGE]
+  n_resamples: 1000
+  confidence_level: 0.95
+  block_length: 12
+  seed: 42
 
 comparison:
   enabled: true
@@ -91,7 +89,7 @@ statistics:
   items: []
 \end{lstlisting}
 
-模板中有三处需要说明。第一，\texttt{uncertainty} 顶层块在 \texttt{colm-openbench \OpenBenchVersion} 中尚未开放，配置校验会拒绝未知的顶层键，因此模板中先以注释保留其字段设计，待相应发行版开放后再启用。第二，\texttt{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。第三，\texttt{scores} 中列出的 \texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore} 是 \texttt{Overall\_Score} 的组成分量，列入后可单独落盘，便于核对综合评分由哪些分量得到，具体权重见第~\ref{评分系统与指标体系}~节。
+模板中有三处需要说明。第一，\texttt{uncertainty} 顶层块自 \texttt{colm-openbench 3.0.0b11} 起开放，模板中已直接启用；在 3.0.0b10 及更早版本中该块尚未开放，配置校验会拒绝未知的顶层键，沿用旧版本时应删除该块或整体注释。第二，\texttt{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。第三，\texttt{scores} 中列出的 \texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore} 是 \texttt{Overall\_Score} 的组成分量，列入后可单独落盘，便于核对综合评分由哪些分量得到，具体权重见第~\ref{评分系统与指标体系}~节。
 
 \texttt{project} 块的可用字段多于模板所列。除上述字段外，还可设置 \texttt{debug\_mode}、\texttt{only\_drawing}、\texttt{force}、\texttt{io} 和 \texttt{dask}。其中 \texttt{strict\_reference} 会把参照数据元数据中低置信度的来源标记从警告升级为错误，\texttt{IGBP\_groupby}、\texttt{PFT\_groupby} 和 \texttt{climate\_zone\_groupby} 则用于按土地覆盖、植物功能型或气候区分组统计，是第~\ref{评估结论的不确定性与稳健性}~节分组稳健性检查的落地开关。
 

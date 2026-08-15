@@ -145,7 +145,7 @@ output/<project_name>/
 
 \section{多模型配置片段}
 
-多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段与案例二的图表对象保持一致，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ILAMB/FLUXCOM 参照数据下进行 LH/SH 比较的核心结构。\texttt{ILAMB\_FLUXCOM} 是说明性 \texttt{registry} 名称，正式运行时应替换为本地 \texttt{openbench ref list} 中对应数据源的实际名称，
+多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段与案例二的图表对象保持一致，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ILAMB/FLUXCOM 参照数据下进行 LH/SH 比较的核心结构。各 \texttt{simulation} 条目的 \texttt{grid\_res} 是各模式输出自身的原生分辨率；Preprocess 阶段统一按 \texttt{project.grid\_res} 重网格到同一目标分辨率，与案例二“同一重网格分辨率”的口径一致。\texttt{ILAMB\_FLUXCOM} 是说明性 \texttt{registry} 名称，正式运行时应替换为本地 \texttt{openbench ref list} 中对应数据源的实际名称，
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 evaluation:

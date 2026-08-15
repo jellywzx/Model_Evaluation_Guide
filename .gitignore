@@ -39,3 +39,7 @@ __pycache__/
 *~
 *-bk.tex
 *-premerge-*.tex
+
+# ---- 生成的书籍 PDF 与构建脚本状态（不入库） ----
+/CoLM_EvaluationGuide_*.pdf
+build_run.status
