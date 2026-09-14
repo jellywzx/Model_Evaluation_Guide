@@ -2,7 +2,7 @@
 
 前几章讨论的是“为什么评估”和“如何设计评估”。本章只回答一个更具体的问题，即通用评估原则如何在标准化平台中落地。
 
-本章以本书修订时的 OpenBench v3 代码库和用户指南为准。本地核对版本为 OpenBench \OpenBenchVersion。后续发行版若调整命令或字段，应以命令行帮助和随包文档为最终依据。当前版本通过 \path{colm-openbench} 包安装，以单一 \path{openbench.yaml} 描述评估任务。常用入口是 \texttt{init}、\texttt{check} 和 \texttt{run}，分别用于配置生成、数据检查和评估运行。其核心执行链条为 Preprocess、Evaluate、Compare 和 Report 四个阶段，并配套 reference registry、model profiles、增量缓存、断点续算和 v3 GUI 界面。
+本章采用 OpenBench \OpenBenchVersion，以该版本的代码库和用户指南为准。后续发行版若调整命令或字段，应以命令行帮助和随包文档为最终依据。当前版本通过 \path{colm-openbench} 包安装，以单一 \path{openbench.yaml} 描述评估任务。常用入口是 \texttt{init}、\texttt{check} 和 \texttt{run}，分别用于配置生成、数据检查和评估运行。其核心执行链条为 Preprocess、Evaluate、Compare 和 Report 四个阶段，并配套 reference registry、model profiles、增量缓存、断点续算和 v3 GUI 界面。
 
 \section{平台家族与 OpenBench 的定位}\label{设计理念与系统架构}
 
@@ -10,14 +10,14 @@
 
 OpenBench 是标准化评估平台家族中的一个实现。第~\ref{陆面与地球系统模式评估概论}~章已按社区试验协议的演进介绍过这个家族，各成员的侧重见表~\ref{tab:evaluation_platform_family}。它们的共同点是把数据、指标和图表组织成可复查协议，差异在于变量范围、空间尺度、用户群体和工作流侧重。
 
-与这些平台相比，OpenBench 的核心特色不是“发明另一套评估哲学”，而是面向陆面过程和地球系统模式陆面分量评估的日常工作流。同一配置中可同时放入多个模式、多个参照数据、网格数据和站点数据。内置参照数据 registry 和 model profiles 减少变量名、单位和路径映射的手工错误。输出结果按变量、模拟与参照数据的组合保存，便于追踪每一个分数来自哪一组数据。被评估对象可以是 CoLM、CLM、NoahMP、VIC、JULES 等陆面模式，也可以是耦合地球系统模式中的陆面分量或区域水文生态模式。做版本比较、参数化方案评估和区域诊断时，这种设计都比零散脚本更适合沉淀为可复查的基准实验。表~\ref{tab:evaluation_platform_family}对比了常见评估平台的侧重点及其对本书的启示。
+OpenBench 主要面向陆面过程评估的日常工作流。同一配置中可同时放入多个模式、多个参照数据、网格数据和站点数据。内置参照数据 registry 和 model profiles 减少变量名、单位和路径映射的手工错误。输出结果按变量、模拟与参照数据的组合保存，便于追踪每一个分数来自哪一组数据。被评估对象可以是 CoLM、CLM、NoahMP、VIC、JULES 等陆面模式，也可以是耦合地球系统模式中的陆面分量或区域水文生态模式。做版本比较、参数化方案评估和区域诊断时，这种设计都比零散脚本更适合沉淀为可复查的基准实验。表~\ref{tab:evaluation_platform_family}对比了常见评估平台的侧重点及其对本书的启示。
 
 \begin{table}[H]
 \centering
 \caption{常见评估平台的侧重点}
 \label{tab:evaluation_platform_family}
 \small
-\begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.32\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.18\textwidth}L{0.32\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 平台 & 主要侧重 & 对本书的启示 \\
 \midrule
@@ -90,7 +90,7 @@ Report & 生成报告并保存配置、日志、图表和运行产物 & 报告�
 \end{tabular}
 \end{table}
 
-配置有一条关键原则。参照数据和模拟数据都不应只写成一个模糊的目录。\texttt{reference} 块需要说明参照数据根目录和变量到数据源名称的绑定。\texttt{simulation} 块需要说明每个实验的 \texttt{model profile} 、\texttt{root\_dir} 和必要的变量覆盖。若多个模拟共享时间分辨率、文件组织方式或数据类型，可在 \texttt{simulation} 下写 \texttt{\_defaults}，再让各实验条目继承。大型项目可用 \texttt{!include} 将模拟列表拆到独立 YAML 文件中，但对外仍是一份主配置。
+配置有一条关键原则。参照数据和模拟数据都不应只写成一个模糊的目录。\path{reference} 块需要说明参照数据根目录和变量到数据源名称的绑定。\path{simulation} 块需要说明每个实验的 \texttt{model profile} 、\path{root_dir} 和必要的变量覆盖。若多个模拟共享时间分辨率、文件组织方式或数据类型，可在 \path{simulation} 下写 \path{_defaults}，再让各实验条目继承。大型项目可用 \path{!include} 将模拟列表拆到独立 YAML 文件中，但对外仍是一份主配置。
 
 输入数据应同时区分 CF 约定和本项目的数据约定。坐标、维度、时间轴和单位应满足所采用 CF 版本的强制要求。\path{standard_name}、\path{bounds}、\path{cell_methods} 和 \path{ancillary_variables} 则按变量和数据内容使用，不能一概视为 CF 的无条件必填字段。本项目进一步要求每个参与评估的变量具有明确的标准名或项目内等价名、单位、日历、时间聚合含义和质量控制说明。原始数据缺少这些信息时，应在 \texttt{registry、profile} 或项目元数据中显式记录映射与假设，不能让平台仅按文件名或经验推断变量含义。
 
@@ -176,13 +176,14 @@ openbench model register MyModel --data-type grid --grid-res 0.5 --tim-res Month
 
 \section{指标、评分、统计分析与可视化模块}\label{评分系统与指标体系}
 
-OpenBench 可以计算多类 \texttt{metrics、scores、comparison figures 和 statistical modules}，但本章不再重复第~\ref{评估指标}~章的数学定义。这里需要把握的是配置层面的分工。\path{metrics} 保存原始误差、相关、效率系数、MFM 等指标。\path{scores} 保存归一化后的评分。\path{comparison.items} 决定是否生成 \texttt{Taylor} 图、\texttt{Target} 图、\texttt{HeatMap}、\texttt{Ridgeline Plot}、\texttt{Portrait\_Plot\_seasonal} 等跨模式图表。图表名按字面匹配，大小写和下划线都不能省略，例如季节分面的 \texttt{Portrait} 图必须写作 \texttt{Portrait\_Plot\_seasonal}，写成 \texttt{Portrait\_Plot} 会被配置检查拒绝。\path{statistics.items} 用于独立统计分析，如趋势检验、相关分析、三角帽不确定性估计、\texttt{Hellinger distance} 或函数响应分析。
+{\emergencystretch=1em
+OpenBench 可以计算多类 \texttt{metrics}、\texttt{scores}、\texttt{comparison figures} 和 \texttt{sta\-tis\-ti\-cal modules}，但本章不再重复第~\ref{评估指标}~章的数学定义。这里需要把握的是配置层面的分工。\path{metrics} 保存原始误差、相关、效率系数、MFM 等指标。\path{scores} 保存归一化后的评分。\path{comparison.items} 决定是否生成 \texttt{Taylor} 图、\texttt{Target} 图、\texttt{HeatMap}、\texttt{Ridgeline Plot}、\path{Portrait_Plot_seasonal} 等跨模式图表。图表名按字面匹配，大小写和下划线都不能省略，例如季节分面的 \texttt{Portrait} 图必须写作 \path{Portrait_Plot_seasonal}，写成 \path{Portrait_Plot} 会被配置检查拒绝。\path{statistics.items} 用于独立统计分析，如趋势检验、相关分析、三角帽不确定性估计、\texttt{Hellinger distance} 或函数响应分析。\par}
 
 MFM 应作为诊断型指标使用，而不是用来替换其他所有指标。一个更稳妥的组合是，用 \texttt{bias}、\texttt{RMSE} 和 \texttt{correlation} 解释误差来源，用 \texttt{KGE} 或 \texttt{KGESS} 检查传统综合效率，用 MFM 检查精确性、变异性和分布相似性是否同时合理。MFM 的三个分量本身也是可配置指标，把 \texttt{MFM\_omega}（精确性）、\texttt{MFM\_varphi}（变异性）和 \texttt{MFM\_eta}（分布相似性）直接列进 \path{metrics}，即可与总分一同输出分量表，不必另写脚本。当 MFM 与 \texttt{KGE}、\texttt{NSE} 或相关系数给出不同排序时，应该回到图表和分量分析，而不是只取最高分作为结论。
 
-综合评分的配置还需要特别说明可解释性。OpenBench 可以把多个 \texttt{metrics} 转换为 \texttt{scores}，再汇总为 \texttt{Overall Score}（综合评分）。这个过程适合总览和筛选，但也可能因为归一化、权重、样本范围或重复惩罚而改变排序。ILAMB 等平台已经显示，综合评分若不说明组分和权重，读者很难判断一个低分究竟来自平均偏差、相位错误、空间分布失败还是年际变率不足~\citep{collier2018ilamb}。因此，使用 OpenBench 报告综合评分时，应同时保留原始指标表、评分表、有效样本数和关键图表。
+解释综合评分时，应先说明组分和权重。OpenBench 可以把多个 \texttt{metrics} 转换为 \texttt{scores}，再汇总为 \texttt{Overall Score}（综合评分）。这个过程适合总览和筛选，但也可能因为归一化、权重、样本范围或重复惩罚而改变排序。ILAMB 等平台已经显示，综合评分若不说明组分和权重，读者很难判断一个低分究竟来自平均偏差、相位错误、空间分布失败还是年际变率不足~\citep{collier2018ilamb}。因此，使用 OpenBench 报告综合评分时，应同时保留原始指标表、评分表、有效样本数和关键图表。
 
-这里有一处容易误解的地方需要说明。当前版本 \texttt{Overall Score} 的组分和权重是固定的，由 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore} 五项按 1、2、1、1、1 的权重合成，并按逐格点实际可用的分量归一化。配置文件中的 \path{scores} 列表并不改变这个权重方案，它只决定哪些评分被单独输出成文件。因此若想核对总分由哪些分量得到，应把这五个分量一并列入 \path{scores}；若需要其他权重，则只能修改源码中的评分实现，并在报告中写明所用权重。表~\ref{tab:openbench_score_interpretability}给出 OpenBench 评分结果的解释检查清单。
+当前版本 \texttt{Overall Score} 的组分和权重是固定的，由 \path{nBiasScore}、\path{nRMSEScore}、\path{nPhaseScore}、\path{nIavScore} 和 \path{nSpatialScore} 五项按 1、2、1、1、1 的权重合成，并按逐格点实际可用的分量归一化。配置文件中的 \path{scores} 列表并不改变这个权重方案，它只决定哪些评分被单独输出成文件。因此若想核对总分由哪些分量得到，应把这五个分量一并列入 \path{scores}；若需要其他权重，则只能修改源码中的评分实现，并在报告中写明所用权重。表~\ref{tab:openbench_score_interpretability}给出 OpenBench 评分结果的解释检查清单。
 
 \begin{table}[H]
 \centering
@@ -241,7 +242,7 @@ OpenBench 的时间采样不确定性采用第~\ref{评估结论的不确定性�
 \begin{equation}
 L \approx N^{1/3}
 \end{equation}
-作为近似规则，其中 $N$ 是有效配对样本数。对水文和陆面变量，正式研究可比较 6、12 和 24 个月，分别检查半年、年内和跨年持续性对结论的影响。块长敏感性分析改变的是重采样参数，不改变使用全部有效数据计算的点估计。
+作为近似规则，其中 $N$ 是有效配对样本数。对水文和陆面变量，记录足够长时可比较 6、12 和 24 个月块长，分别检查半年、年内和跨年持续性对结论的影响。各设定均应有足够的可抽取区块，不能把整段记录作为唯一的区块反复抽取。块长敏感性分析改变的是重采样参数，不改变使用全部有效数据计算的点估计。
 
 \subsubsection{网格与站点数据}
 
@@ -264,13 +265,13 @@ L \approx N^{1/3}
 \small
 \caption{OpenBench 模式配对比较的状态判定}
 \label{tab:openbench_uncertainty_verdicts}
-\begin{tabularx}{\textwidth}{p{0.13\textwidth}p{0.26\textwidth}p{0.27\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.13\textwidth}L{0.26\textwidth}L{0.27\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 状态 & 机器可读值 & 判定条件 & 含义 \\
 \midrule
 稳健优胜 & \texttt{robustly\_better} & 所有合格参照数据支持同一模式，且各差值区间均不包含 0 & 排序对时间采样和参照数据选择均较稳健 \\
 无法区分 & \texttt{indistinguishable} & 不存在显著方向冲突，但一个或多个差值区间包含 0 & 现有证据不足以可靠区分两个模式 \\
-参照敏感 & \texttt{reference\_sensitive} & 不同参照数据给出方向相反且区间不包含 0 的排序 & 模式优劣依赖参照数据选择 \\
+参照敏感 & \path{reference_sensitive} & 不同参照数据给出方向相反且区间不包含 0 的排序 & 模式优劣依赖参照数据选择 \\
 数据不足 & \texttt{insufficient\_data} & 样本不足、有效重采样过少或比较条件不一致 & 当前数据不能支持可靠判断 \\
 \bottomrule
 \end{tabularx}
@@ -341,7 +342,8 @@ openbench gui
 
 \section{扩展 OpenBench，接入新数据、新模式、新指标与新图表}\label{使用与扩展方法}
 
-扩展 OpenBench 应遵循由轻到重的顺序。最轻的一层是配置扩展，用已有的 \texttt{reference registry、model profiles} 和 \texttt{openbench.yaml} 覆盖变量名或单位即可。再往上一层是注册扩展，用 \texttt{openbench ref register-profile} 或 \texttt{openbench model register} 把新参照数据和新模式写入 \texttt{registry/profile}。只有在前两层都无法满足需求时，才进入代码层面，新增指标、评分、统计模块、图表或自定义滤镜。
+{\emergencystretch=1em
+扩展 OpenBench 应遵循由轻到重的顺序。最轻的一层是配置扩展，用已有的 \texttt{reference registry}、\texttt{model profiles} 和 \path{openbench.yaml} 覆盖变量名或单位即可。再往上一层是注册扩展，用 \texttt{openbench ref register-profile} 或 \texttt{openbench model register} 把新参照数据和新模式写入 \path{registry/profile}。只有在前两层都无法满足需求时，才进入代码层面，新增指标、评分、统计模块、图表或自定义滤镜。\par}
 
 下面给出四个常见例子。例子中的名称只作为写法示范，正式项目应换成本地真实路径、变量名和数据集名称。
 
@@ -389,7 +391,7 @@ simulation:
     model: MyRegionalLSM
     root_dir: /data/simulation/regional_control
     prefix: hist_
-    suffix: .nc
+    suffix: ""
 \end{lstlisting}
 
 若只是一次性试算，也可以不注册 \texttt{profile}。直接在模拟实验条目的 \texttt{variables} 下局部覆盖变量名即可。同一格式会被多个项目复用时，再注册 \texttt{profile}。
@@ -446,4 +448,4 @@ comparison:
 \item 项目归档应在平台输出之外补充机器可读的来源与处理过程记录、数据与结果来源链、复现实验步骤、输入校验值和指标表校验值，并注明这些文件由项目生成还是由平台直接输出。
 \end{enumerate}
 
-平台把已经确定的评估方案执行得更一致，也把配置、样本和版本记录下来供他人核对。它不替研究者选择问题、判断参照数据是否可靠，也不能替代对结论适用范围的说明。第~\ref{典型评估案例分析}~章将用完整案例说明，如何把前面各章的数据、指标、流程和平台输出汇合为一组适用范围明确的评估结论。
+平台把已经确定的评估方案执行得更一致，也把配置、样本和版本记录下来供他人核对。它不替研究者选择问题、判断参照数据是否可靠，也不能替代对结论适用范围的说明。第~\ref{典型评估案例分析}~章将用具体案例说明，如何把前面各章的数据、指标、流程和平台输出汇合为一组适用范围明确的评估结论。

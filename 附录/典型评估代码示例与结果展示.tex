@@ -133,7 +133,7 @@ output/<project_name>/
   tmp/             # 临时文件
   debug/           # 仅在 --dump-config 时生成，含五个中间配置文件
   run.log          # 运行日志
-  stn_station_case_list.csv # 站点适配选择，仅寻找适配站点评估
+  stn_<ref_source>_station_case_list.csv # 站点适配选择，仅寻找适配站点评估
   run_manifest.json  # 解析后配置、各任务缓存键与配置哈希
   .openbench_cache.json
 \end{lstlisting}
@@ -145,18 +145,22 @@ output/<project_name>/
 
 \section{多模型配置片段}
 
-多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段与案例二的图表对象保持一致，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ILAMB/FLUXCOM 参照数据下进行 LH/SH 比较的核心结构。各 \texttt{simulation} 条目的 \texttt{grid\_res} 是各模式输出自身的原生分辨率；Preprocess 阶段统一按 \texttt{project.grid\_res} 重网格到同一目标分辨率，与案例二“同一重网格分辨率”的口径一致。\texttt{ILAMB\_FLUXCOM} 是说明性 \texttt{registry} 名称，正式运行时应替换为本地 \texttt{openbench ref list} 中对应数据源的实际名称，
+多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段对应案例二的四模式热图，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ERA5LAND MidRes 参照数据下进行 LH/SH 比较的核心结构，评估期为 2000--2015 年，时间尺度为月尺度。各 \texttt{simulation} 条目的 \texttt{grid\_res} 是各模式输出自身的原生分辨率。Preprocess 阶段统一按 \texttt{project.grid\_res} 重网格到同一目标分辨率，与案例二“同一重网格分辨率”的口径一致。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+project:
+  years: [2000, 2015]
+  tim_res: Month
+
 evaluation:
   variables: [Latent_Heat, Sensible_Heat]
 
 reference:
   data_root: /data/reference
   Latent_Heat:
-    - ILAMB_FLUXCOM
+    - ERA5LAND_MidRes
   Sensible_Heat:
-    - ILAMB_FLUXCOM
+    - ERA5LAND_MidRes
 
 simulation:
   CoLM2024:
@@ -225,7 +229,7 @@ metrics: [bias, RMSE, correlation]
 scores: [Overall_Score]
 comparison:
   enabled: true
-  items: [HeatMap, Taylor_Diagram]
+  items: [HeatMap]
 \end{lstlisting}
 
 注意两个常见细节，如果后缀以点开头，例如 \texttt{.021}，应加引号。如果某个模式按变量分文件，可在具体变量下覆盖 \texttt{prefix}。

@@ -7,7 +7,7 @@
 
 \subsection{公式覆盖说明}\label{公式覆盖说明}
 
-本附录不承诺收录所有可能指标和全部软件变体，而是覆盖本手册正文中用于解释和复核的核心公式。TSS、CRPS、Brier Score、POD、FAR、ROC/AUC、GEV/GPD、Mann-Kendall 检验和 Sen 斜率属于必须说明边界的指标或方法：TSS、POD、FAR、Brier Score、CRPS 和 Mann-Kendall/Sen 在本附录给出可复核定义；ROC/AUC、GEV/GPD 属于曲线或分布族方法，本附录给出标准构造和报告要点。极端事件变化、排名稳定性和简单归因投影不作为单一标准公式承诺，应按正文要求分项报告。
+本附录主要收录正文中用于解释和复核的核心公式，不求涵盖所有指标及其软件变体。TSS、POD、FAR、Brier Score、CRPS 和 Mann-Kendall/Sen 在本附录给出可复核定义。ROC/AUC、GEV/GPD 属于曲线或分布族方法，本附录给出标准构造和报告要点。极端事件变化、排名稳定性和简单归因投影涉及多种分析方法，应按正文要求分项报告。
 
 \subsection{指标适用性综合推荐表}\label{指标适用性综合推荐表}
 
@@ -28,7 +28,7 @@ S_{\mathrm{rank}} =
 \small
 \caption{总径流性能指标相似性压缩示例}
 \label{tab:metric_similarity_runoff_compact}
-\begin{tabularx}{\textwidth}{p{0.11\textwidth}p{0.18\textwidth}p{0.18\textwidth}p{0.18\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.11\textwidth}L{0.18\textwidth}L{0.18\textwidth}L{0.18\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 指标 & 与 NMAE 形态/敏感 & 与 MAE/Bias 形态 & 与 $r$/RV 形态 & 读法 \\
 \midrule
@@ -85,7 +85,7 @@ ubRMSE = \sqrt{\frac{1}{n} \sum_{i=1}^n [(S_i - \bar{S}) - (O_i - \bar{O})]^2}
 \textbf{参考文献} \citep{entekhabi2010performance} 
 
 
-\subsection{中心化均方根差（Centered Root Mean Square Difference, \texorpdfstring{$CRMSD$}{CRMSD}）}
+\subsection{中心化均方根差\texorpdfstring{\protect\\}{ }（Centered Root Mean Square Difference, \texorpdfstring{$CRMSD$}{CRMSD}）}
 
 $CRMSD$~衡量模拟值与参照值之间的模式差异，移除了平均偏差。
 
@@ -100,7 +100,7 @@ CRMSD = \sqrt{\sigma_s^2 + \sigma_o^2 - 2\sigma_s\sigma_o r}
 \textbf{参考文献} \citet{taylor2001summarizing}
 
 
-\subsection{归一化均方根误差（Normalized Root Mean Square Error, \texorpdfstring{$NRMSE$}{NRMSE}）}
+\subsection{归一化均方根误差\texorpdfstring{\protect\\}{ }（Normalized Root Mean Square Error, \texorpdfstring{$NRMSE$}{NRMSE}）}
 
 $NRMSE$~是 $RMSE$ 的归一化版本，便于不同尺度数据的比较。
 
@@ -123,7 +123,7 @@ rSD = \frac{\sigma_S}{\sigma_O}
 
 \textbf{说明} 仅在 $\sigma_O>0$ 时有定义。$rSD = 1$ 表示模拟和参照具有相同的变异性；大于 1 表示模拟的变异性更大，小于 1 表示参照的变异性更大。
 
-\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \path{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
 
 \textbf{参考文献} \citet{everitt2010cambridge}
 
@@ -324,7 +324,7 @@ PBIAS_{HF} = \frac{\sum_{i\in\mathcal I_H} (S_i - O_i)}{\sum_{i\in\mathcal I_H} 
 
 \textbf{说明} 正值表示模式过估计高流量，负值表示低估。模拟和参照必须使用同一组由参照阈值选出的配对时刻；若采用其他百分位数、事件阈值或 FDC 区间，应报告其依据和有效样本数。
 
-\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \path{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
 
 \textbf{参考文献} \citet{mizukami2019choice}
 
@@ -341,7 +341,7 @@ PBIAS_{LF} = \frac{\sum_{i\in\mathcal I_L} (S_i - O_i)}{\sum_{i\in\mathcal I_L} 
 
 \textbf{说明} 解释类似于 $PBIAS_{HF}$，但针对低流量。模拟和参照必须使用同一组配对时刻；当低流量包含零值或分母接近零时，不应计算百分比偏差，应改报绝对误差、分位数误差或其他有明确尺度的指标。
 
-\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \texttt{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
+\textbf{OpenBench \OpenBenchVersion 可用性} 平台中同名方法仅为占位实现，调用即抛 \path{NotImplementedError}，并已从可选指标清单中排除，因此不能写进 \texttt{openbench.yaml} 的 \texttt{metrics}。需要该指标时应自行实现或用其他工具计算。
 
 \textbf{参考文献} \citet{mizukami2019choice}
 
@@ -401,10 +401,10 @@ R^2 = r^2
 
 \subsection{无偏相关系数 (Unbiased Correlation Coefficient, \texorpdfstring{$ubR$}{ubR})}
 
-无偏相关系数有两类常见含义。统计理论中，Olkin-Pratt 形式把样本相关系数修正为总体相关的近似无偏估计，
+无偏相关系数有两类常见含义。统计理论中，对均值和方差未知的二元正态独立同分布样本，Olkin-Pratt 形式给出总体相关系数 $\rho$ 的无偏估计。设样本量为 $n>4$，则
 
 \begin{equation}
-G(r)=r\cdot F(\frac{1}{2}, \frac{1}{2}; \frac{n-1}{2}; 1-r^2)
+G(r)=r\cdot F(\frac{1}{2}, \frac{1}{2}; \frac{n-2}{2}; 1-r^2)
 \end{equation}
 
 其中
@@ -427,18 +427,20 @@ ubcorrelation_{\mathrm{OpenBench}} = r(S-\bar{S}, O-\bar{O}).
 
 \subsection{无偏决定系数 (Unbiased Coefficient of Determination, \texorpdfstring{$ubR^{2}$}{ubR2})}
 
-无偏决定系数可按理论型无偏相关系数的平方定义。部分平台中也记为 \texttt{ubcorrelation\_R2}。
+在上述二元正态独立同分布样本的条件下，总体相关系数平方 $\rho^2$ 的 Olkin-Pratt 无偏估计可写为
 
 \begin{equation}
-ubR^2 = G(r)^2
+ubR^2 = 1 - \frac{n-3}{n-2}(1-r^2)F\left(1,1;\frac{n}{2};1-r^2\right).
 \end{equation}
+
+无偏估计量平方后一般不再无偏，因此该式不能由 $G(r)$ 直接平方得到。
 
 \textbf{OpenBench \OpenBenchVersion 实现} 平台的 \texttt{ubcorrelation\_R2} 是去均值后相关平方，即
 \begin{equation}
 ubcorrelation\_R2_{\mathrm{OpenBench}} = r(S-\bar{S}, O-\bar{O})^2.
 \end{equation}
 
-\textbf{说明} 与普通决定系数类似，但不能单独说明误差小。若采用平台输出，应按平台实现解释，而不是按 Olkin-Pratt 公式解释。
+\textbf{说明} 平台输出在相同有效样本上等于普通相关系数的平方，并非总体相关系数平方的无偏估计，也不能单独说明误差小。若采用平台输出，应按平台实现解释，而不是按 Olkin-Pratt 公式解释。
 
 \textbf{参考文献} \citet{olkin1958unbiased} 
 
@@ -456,7 +458,7 @@ CP = 1 -\frac { \sum_{i=2}^N { \left( S_i - O_i \right)^2 } } { \sum_{i=1}^{N-1}
 
 
 
-\subsection{Spearman 秩相关系数 (Spearman's Rank Correlation Coefficient, \texorpdfstring{$rSpearman$}{rSpearman})}
+\subsection{Spearman 秩相关系数\texorpdfstring{\protect\\}{ }(Spearman's Rank Correlation Coefficient, \texorpdfstring{$rSpearman$}{rSpearman})}
 
 $Spearman$~秩相关系数衡量两个变量之间的单调关系。
 
@@ -716,7 +718,7 @@ wNSE = 1 - \frac{\sum_{i=1}^n w_i(S_i - O_i)^2}{\sum_{i=1}^n w_i(O_i - \bar{O}_w
 
 
 
-\subsection{加权季节性 NSE (Weighted Seasonal Nash-Sutcliffe Efficiency, \texorpdfstring{$wsNSE$}{wsNSE})}
+\subsection{加权季节性 NSE\texorpdfstring{\protect\\}{ }(Weighted Seasonal Nash-Sutcliffe Efficiency, \texorpdfstring{$wsNSE$}{wsNSE})}
 
 $wsNSE$~结合了加权和季节性考虑的 $NSE$。
 
@@ -780,51 +782,54 @@ mKGE = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
 \textbf{参考文献} \citet{kling2012mkge} 
 
 
-\subsection{分离 Kling-Gupta 效率 (Split Kling-Gupta Efficiency, \texorpdfstring{$sKGE$}{sKGE})}
+\subsection{KGE 分量诊断 (Kling-Gupta Efficiency Components)}
 
-$sKGE$ 将 $KGE$ 分解为不同的成分，以更好地理解模式性能的不同方面。
+以改进 KGE 为例，可分别检查相关、偏差和变异性三个分量。
 
 \begin{equation}
-sKGE = [r, \beta, \gamma]
+[r, \beta, \gamma]
 \end{equation}
 
 其中，$r$ 是相关系数，$\beta = \mu_S / \mu_O$，$\gamma = (\sigma_S / \mu_S) / (\sigma_O / \mu_O)$。
 
-\textbf{说明} $sKGE$ 不是单一的数值，而是一个包含三个成分的向量，分别反映相关性、偏差和变异性。
+\textbf{说明} 分量诊断有助于判断总分变化主要来自哪一类误差。
 
-\textbf{参考文献} \citet{gupta2009decomposition} 
-
-
+\textbf{参考文献} \citet{kling2012mkge}
 
 
 
 
 
-\subsection{已知矩 KGE (Kling-Gupta Efficiency with Known Moments, \texorpdfstring{$KGE_{km}$}{KGEkm})}
 
-$KGE_{km}$~是 $KGE$ 的一个变体，适用于已知参照数据矩的情况。
 
+\subsection{可知矩 KGE\texorpdfstring{\protect\\}{ }(Kling-Gupta Efficiency with Knowable Moments, \texorpdfstring{$KGE_{km}$}{KGEkm})}
+
+$KGE_{km}$ 将可知矩（K-moments）引入 KGE 类目标函数。按 \citet{pizarro2024advancing} 的定义，其原文式（6）可写为
 \begin{equation}
-KGE_{km} = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
+KGE_{km}=1-\sqrt{\left(\frac{\widehat{K}'_{1,S}}{\widehat{K}'_{1,O}}-1\right)^2+\left(\frac{\sqrt{2\widehat{K}'_{2,S}}/\widehat{K}'_{1,S}}{\sqrt{2\widehat{K}'_{2,O}}/\widehat{K}'_{1,O}}-1\right)^2+(r-1)^2}.
 \end{equation}
 
-其中，$r$ 是相关系数，$\alpha = \sigma_S / \sigma_O$，$\beta = \mu_S / \mu_O$，$\gamma = CV_S / CV_O$（$CV$ 为变异系数）。
+对含 $n\geq2$ 个有效样本的非负流量序列 $X$，将样本升序排列为 $X_{(i)}$，一阶和二阶可知矩估计量分别为
+\begin{equation}
+\widehat{K}'_1(X)=\frac{1}{n}\sum_{i=1}^{n}X_{(i)},\qquad
+\widehat{K}'_2(X)=\frac{2}{n(n-1)}\sum_{i=1}^{n}(i-1)X_{(i)}.
+\end{equation}
+其中，下标 $S$ 和 $O$ 分别表示模拟与参照序列，$r$ 为原始配对序列的 Pearson 相关系数。计算要求分母非零且 $r$ 有定义。
 
-\textbf{说明} $KGE_{km}$ 提供了一个更全面的模式评估，特别是在参照数据统计特性已知的情况下。
+\textbf{说明} $KGE_{km}$ 综合反映相关性、均值偏差和基于可知矩的变异性差异。
 
-\textbf{参考文献} \citet{fu2024fze} 
-
+\textbf{参考文献} \citet{pizarro2024advancing}
 
 
 \subsection{低流量 KGE (Kling-Gupta Efficiency for Low Flows, \texorpdfstring{$KGE_{lf}$}{KGElf})}
 
-$KGE_{lf}$~专注于评估模式对低流量的预测能力。
+$KGE_{lf}$ 将原始流量与倒数流量的 KGE 取平均，以兼顾总体表现和低流量表现。
 
 \begin{equation}
-KGE_{lf} = 1 - \sqrt{(r_l-1)^2 + (\alpha_l-1)^2 + (\beta_l-1)^2}
+KGE_{lf} = \frac{KGE(S,O)+KGE(S^{-1},O^{-1})}{2}
 \end{equation}
 
-其中下标 $lf$ 表示仅考虑低流量数据。
+其中，$S^{-1}$ 和 $O^{-1}$ 表示分别对模拟与参照流量逐项取倒数，两项采用同一 KGE 定义。倒数项要求流量为正。序列含零值时，需说明零值处理方法及其参数。
 
 \textbf{说明} $KGE_{lf}$ 特别适用于需要可靠识别或预测低流量的情况，如干旱研究。
 
@@ -839,9 +844,12 @@ $KGE_{np}$~使用非参数统计量来评估模式性能。
 KGE_{np} = 1 - \sqrt{(\rho-1)^2 + (\alpha_{np}-1)^2 + (\beta_{np}-1)^2}
 \end{equation}
 
-其中，$\rho$ 是 $Spearman$ 秩相关系数，$\alpha_{np}$ 和 $\beta_{np}$ 分别是基于分位数的散布和中心度量。
+其中，$\rho$ 是 $Spearman$ 秩相关系数。对升序排列后的 $S_{(i)}$ 和 $O_{(i)}$，非参数变异性分量可写为
+\begin{equation}
+\alpha_{np}=1-\frac{1}{2}\sum_{i=1}^{n}\left|\frac{S_{(i)}}{n\mu_S}-\frac{O_{(i)}}{n\mu_O}\right|, \qquad \beta_{np}=\frac{\mu_S}{\mu_O}.
+\end{equation}
 
-\textbf{说明} $KGE_{np}$ 适用于数据分布不符合正态分布假设的情况。
+\textbf{说明} $KGE_{np}$ 用归一化流量历时曲线描述变异性，用均值比描述偏差，适用于希望降低分布假设影响的水文序列评估。
 
 
 \textbf{参考文献} \citet{pool2018evaluating} 
@@ -928,14 +936,14 @@ Brier 评分用于二元事件概率预报。若 $p_i$ 是第 $i$ 次预报的�
 BS = \frac{1}{n}\sum_{i=1}^{n}{(p_i-y_i)}^2.
 \end{equation}
 
-按概率分箱后，可写成可靠性、分辨率和不确定性三项：
+将预报概率相同的样本分为一组，记该组预报概率为 $p_k$，可将 Brier 评分分解为可靠性、分辨能力和不确定性三项
 \begin{equation}
 BS = \frac{1}{n}\sum_{k=1}^{K} n_k{(p_k-\bar{y}_k)}^2
 - \frac{1}{n}\sum_{k=1}^{K} n_k{(\bar{y}_k-\bar{y})}^2
 + \bar{y}(1-\bar{y}).
 \end{equation}
 
-\textbf{说明} 三项分别对应 Reliability、Resolution 和 Uncertainty。Brier 评分越小越好；解释时应同时查看可靠性图。
+\textbf{说明} 三项分别对应 Reliability、Resolution 和 Uncertainty。$n_k$ 为组内样本数，$\bar y_k$ 和 $\bar y$ 分别为组内和全样本事件发生频率。按概率区间分箱后，若组内预报概率不同，上式一般不再严格等于原始 Brier 评分。Brier 评分越小越好，解释时应同时查看可靠性图。
 
 \textbf{参考文献} \citet{brier1950verification,murphy1973score,wilks2020statistical}
 

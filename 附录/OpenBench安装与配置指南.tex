@@ -153,7 +153,7 @@ openbench sim scan /data/Simulation/CoLM2024
 \item \texttt{simulation} 下是否直接列出实验标签，并为每个实验指定 \texttt{model} 和 \texttt{root\_dir}。
 \item 每个模拟条目是否有 \texttt{model} 与 \texttt{root\_dir}，必要时是否给出 \texttt{prefix}、\texttt{suffix} 或变量覆盖。
 \item \texttt{metrics}、\texttt{scores}、\texttt{comparison.items} 和 \texttt{statistics.items} 是否只包含当前 OpenBench 支持的名称。
-\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{uncertainty}、\texttt{comparison} 和 \texttt{statistics} 九个顶层块（\texttt{options} 作为 \texttt{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。
+\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \path{project}、\path{evaluation}、\path{reference}、\path{simulation}、\path{metrics}、\path{scores}、\path{uncertainty}、\path{comparison} 和 \path{statistics} 九个顶层块（\path{options} 作为 \path{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。
 \item 论文级评估是否设置 \texttt{project.strict\_reference: true}，把参照数据低置信度来源标记从警告升级为错误。
 \end{enumerate}
 
@@ -190,7 +190,7 @@ openbench run openbench.yaml --cores 16
 \caption{OpenBench 初次运行常见问题}
 \label{tab:openbench_install_faq}
 \small
-\begin{tabular}{p{0.28\textwidth}p{0.58\textwidth}}
+\begin{tabular}{L{0.28\textwidth}L{0.58\textwidth}}
 \hline
 现象 & 处理建议 \\
 \hline

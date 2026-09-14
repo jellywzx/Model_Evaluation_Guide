@@ -53,7 +53,7 @@ openbench ref register MyET \
 	--years 2001 2020 \
 	--category Water \
 	-v 'Evapotranspiration name=E unit="mm day-1" sub_dir=Water/Evapotranspiration/Mytest prefix=E_ suffix=_Mytest' \
-	v 'Transpiration name=Et unit="mm day-1" sub_dir=Water/Transpiration/Mytest prefix=Et_ suffix=_Mytest'
+	-v 'Transpiration name=Et unit="mm day-1" sub_dir=Water/Transpiration/Mytest prefix=Et_ suffix=_Mytest'
 \end{lstlisting}
 
 对站点数据，需要提供站点列表。若站点 NetCDF 中包含站点编号、经纬度和时间信息，可尝试自动生成列表，
@@ -111,8 +111,12 @@ openbench model register CoLM2024 \
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 	openbench model register CoLM2024 \
-	--var-attr "Net_Radiation:compute=ds['FSDS']-ds['FSR']"
+	--var-attr "Net_Radiation:compute=ds['f_xy_solarin']-ds['f_sr']+ds['f_xy_frl']-ds['f_olrg']"
+\end{lstlisting}
 
+下面是 \texttt{compute} 的三种独立配置写法。
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
 	# 单步计算
 	compute: "ds['f_xy_rain'] + ds['f_xy_snow']"
 	
@@ -137,12 +141,16 @@ openbench model register CoLM2024 \
   -f "Gross_Primary_Productivity:f_assim:mol m-2 s-1:value * 12.011"
 \end{lstlisting}
 
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}
 profile 写好后，应立即运行，
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench model validate CoLM2024
 openbench model show CoLM2024
 \end{lstlisting}
+\end{minipage}
+
 
 \section{扫描模拟数据并生成配置片段}
 
