@@ -1,28 +1,33 @@
-"""生成 4.1.2 节误差分解示例图（中文标注，三面板）。
+"""生成均方误差分解示例图（中文标注，四面板）。
 (a) 参照序列与四个模拟的时间序列
-(b) 泰勒图，模拟 C 与参照点重合，B 与 D 互相重合
-(c) 误差三项分解堆叠柱状图，C 的偏差项在 (b) 中完全不可见
+(b) 泰勒图，模拟 C 与参照点重合，B 与 D 的位置接近
+(c) 目标图，点到原点的距离为未归一化的 RMSE
+(d) 误差三项分解堆叠柱状图
 """
 from pathlib import Path
 
 import numpy as np
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 from matplotlib.projections import PolarAxes
 import mpl_toolkits.axisartist.floating_axes as fa
 import mpl_toolkits.axisartist.grid_finder as gf
 
 # ── 出版物风格字体 ──
+local_cjk = Path.home() / 'Library' / 'Fonts' / 'NotoSerifCJKsc-Regular.otf'
+if local_cjk.is_file():
+    mpl.font_manager.fontManager.addfont(local_cjk)
 CJK = 'Microsoft YaHei'
 for cand in ['SimSun', 'Noto Serif CJK SC', 'Source Han Serif SC',
-             'Noto Serif CJK JP', 'Microsoft YaHei']:
+             'Noto Serif CJK JP', 'Songti SC', 'Microsoft YaHei']:
     try:
         mpl.font_manager.findfont(cand, fallback_to_default=False)
         CJK = cand
         break
     except ValueError:
         continue
+else:
+    raise RuntimeError('未找到可用的中文字体。')
 FONT_SIZE = 15
 LEGEND_TEXT_GAP = 0.35
 REFERENCE_COLOR = '#222222'
@@ -73,22 +78,32 @@ ls = {'A': '-', 'B': '-', 'C': '-.', 'D': '--'}
 mk = {'A': 'o', 'B': '*', 'C': 's', 'D': 'x'}
 tag = {'A': '振幅偏小', 'B': '叠加噪声', 'C': '整体偏高', 'D': '相位滞后'}
 
-stat, dec = {}, {}
+stat, dec, target = {}, {}, {}
 for k in order:
     S = sim[k]
     mS, sS = S.mean(), S.std()
     r = np.corrcoef(O, S)[0, 1]
-    stat[k] = (r, sS / sO,
-               np.sqrt((((S - mS) - (O - mO)) ** 2).mean()) / sO)
+    crmsd = np.sqrt((((S - mS) - (O - mO)) ** 2).mean())
+    stat[k] = (r, sS / sO, crmsd / sO)
     dec[k] = ((mS - mO) ** 2, (sS - sO) ** 2, 2 * sS * sO * (1 - r))
+    # 标准差相等时采用正号，保留 D 的非零中心化误差。
+    equal_std = np.isclose(sS, sO, rtol=1e-12, atol=1e-14)
+    sign = 1 if sS > sO or equal_std else -1
+    target[k] = (sign * crmsd, mS - mO)
+    mse = np.mean((S - O) ** 2)
+    np.testing.assert_allclose(sum(dec[k]), mse, rtol=1e-12, atol=1e-14)
+    np.testing.assert_allclose(np.hypot(*target[k]), np.sqrt(mse),
+                               rtol=1e-12, atol=1e-14)
     print(f'{k}: r={r:.3f} sd={sS/sO:.3f} cRMSD={stat[k][2]:.3f} '
-          f'| 偏差{dec[k][0]:.3f} 振幅{dec[k][1]:.3f} 形态{dec[k][2]:.3f}')
+          f'| 偏差{dec[k][0]:.3f} 振幅{dec[k][1]:.3f} 形态{dec[k][2]:.3f} '
+          f'| 目标图({target[k][0]:.3f}, {target[k][1]:.3f})')
 
-fig = plt.figure(figsize=(15.5, 5.3), facecolor='white')
-gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 1.45, 1.45], wspace=0.35)
+fig = plt.figure(figsize=(10.8, 9.6), facecolor='white')
+gs = fig.add_gridspec(2, 2, left=0.09, right=0.97, bottom=0.08,
+                      top=0.93, wspace=0.35, hspace=0.50)
 
 # ══ (a) 时间序列 ══
-ax0 = fig.add_subplot(gs[0])
+ax0 = fig.add_subplot(gs[0, 0])
 ax0.set_box_aspect(1)
 LINE_WIDTH = 1.65
 LINE_ALPHA = 0.95
@@ -118,7 +133,7 @@ gh = fa.GridHelperCurveLinear(
     grid_locator1=gf.FixedLocator(np.arccos(rl)),
     tick_formatter1=gf.DictFormatter({np.arccos(x): f'{x:g}' for x in rl}),
     grid_locator2=gf.MaxNLocator(5))
-ax1 = fa.FloatingSubplot(fig, gs[1], grid_helper=gh)
+ax1 = fa.FloatingSubplot(fig, gs[0, 1], grid_helper=gh)
 fig.add_subplot(ax1)
 ax1.axis['top'].set_axis_direction('bottom')
 ax1.axis['top'].toggle(ticklabels=True, label=True)
@@ -173,20 +188,53 @@ for k in order:
              ms=12 if k in ('B', 'D') else 10.5,
              mew=1.8, zorder=11, clip_on=False)
 
-legend_handles = [
-    Line2D([], [], marker='o', ls='none', mfc=REFERENCE_COLOR,
-           mec=REFERENCE_COLOR,
-           ms=8.5, label='参照 O'),
-]
-legend_handles.extend(
-    Line2D([], [], marker=mk[k], ls='none', mfc='none',
-           mec=SERIES_COLORS[k], color=SERIES_COLORS[k],
-           ms=10.5, mew=1.8, label=f'模拟 {k}')
-    for k in order
-)
+pax.annotate('O / C', (0, 1), xytext=(-8, 12), ha='right',
+             textcoords='offset points', fontsize=FONT_SIZE - 1)
+for k, offset, alignment in [('A', (0, 12), 'center'),
+                              ('B', (-11, 12), 'right'),
+                              ('D', (11, 3), 'left')]:
+    r, sd, _ = stat[k]
+    pax.annotate(k, (np.arccos(r), sd), xytext=offset,
+                 textcoords='offset points', ha=alignment,
+                 color=SERIES_COLORS[k], fontsize=FONT_SIZE)
 
-# ══ (c) 三项分解堆叠柱 ══
-ax2 = fig.add_subplot(gs[2])
+# ══ (c) 目标图 ══
+ax_target = fig.add_subplot(gs[1, 0])
+ax_target.set_aspect('equal', adjustable='box')
+ax_target.set_xlim(-0.65, 0.65)
+ax_target.set_ylim(-0.65, 0.65)
+ax_target.set_xlabel('带符号的中心化均方根误差')
+ax_target.set_ylabel('平均偏差')
+ax_target.axhline(0, color=GUIDE_COLOR, lw=0.7, alpha=0.6)
+ax_target.axvline(0, color=GUIDE_COLOR, lw=0.7, alpha=0.6)
+coord = np.linspace(-0.65, 0.65, 300)
+xx, yy = np.meshgrid(coord, coord)
+rmse_levels = np.array([0.2, 0.4, 0.6])
+target_contours = ax_target.contour(
+    xx, yy, np.hypot(xx, yy), levels=rmse_levels,
+    colors=CONTOUR_COLOR, linestyles=':', linewidths=1.1)
+ax_target.clabel(
+    target_contours, inline=True, fontsize=FONT_SIZE - 1, fmt='%.1f',
+    manual=[(radius / 2, -np.sqrt(3) * radius / 2)
+            for radius in rmse_levels])
+ax_target.plot(0, 0, 'o', color=REFERENCE_COLOR, ms=8.5, zorder=5)
+ax_target.annotate('参照 O', (0, 0), xytext=(-8, -19),
+                   textcoords='offset points', ha='right', fontsize=FONT_SIZE - 1)
+target_offsets = {'A': (7, 11), 'B': (-13, -22),
+                  'C': (9, 8), 'D': (7, 11)}
+for k in order:
+    ax_target.plot(*target[k], marker=mk[k], ls='none', mfc='none',
+                   mec=SERIES_COLORS[k], color=SERIES_COLORS[k],
+                   ms=12 if k in ('B', 'D') else 10.5, mew=1.8, zorder=6)
+    label = 'D\n' + r'$\sigma_S=\sigma_O$' if k == 'D' else k
+    ax_target.annotate(label, target[k], xytext=target_offsets[k],
+                       textcoords='offset points', color=SERIES_COLORS[k],
+                       fontsize=FONT_SIZE - 1,
+                       ha='right' if k == 'B' else 'left')
+ax_target.tick_params(top=False, right=False, length=4)
+
+# ══ (d) 三项分解堆叠柱 ══
+ax2 = fig.add_subplot(gs[1, 1])
 ax2.set_box_aspect(1)
 lab = ['偏差项', '振幅项', '形态项']
 bot = np.zeros(len(order))
@@ -213,23 +261,14 @@ ax2.tick_params(top=False, right=False, length=4)
 for spine in ax2.spines.values():
     spine.set_visible(True)
 
-# 使用统一的图坐标对齐三幅子图标题。
+# 同一行的子图标题保持对齐。
 fig.canvas.draw()
-title_y = max(ax.get_position().y1 for ax in (ax0, ax1, ax2)) + 0.08
-
-for ax, title in zip(
-        [ax0, ax1, ax2],
-        ['(a) 时间序列', '(b) 泰勒图', '(c) 误差三项分解']):
-    pos = ax.get_position()
-    fig.text(pos.x0, title_y, title, fontsize=FONT_SIZE,
-             ha='left', va='bottom', alpha=1.0)
-
-ax1.legend(handles=legend_handles, ncol=1, frameon=False,
-           loc='upper right', bbox_to_anchor=(1.15, 1.2),
-           bbox_transform=ax1.transAxes,
-           handlelength=1.2,
-           handletextpad=LEGEND_TEXT_GAP,
-           labelspacing=0.25, borderaxespad=0)
+for row in [((ax0, '(a) 时间序列'), (ax1, '(b) 泰勒图')),
+            ((ax_target, '(c) 目标图'), (ax2, '(d) 误差三项分解'))]:
+    title_y = max(ax.get_position().y1 for ax, _ in row) + 0.035
+    for ax, title in row:
+        fig.text(ax.get_position().x0, title_y, title, fontsize=FONT_SIZE,
+                 ha='left', va='bottom', alpha=1.0)
 
 for text_artist in fig.findobj(match=mpl.text.Text):
     text_artist.set_alpha(1.0)

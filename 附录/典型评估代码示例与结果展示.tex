@@ -1,29 +1,37 @@
 \chapter{典型评估代码示例与结果展示}\label{典型评估代码示例与结果展示}
+\englishheading{appendix}{Evaluation Code Examples and Results}
 
-本附录是第~\ref{OpenBench评估系统} 章平台工作流和第~\ref{典型评估案例分析} 章案例读图的操作补充，给出当前 OpenBench 的最小可复制配置和结果读取方式。示例按 OpenBench \OpenBenchVersion 核对。若本地版本更新，应先用 \texttt{smoke-test} 和 \texttt{--help} 确认可用命令。
+\begingroup\setlength{\emergencystretch}{2em}
+附录~\ref{OpenBench安装与配置指南}~说明安装与运行准备，附录~\ref{openbench.yaml完整配置模板}~给出配置模板。本附录用内置样例演示运行、配置核对和结果读取，补充第~\ref{OpenBench评估系统}~章的工作流程和第~\ref{典型评估案例分析}~章的图表解释。
 
-\section{使用 \texttt{smoke-test} 的最小样例}
+前三节使用小规模内置资料，用于检查软件运行和熟悉输出，模式表现仍需结合研究资料和评估设计判断。第~\ref{sec:appc_multimodel}、\ref{sec:appc_mfm_groupby}~节转向使用自备资料的独立评估项目，说明多模式配置及 MFM、分类分组的设置，第~\ref{sec:appc_checklist}~节给出结果复查要求。示例按 OpenBench \OpenBenchVersion 核对。若本地版本更新，应结合 \texttt{openbench --help} 核对命令用法。
 
-安装后先运行内置样例。该命令会解包小型参照数据和模拟数据，生成可运行配置，并执行检查，
+\bilingualheading{section}{使用 \texttt{smoke-test} 的最小样例}{Minimal Example Using \texttt{smoke-test}}\label{sec:appc_smoke_test}
+
+第一条命令解包小型参照数据和模拟数据，生成配置并进行预检查。第二条命令执行样例评估与绘图，并保留文件供后续查看。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench smoke-test
 openbench smoke-test --run --keep
 \end{lstlisting}
 
-\texttt{--run} 会完整执行评估。\texttt{--keep} 会保留解包后的样例目录和替换占位符后的配置文件，便于学习。保留下来的配置文件名通常是 \path{openbench-smoke.yaml}，不是正式项目默认使用的 \path{openbench.yaml}。不要手动运行 OpenBench 源码目录中仍带占位符的模板文件，例如，
+上述命令未指定工作目录，程序会在临时目录中解包样例。未加 \texttt{--keep} 时，退出后会清理临时目录。加上 \texttt{--keep} 则保留样例数据、生成的配置、专用注册信息与运行结果，终端会输出保留目录的位置。
+
+生成的配置文件名为 \texttt{openbench-\allowbreak{}smoke.\allowbreak{}yaml}，后续应使用终端输出的配置路径。复跑保留样例时还需指定其专用注册目录，方法见第~\ref{sec:appc_rerun_read}~节。源码模板中的以下占位符由命令自动替换为实际路径，无需手动填写。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 {output_dir}
 {reference_root}
 {simulation_root}
+{station_simulation_root}
+{station_simulation_list}
 \end{lstlisting}
 
-\section{样例配置骨架}
+\bilingualheading{section}{内置样例配置}{Bundled Example Configuration}\label{sec:appc_smoke_config}
 
-内置样例的配置结构如下。它同时包含格点模拟和站点模拟，评估 ET、LH 和 SH 三个变量，并对 ET 使用两个参照数据源，
+样例同时包含格点模拟和站点模拟，评估蒸散发（ET）、潜热通量（LH）和感热通量（SH）。每个变量使用一套格点参照和一套站点参照，两套参照均与 \texttt{grid\_\allowbreak{}case}、\texttt{station\_\allowbreak{}case} 两套模拟逐一配对，形成四组比较。不同组合的覆盖范围与有效样本可能不同，比较得分前需核对这些条件。以下代码用示意路径说明配置结构，实际运行应使用第~\ref{sec:appc_smoke_test}~节生成的文件。
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 project:
   name: openbench_initial_test_smoke
   output_dir: ./output
@@ -41,7 +49,11 @@ project:
   IGBP_groupby: false
   PFT_groupby: false
   climate_zone_groupby: false
+\end{lstlisting}
 
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 evaluation:
   variables:
     - Evapotranspiration
@@ -59,7 +71,11 @@ reference:
   Sensible_Heat:
     - OpenBench_Smoke_ILAMB_monthly
     - OpenBench_Smoke_PLUMBER2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 simulation:
   grid_case:
     model: CoLM
@@ -80,7 +96,11 @@ simulation:
       Sensible_Heat:
         varname: f_fsena
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
   station_case:
     model: CoLM
     root_dir: /path/to/simulation/station
@@ -101,7 +121,11 @@ simulation:
       Sensible_Heat:
         varname: f_fsena
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 metrics: [bias, RMSE, correlation]
 scores: [Overall_Score]
 
@@ -112,42 +136,60 @@ comparison:
 statistics:
   enabled: false
 \end{lstlisting}
+\end{minipage}\par
 
-该配置展示了三个关键点，参照数据使用 \texttt{data\_root} 加变量绑定。模拟实验直接位于 \texttt{simulation} 下。指标、评分、比较图表和统计模块分别在独立顶层块中声明。
+\texttt{grid\_\allowbreak{}case} 使用月尺度格点模拟，\texttt{station\_\allowbreak{}case} 使用日尺度站点模拟，两者均按 \texttt{project.\allowbreak{}tim\_\allowbreak{}res} 指定的月尺度进行比较。站点模拟中的 \texttt{fulllist} 指向站点清单，用于匹配参与评估的站点及其文件。
 
-\section{结果目录}
+\texttt{OpenBench\_\allowbreak{}Smoke\_*} 参照条目由 \texttt{smoke-test} 创建，保存在本样例的专用注册目录中。本例默认关闭报告生成，结果读取方式见第~\ref{sec:appc_rerun_read}~节。
 
-配置检查、首次运行、缓存复用和 \texttt{--force} 完整重算的唯一入门命令链见附录~\ref{OpenBench安装与配置指南} 的“最小运行流程”。复跑 \texttt{smoke-test --run --keep} 保留的样例时，应把其中的配置路径替换为命令实际输出的路径。本节只说明运行后应检查哪些目录和证据，不重复维护命令清单。
+\bilingualheading{section}{样例复跑与结果读取}{Rerunning the Example and Reading Results}\label{sec:appc_rerun_read}
 
-典型输出目录如下。
+评估完成后，先根据生成的配置中的 \texttt{project.\allowbreak{}output\_\allowbreak{}dir} 和项目名定位结果。当前内置样例的结果位于保留工作目录下的 \texttt{output/\allowbreak{}openbench\_\allowbreak{}initial\_\allowbreak{}test\_\allowbreak{}smoke/}。
+
+复跑保留样例时，使用其 \texttt{openbench-\allowbreak{}smoke.\allowbreak{}yaml}，并将 \texttt{OPENBENCH\_HOME} 指向保留工作目录下的 \texttt{home/}，以读取专用参照条目。假设保留目录为 \texttt{/path/\allowbreak{}to/\allowbreak{}smoke-\allowbreak{}work}，可执行以下命令。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-output/<project_name>/
+OPENBENCH_HOME="/path/to/smoke-work/home" \
+  openbench run "/path/to/smoke-work/openbench-smoke.yaml"
+\end{lstlisting}
+
+配置检查、缓存复用和站点预处理续算的方法见附录~\ref{OpenBench安装与配置指南}~的第~\ref{sec:appa_minimal_run}~节。需要绕过缓存时，可用 \texttt{--force} 按当前配置与运行模式重算所选任务。
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
+本样例的结果目录如下。其中 \texttt{debug/} 仅在使用 \texttt{--dump-config} 时生成，报告文件则需启用报告生成。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+output/openbench_initial_test_smoke/
   data/            # 预处理后的逐对数据和站点时间序列图
-  metrics/         # bias, RMSE, correlation, KGESS, MFM 等指标图和数据
-  scores/          # Overall_Score 等评分图和数据
-  figures/         # 单组合的诊断图
-  comparisons/     # HeatMap, Taylor_Diagram, Target_Diagram 等比较图
-  reports/         # report.html
+  metrics/         # bias, RMSE, correlation 指标图和数据
+  scores/          # Overall_Score 评分图和数据
+  figures/         # 启用报告时汇集的图件
+  comparisons/     # HeatMap 比较图和汇总表
+  reports/         # 报告目录，样例默认不生成报告
   scratch/         # 中间产物
   tmp/             # 临时文件
   debug/           # 仅在 --dump-config 时生成，含五个中间配置文件
   run.log          # 运行日志
-  stn_<ref_source>_station_case_list.csv # 站点适配选择，仅寻找适配站点评估
+  stn_<ref_source>_<sim_source>_list.csv # 涉及站点资料的配对清单
   run_manifest.json  # 解析后配置、各任务缓存键与配置哈希
-  .openbench_cache.json
+  .openbench_cache.json  # 增量缓存状态记录
 \end{lstlisting}
+\end{minipage}\par
 
-内置 \texttt{smoke} 样例默认关闭报告生成，因此不一定生成 \path{reports/report.html}。
-正式项目若需要 HTML 报告，应打开 \path{project.generate_report}。
-正式解读时，建议先打开报告，再回到 \path{metrics/}、\path{scores/}
-和 \path{comparisons/} 查看细节。第~\ref{典型评估案例分析} 章中的图表也可按这些目录类别回查其证据角色。
+本次样例的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 为 \texttt{false}，默认不生成 HTML 报告。先查看 \texttt{run.\allowbreak{}log} 和 \texttt{run\_\allowbreak{}manifest.\allowbreak{}json}，核对执行情况与实际配置，再到 \texttt{metrics/}、\texttt{scores/} 和 \texttt{comparisons/\allowbreak{}HeatMap/} 查看指标、评分和比较图表。
 
-\section{多模型配置片段}
+需要报告时，可将保留配置中的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 改为 \texttt{true}，按上述方式复跑。生成后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.\allowbreak{}html}，再回查指标表与图表。分享时可使用内嵌图像的 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.\allowbreak{}html}，普通报告需连同 \texttt{reports/\allowbreak{}figures/} 保存。第~\ref{典型评估案例分析}~章案例也可沿用这一结果读取顺序。
 
-多模型比较只需在 \texttt{simulation} 下增加多个实验条目。以下片段对应案例二的四模式热图，展示 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ERA5LAND MidRes 参照数据下进行 LH/SH 比较的核心结构，评估期为 2000--2015 年，时间尺度为月尺度。各 \texttt{simulation} 条目的 \texttt{grid\_res} 是各模式输出自身的原生分辨率。Preprocess 阶段统一按 \texttt{project.grid\_res} 重网格到同一目标分辨率，与案例二“同一重网格分辨率”的口径一致。
+\bilingualheading{section}{多模式配置片段}{Multi-model Configuration Snippets}\label{sec:appc_multimodel}
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+以下多模式示例使用自备资料，应参照附录~\ref{openbench.yaml完整配置模板}~的完整模板建立独立项目。片段展示案例二中 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ERA5LAND MidRes 参照下进行 LH/SH 比较的配置结构，评估期为 2000--2015 年，目标时间尺度为月尺度。
+
+使用时应在新项目的完整配置中更新下列配置项，并将 \texttt{reference}、\texttt{simulation} 两个配置块整体替换为本例内容，避免保留内置样例中的参照及 \texttt{grid\_\allowbreak{}case}、\texttt{station\_\allowbreak{}case}。未列出的项目设置仍需保留并按新项目核对，包括 \texttt{project.\allowbreak{}name} 和 \texttt{project.\allowbreak{}output\_\allowbreak{}dir}。模拟条目中的 \texttt{grid\_res} 描述输入资料的网格分辨率。因本例各模拟的输入分辨率不同，预处理采用的统一目标网格必须在完整配置的 \texttt{project.\allowbreak{}grid\_\allowbreak{}res} 中明确，否则预检查会因目标网格不唯一报错。CoLM2024 条目的 \(2.0^\circ\) 表示本例输入网格。若要复现案例二的原图，还需根据原始运行记录核对目标网格及有效样本。
+
+参照目录沿用附录~\ref{OpenBench安装与配置指南}~的第~\ref{sec:appa_data_prep}~节结构，\texttt{reference.\allowbreak{}data\_\allowbreak{}root} 指向 \texttt{Grid/\allowbreak{}MidRes} 层级，程序再拼接注册条目中各变量的子目录。下面的路径需按本地资料位置调整。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 project:
   years: [2000, 2015]
   tim_res: Month
@@ -156,12 +198,16 @@ evaluation:
   variables: [Latent_Heat, Sensible_Heat]
 
 reference:
-  data_root: /data/reference
+  data_root: /data/reference/Grid/MidRes
   Latent_Heat:
     - ERA5LAND_MidRes
   Sensible_Heat:
     - ERA5LAND_MidRes
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 simulation:
   CoLM2024:
     model: CoLM2024
@@ -178,7 +224,11 @@ simulation:
       Sensible_Heat:
         varname: f_fsena
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
   CLM5:
     model: CLM5
     root_dir: /data/simulations/CLM5
@@ -193,7 +243,11 @@ simulation:
       Sensible_Heat:
         varname: FSH
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
   TE:
     model: TE
     root_dir: /data/simulations/TE
@@ -207,7 +261,11 @@ simulation:
       Sensible_Heat:
         varname: SENS
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
   GLDAS:
     model: GLDAS
     root_dir: /data/simulations/GLDAS
@@ -224,21 +282,29 @@ simulation:
       Sensible_Heat:
         varname: Qh_tavg
         varunit: W m-2
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 metrics: [bias, RMSE, correlation]
 scores: [Overall_Score]
 comparison:
   enabled: true
   items: [HeatMap]
 \end{lstlisting}
+\end{minipage}\par
 
-注意两个常见细节，如果后缀以点开头，例如 \texttt{.021}，应加引号。如果某个模式按变量分文件，可在具体变量下覆盖 \texttt{prefix}。
+编写配置时需注意两个常见细节。如果后缀以点开头，例如 \texttt{.021}，应加引号。如果某个模式按变量分文件，则可在具体变量下覆盖 \texttt{prefix}。
 
-\section{开启 MFM 和分类分组}
+\bilingualheading{section}{开启 MFM 和分类分组}{Enabling MFM and Classification-based Grouping}\label{sec:appc_mfm_groupby}
 
-若要使用 MFM，只需把它加入 \texttt{metrics}。若要按 IGBP、PFT 或气候区分组，可在 \texttt{project} 中打开对应开关，
+在上述多模式配置中，可将 MFM 加入 \texttt{metrics}，并通过 \texttt{project} 中的分类开关增加格点分组结果。以下仅列出需要调整的配置项，其余设置保留，包括 \texttt{scores} 中的 \texttt{Overall\_Score}。普通比较热图 \texttt{HeatMap} 使用评分，新增的 MFM、KGESS 指标不能替代这一设置。
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+本例仅开启 IGBP 分组，PFT 和气候区分组仍关闭。当前分类汇总仅处理模拟与参照均为格点资料的组合。\texttt{comparison.\allowbreak{}items} 则选择普通比较图，分类分组热图由 \texttt{project} 中的相应开关控制（本例结果输出至 \texttt{comparisons/\allowbreak{}IGBP\_\allowbreak{}groupby/}）。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 project:
   IGBP_groupby: true
   PFT_groupby: false
@@ -258,19 +324,23 @@ comparison:
     - Taylor_Diagram
     - Ridgeline_Plot
 \end{lstlisting}
+\end{minipage}\par
 
-MFM 的数学含义见第~\ref{MFM稳健诊断型模型保真度指标} 节和附录~\ref{MFM完整数学定义与参数说明}。在结果解读中，MFM 应与 bias、RMSE、correlation、KGE/KGESS 和图表共同使用。
+MFM 的数学含义见第~\ref{MFM稳健诊断型模型保真度指标}~节和附录~\ref{评估指标公式详解}~的第~\ref{MFM完整数学定义与参数说明}~节。在结果解读中，MFM 应与 bias、RMSE、correlation、KGE/KGESS 和图表共同使用。分类汇总提供各类别的指标与评分，可据此检查表现差异。结论是否随类别变化，仍需结合有效样本与相应结果判断。
 
-\section{结果展示与复查清单}
+\needspace{8\baselineskip}
+\bilingualheading{section}{结果展示与复查清单}{Results Presentation and Review Checklist}\label{sec:appc_checklist}
 
-第~\ref{典型评估案例分析} 章讨论的结果图类型包括综合热图、空间指标图、站点时间序列、Taylor 图、IGBP 分组热图和 MFM 指标图。读图时建议逐项复查，
+第~\ref{典型评估案例分析}~章讨论的结果图类型包括综合热图、空间指标图、站点时间序列、泰勒图、IGBP 分组热图和 MFM 指标图。完成上述配置与运行后，可结合这些图表逐项复查。
+
+本附录的示例在 \texttt{scores} 中仅列入 \texttt{Overall\_Score}。需要检查综合评分的各分项时，可按附录~\ref{openbench.yaml完整配置模板}~的第~\ref{sec:appb_basic}~节基础配置示例，将所需分项加入 \texttt{scores} 后复跑，再核对相应的数值结果与图表。
 
 \begin{enumerate}
 \item 图表标题中的变量、参照数据和模拟标签是否与配置一致。
-\item 颜色条方向是否与指标含义一致，例如 RMSE 越低越好，correlation 和 MFM 通常越高越好。
-\item 有效样本数是否足够，站点图是否存在大量缺测或被跳过站点。
-\item 多参照数据结论是否一致。若不一致，应把参照数据差异写入结论边界。
-\item 综合分数是否被单项指标支持。若综合分数好但 MFM 或分布图异常，应回到分量诊断。
+\item 颜色条方向是否与指标含义一致，例如 RMSE 越低越好，correlation 和 MFM 通常越高越好，bias 则需结合正负方向检查其与零的距离。
+\item 有效样本数统计的是配对时间记录、格点还是站点，覆盖哪些时期，缺测情况如何。不同模式是否使用共同有效样本，站点缺测及被跳过的原因是否记录。
+\item 采用多套参照时，在共同有效样本上替换参照后，指标差异与排序是否变化。若有变化，应说明哪些判断受到参照选择的影响。
+\item 综合分实际纳入的分项、权重与有效结果是否记录清楚。结合 MFM、误差指标和分布图，检查平均偏移、变化幅度、时间关系或分布差异，判断是否符合评估目标。不同指标反映不同特征，不必要求排序完全一致。
 \end{enumerate}
 
-最终归档除 \texttt{openbench.yaml}、日志、报告和关键图表外，还应保存 OpenBench 版本、模式版本、参照数据版本和任何本地 \texttt{registry/profile} 修改。这样案例才从“能跑”变成“可复查”。
+最终归档除 \texttt{openbench.\allowbreak{}yaml}、日志、报告和关键图表外，还应保存 \texttt{run\_\allowbreak{}manifest.\allowbreak{}json}、指标与评分数据、实际使用的有效样本或掩膜记录，以及 OpenBench 版本、模式版本、参照数据版本和任何本地 \texttt{registry/\allowbreak{}profile} 修改。这些记录用于核对图表对应的配置、数据与计算条件。\par\endgroup

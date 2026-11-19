@@ -1,10 +1,21 @@
-\chapter{\texttt{openbench.yaml}完整配置模板}\label{openbench.yaml完整配置模板}
+\chapter[\texttt{openbench.yaml}完整配置模板]{\texttt{openbench.yaml}\\完整配置模板}\label{openbench.yaml完整配置模板}
+\englishheading{appendix}{Complete \texttt{openbench.yaml} Configuration Template}
+\begingroup\setlength{\emergencystretch}{2em}
 
-OpenBench 当前版本采用单一 \texttt{openbench.yaml} 作为评估任务入口。该配置文件把项目范围、变量、参照数据、模拟数据、指标、不确定性分析、比较图表、统计分析和运行参数组织在同一处。本附录给出一个可复制修改的模板。模板按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。实际项目中的变量名、数据源名、指标名和图表名应以 \texttt{openbench ref list}、\texttt{openbench model list}、\texttt{openbench check} 以及本地版本帮助信息为准。
+附录~\ref{OpenBench安装与配置指南}~说明了安装、数据准备和运行流程。本附录给出配套的 \texttt{openbench.yaml} 示例，第~\ref{sec:appb_basic}~节给出基础配置，第~\ref{sec:appb_multimodel}~节在此基础上扩展参照数据和模拟实验。模板按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。
 
-\section{最小可运行骨架}
+用 \texttt{openbench ref list} 和 \texttt{openbench model list} 查询参照数据和模式的注册名称，文件路径、实际变量名和单位应与本地资料一致。配置中的标准变量、指标和图表名称及相关使用条件，可用 \texttt{openbench check openbench.yaml} 核对。
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+\bilingualheading{section}{基础配置示例}{Basic Configuration Example}\label{sec:appb_basic}
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
+下面以月尺度蒸散发评估为例，路径中的 \texttt{/path/to/} 需替换为本地目录。\texttt{reference.\allowbreak{}data\_root} 应指向第~\ref{sec:appa_data_prep}~节中的 \texttt{Grid/\allowbreak{}LowRes} 层级。本例假定模拟文件以 \texttt{hist\_} 开头，文件中的蒸散发变量名为 \texttt{ET}，单位为 \texttt{mm day-1}，需按实际文件调整。
+
+配置中的 \texttt{Evapotranspiration} 是标准评估变量名，文件变量 \texttt{ET} 通过模拟条目中的 \texttt{varname} 与其关联。
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 project:
   name: et_demo
   output_dir: ./output
@@ -20,21 +31,29 @@ project:
   time_alignment: intersection
   regrid_backend: openbench_conservative
   unified_mask: true
-  strict_reference: false  # 论文级评估建议设为 true
+  strict_reference: false  # 正式评估建议设为 true
   IGBP_groupby: false
   PFT_groupby: false
   climate_zone_groupby: false
   generate_report: true
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 evaluation:
   variables:
     - Evapotranspiration
 
 reference:
-  data_root: /path/to/reference
+  data_root: /path/to/reference/Grid/LowRes
   Evapotranspiration:
     - GLEAM_v4.2a_LowRes
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 simulation:
   _defaults:
     data_type: grid
@@ -46,12 +65,16 @@ simulation:
     model: CoLM2024
     root_dir: /path/to/simulation/colm2024
     prefix: hist_
-    suffix: .nc
+    suffix: ""
     variables:
       Evapotranspiration:
         varname: ET
         varunit: mm day-1
+\end{lstlisting}
+\end{minipage}\par
 
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 metrics:
   - bias
   - RMSE
@@ -68,14 +91,6 @@ scores:
   - nSpatialScore
   - Overall_Score
 
-uncertainty:
-  enabled: true
-  metrics: [RMSE, correlation, KGE]
-  n_resamples: 1000
-  confidence_level: 0.95
-  block_length: 12
-  seed: 42
-
 comparison:
   enabled: true
   items:
@@ -88,19 +103,30 @@ statistics:
   enabled: false
   items: []
 \end{lstlisting}
+\end{minipage}\par
 
-{\emergencystretch=1em
-模板中有三处需要说明。第一，\path{uncertainty} 顶层块自 \texttt{colm-openbench} \texttt{3.0.0b11} 起开放，模板中已直接启用；在 3.0.0b10 及更早版本中该块尚未开放，配置校验会拒绝未知的顶层键，沿用旧版本时应删除该块或整体注释。第二，\path{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。第三，\path{scores} 中列出的 \path{nPhaseScore}、\path{nIavScore} 和 \path{nSpatialScore} 是 \path{Overall_Score} 的组成分量，列入后可单独落盘，便于核对综合评分由哪些分量得到，具体权重见第~\ref{评分系统与指标体系}~节。\par}
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
+\texttt{project.\allowbreak{}tim\_\allowbreak{}res} 和 \texttt{project.\allowbreak{}grid\_\allowbreak{}res} 指定评估目标的时间、空间分辨率，模拟条目中的同名字段描述输入资料自身的分辨率。本例的输入资料与评估目标均采用月尺度、\(0.5^\circ\) 网格，其他资料不必相同。模拟数据的 \texttt{tim\_\allowbreak{}res: Month} 表示月时间间隔，\texttt{data\_\allowbreak{}groupby: Month} 则表示文件按月组织，两者在其他资料中可以不同。
+\end{minipage}\par
 
-\path{project} 块的可用字段多于模板所列。除上述字段外，还可设置 \path{debug_mode}、\path{only_drawing}、\path{force}、\path{io} 和 \path{dask}。其中 \path{strict_reference} 会把参照数据元数据中低置信度的来源标记从警告升级为错误，\path{IGBP_groupby}、\path{PFT_groupby} 和 \path{climate_zone_groupby} 则用于按土地覆盖、植物功能型或气候区分组统计，是第~\ref{评估结论的不确定性与稳健性}~节分组稳健性检查的落地开关。
+\texttt{simulation.\allowbreak{}\_defaults} 提供多个实验共用的设置，各实验条目可覆盖这些设置。变量映射可采用模式 \texttt{profile}，再通过条目中的 \texttt{variables} 局部调整。
 
-\section{多参照数据和多模式配置}
+{\tolerance=1000\setlength{\emergencystretch}{3em}模板中的 \texttt{metrics} 指定评估指标，\texttt{scores} 指定需要保存的评分。其中 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore} 均为 \texttt{Overall\_\allowbreak{}Score} 的组成分量，单独列入后可分别保存，便于核对综合评分由哪些分项加权得到，具体权重见第~\ref{评分系统与指标体系}~节。\par}
 
-同一变量可以绑定多个参照数据，OpenBench 会对每个“模拟--参照数据”组合分别评估，
+\texttt{strict\_\allowbreak{}reference} 用于参照关键元数据的来源检查，启用后将已标记为低置信度默认值的情况从警告升级为错误。\texttt{IGBP\_\allowbreak{}groupby}、\texttt{PFT\_\allowbreak{}groupby} 和 \texttt{climate\_\allowbreak{}zone\_\allowbreak{}groupby} 用于生成分组统计与比较结果，可据此检查模式表现及改进结论是否随土地覆盖、植物功能型或气候区变化，分析方法见第~\ref{评估结论的不确定性与稳健性}~节。
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+\texttt{project} 块还可设置 \texttt{debug\_\allowbreak{}mode}、\texttt{only\_\allowbreak{}drawing}、\texttt{force}、\texttt{station\_\allowbreak{}plots}、\texttt{io} 和 \texttt{dask}。站点评估中可用 \texttt{station\_\allowbreak{}plots: false} 关闭逐站时间序列图，以减少绘图耗时，指标、评分和站点分布图仍照常生成。
+
+模板中的 \texttt{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。当前稳定版不接受 \texttt{uncertainty} 顶层块，采样区间与配对比较需按第~\ref{评估结论的不确定性与稳健性}~节的方法另行分析。
+
+\bilingualheading{section}{多参照数据和多模式配置}{Configuration for Multiple Reference Datasets and Models}\label{sec:appb_multimodel}
+
+在第~\ref{sec:appb_basic}~节的基础上，可将 \texttt{reference} 和 \texttt{simulation} 两块替换为下面的配置，其余顶层设置保持不变。本例为蒸散发设置两个参照与三个模拟，形成六种“模拟--参照数据”配对组合。CoLM2024 条目保留前例的文件前缀、变量映射和网格分辨率，新增模式应按各自实际文件核对 \texttt{profile} 映射与文件名前后缀。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 reference:
-  data_root: /path/to/reference
+  data_root: /path/to/reference/Grid/LowRes
   Evapotranspiration:
     - GLEAM_v4.2a_LowRes
     - ET_Xu_etal_2025_LowRes
@@ -113,6 +139,13 @@ simulation:
   colm2024_et:
     model: CoLM2024
     root_dir: /path/to/simulation/colm2024
+    grid_res: 0.5
+    prefix: hist_
+    suffix: ""
+    variables:
+      Evapotranspiration:
+        varname: ET
+        varunit: mm day-1
   clm5_et:
     model: CLM5
     root_dir: /path/to/simulation/clm5
@@ -120,18 +153,24 @@ simulation:
     model: NoahMP5
     root_dir: /path/to/simulation/noahmp5
 \end{lstlisting}
+\end{minipage}\par
 
-\section{大项目拆分}
+在同一参照下比较模式时，应核对评估时期、区域和有效样本是否一致。更换参照后的结果应分别解释，并按第~\ref{评估结论的不确定性与稳健性}~节检查参照选择对结论的影响。
 
-若模拟实验很多，可把 \texttt{simulation} 块拆到独立文件，
+\bilingualheading{section}{配置文件拆分}{Splitting Configuration Files}\label{sec:appb_split}
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+模拟实验较多时，可将第~\ref{sec:appb_multimodel}~节的 \texttt{simulation} 块拆到独立文件，便于单独维护各实验设置。在主配置中用下面一行引用该文件。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 simulation: !include sims/all_models.yaml
 \end{lstlisting}
 
-\texttt{sims/all\_models.yaml} 的内容只包含 \texttt{simulation} 下的子项，不再重复写顶层 \texttt{simulation:}，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
+引用路径以写有 \texttt{!include} 指令的 YAML 文件所在目录为基准。\texttt{sims/\allowbreak{}all\_\allowbreak{}models.yaml} 只包含原 \texttt{simulation} 下的子项，不再重复写顶层 \texttt{simulation:}，各实验设置与第~\ref{sec:appb_multimodel}~节一致。
+\end{minipage}\par
 
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 _defaults:
   data_type: grid
   tim_res: Month
@@ -140,36 +179,51 @@ _defaults:
 colm2024_et:
   model: CoLM2024
   root_dir: /path/to/simulation/colm2024
+  grid_res: 0.5
+  prefix: hist_
+  suffix: ""
+  variables:
+    Evapotranspiration:
+      varname: ET
+      varunit: mm day-1
 
 clm5_et:
   model: CLM5
   root_dir: /path/to/simulation/clm5
+
+noahmp5_et:
+  model: NoahMP5
+  root_dir: /path/to/simulation/noahmp5
 \end{lstlisting}
+\end{minipage}\par
 
-\section{检查与运行命令}
+\bilingualheading{section}{检查与运行命令}{Validation and Run Commands}\label{sec:appb_check_run}
 
-配置检查、首次运行、缓存复用和 \texttt{--force} 完整重算的权威命令链见附录~\ref{OpenBench安装与配置指南} 的“最小运行流程”。本附录只维护 YAML 结构，避免同一运行说明在多处复制后随版本漂移。
+进入主配置所在目录，执行 \texttt{openbench check openbench.yaml} 进行预检查。\texttt{./output} 相对于当前工作目录解析，按上述方式执行时，本例的输出根目录位于主配置所在目录下。
 
-\section{常见错误}
+预检查通过后，按第~\ref{sec:appa_minimal_run}~节运行评估，该节也说明了缓存复用与站点预处理续算的适用条件。需要绕过缓存时，可用 \texttt{--force} 按当前配置与运行模式重算所选任务。
 
-表~\ref{tab:openbench_yaml_common_mistakes} 列出 \texttt{openbench.yaml} 常见配置错误与检查方式。
+\bilingualheading{section}{常见错误}{Common Errors}
+
+表~\ref{tab:openbench_yaml_common_mistakes}~列出 \texttt{openbench.yaml} 常见配置错误与检查方式。修改配置后可按该表逐项排查常见字段与语法问题。
 
 \begin{table}[!htbp]
 \centering
 \caption{\texttt{openbench.yaml} 常见配置错误与检查方式}
 \label{tab:openbench_yaml_common_mistakes}
 \small
-\begin{tabular}{L{0.35\textwidth}L{0.45\textwidth}}
-\hline
+\begin{tabularx}{\textwidth}{L{0.31\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
 常见问题 & 检查方式 \\
-\hline
-\texttt{reference.data\_root} 指向错误 & 用 \texttt{openbench check} 和 \texttt{openbench ref path} 核对参照数据根目录 \\
-参照数据名称未注册或拼写错误 & 用 \texttt{openbench ref list} 和 \texttt{openbench ref show} 查询可用名称 \\
-\path{simulation.<label>.root_dir} 指向错误 & 确认每个实验目录存在，且文件名前缀、后缀和时间范围与配置一致 \\
-模式 \texttt{profile} 与 \texttt{NetCDF} 变量名不匹配 & 用 \texttt{openbench model show} 或在实验条目中局部覆盖变量名和单位 \\
-指标、图表或统计模块名称不被当前版本支持 & 用 \texttt{openbench check} 报错和本地 \texttt{--help} 输出核对可用名称 \\
-\hline
-\end{tabular}
+\midrule
+\texttt{!include} 文件找不到或层级错误 & 核对相对于含该指令的配置文件的引用路径，并确认独立文件不重复写 \texttt{simulation:} \\
+\texttt{reference.\allowbreak{}data\_root} 指向错误 & 核对配置中的根目录及变量子目录，运行 \texttt{openbench check openbench.yaml} \\
+参照数据名称未注册或拼写错误 & 用 \texttt{openbench ref list} 查询列表，再用 \texttt{openbench ref show <dataset>} 核对条目 \\
+\texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir} 指向错误 & 确认每个实验目录存在，且文件名前缀、后缀和时间范围与配置一致 \\
+变量名或单位映射与实际文件不一致 & 用 \texttt{openbench model show <model>} 查询已有 \texttt{profile}，并核对项目局部覆盖与实际文件 \\
+指标、图表或统计模块名称不被当前版本支持 & 运行 \texttt{openbench check openbench.yaml}，按报错核对名称和适用条件 \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-模板中的路径、数据集名称、变量名和单位应以本地 \texttt{OpenBench registry} 与 \texttt{model profile} 为准。配置完成后，应优先运行 \texttt{openbench check}，确认参照数据、模拟数据、变量映射和时间范围均可解析，再进入正式评估。
+路径、变量名和单位应与实际文件一致，注册条目及项目中的局部映射也需据此核对。修改后按第~\ref{sec:appb_check_run}~节重新检查配置，再进入正式评估。\par\endgroup

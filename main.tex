@@ -27,6 +27,7 @@
   showstringspaces=false
 }
 \ctexset{
+    paragraph/afterskip = 1ex,
     chapter/number = \arabic{chapter},
     chapter/numberformat = \color{blue}\zihao{1},
     appendix={
@@ -60,9 +61,11 @@
 \usepackage{longtable} % for 'longtable' environment
 \usepackage{threeparttablex} % for 'ThreePartTable' environment
 \usepackage{makecell}
+\usepackage{needspace}
 \raggedbottom
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.20}
 
 \usepackage{siunitx}
 %\PassOptionsToPackage{hyphens}{url}
@@ -80,6 +83,15 @@
 \setstretch{1.5}
 \usepackage{bookmark}
 
+\makeatletter
+\patchcmd{\tocfile}{\@starttoc{#2}}{%
+  \ifstrequal{#2}{lot}{\englishheading{frontmatter}{List of Tables}}{}%
+  \ifstrequal{#2}{lof}{\englishheading{frontmatter}{List of Figures}}{}%
+  \@starttoc{#2}%
+}{}{\PackageError{CoLM}{Cannot add bilingual list headings}{Check the tocbibind heading definition.}}
+\makeatother
+
+
 \begin{document}
 %\include{uhead.sty}
 
@@ -87,6 +99,7 @@
 陆面模式评估系统}\\[1.5em]
 %\vspace{2mm}
 \fontsize{22}{24}\selectfont
+{\bfseries The Common Land Model Version 2024}\\[1.5ex]
 {\bfseries The Land Model Evaluation System}\\[0.1in]
 \fontsize{20}{23}\selectfont%\\[3in]
 % \vskip 3in
@@ -99,11 +112,31 @@
  \upshape
  \large%\\[0.5in]
 % \vskip 0.5in
-版本 \GuideRevision\quad 2026 年 9 月%
+版本 \GuideRevision\quad 2026 年 11 月%
 }
 
 %\normallinespacing
 \maketitle
+
+\preface
+\input{序}
+
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\markboth{前言}{前言}
+\englishheading{frontmatter}{Preface}
+
+\begingroup
+\setlength{\parindent}{2em}
+陆面模式是研究陆气相互作用、水文循环和陆地生态过程的重要工具。评估既要量化模拟与参照数据之间的差异，也要理解差异的来源，判断模式在具体用途下的可靠性。本手册以通用陆面模式 2024（CoLM2024）的评估实践为基础，面向模式开发者、使用者及相关领域的学生，介绍陆面模式评估的基本认识与实施方法。
+
+手册将评估概念、理论基础、参照数据和指标方法与实际工作流程相结合，并以 OpenBench 为例，说明如何完成数据准备、配置运行、结果检查和案例分析。我们强调，指标和图表的含义取决于变量、尺度、样本和比较条件，综合分数应与过程诊断、不确定性分析及独立证据共同解释。
+
+编写本手册的目的，是帮助读者建立从科学问题出发、以数据和物理约束为依据、能够复查和持续改进的评估习惯。书中的流程与示例可作为实践起点，具体应用仍需结合研究目标和数据条件作出选择。希望本手册能为陆面模式的合理使用、过程理解和持续发展提供参考。
+\par
+\endgroup
+
+\input{致谢}
 
 \body
 
@@ -111,6 +144,7 @@
 \phantomsection
 \include{符号与缩略语对照表}
 
+\include{评估手册结构}
 \include{陆面与地球系统模式评估概论}
 \include{从测量到评估}
 \include{参照数据}
@@ -123,8 +157,10 @@
 
 \clearpage
 \phantomsection % Correct the link in toc for Appendix
+\newcommand{\appendicestitle}{Appendices}
 \addcontentsline{toc}{part}{附录}
-\part*{附录}
+\englishcontentsentry{part}{}{\appendicestitle}
+\part*{附录\\[1ex]{\color{gray}\appendicestitle}}
 
 %\cleardoublepage
 \appendix
@@ -143,6 +179,7 @@
 %\addcontentsline{toc}{chapter}{参考文献}
 \renewcommand{\bibfont}{\raggedright}
 \bibliographystyle{agufull08-mod}
+\apptocmd{\bibsection}{\englishheading{frontmatter}{References}}{}{\PackageError{CoLM}{Cannot add English bibliography title}{Check the bibliography heading definition.}}
 \bibliography{References/References}
 
 \end{document}

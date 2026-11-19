@@ -1,56 +1,63 @@
 \chapter{常用数据集来源与特性}\label{常用数据集来源与特性}
-陆面与地球系统模式评估常用参照数据来源广泛，包括现场观测、卫星遥感、再分析资料、机器学习产品和模式输出，覆盖辐射传输、水文循环、生态系统、城市、作物、气象驱动等领域，时空分辨率各异。OpenBench 等标准化平台可把这些数据组织成可查询 registry，但数据是否适合当前评估问题仍需研究者自行判断。PLUMBER2 等站点数据提供特定位置的观测记录，代表了地表过程的直接测量结果。MODIS 等卫星遥感数据具有全球覆盖和时间采样一致的特点，适用于大尺度陆面过程的评估。ERA5-Land 等再分析数据融合了模式模拟与观测信息，生成时空连续的网格化产品，可用于长期研究或弥补观测空白。本附录按照数据集所属领域将其划分为 7 个类别并以表格形式呈现，供用户按需查阅，分别为作物（表~\ref{tab:crop-datasets}）、城市（表~\ref{tab:urban-datasets}）、水库河流湖泊（表~\ref{tab:dam-datasets}）、水循环（表~\ref{tab:water-datasets}）、生态系统与碳循环（表~\ref{tab:ecosystem-datasets}）、辐射与能量循环（表~\ref{tab:radiation-datasets}）和驱动数据（表~\ref{tab:forcing-datasets}）。
+\englishheading{appendix}{Common Datasets: Sources and Characteristics}
 
-正式评估前应建立版本化数据注册表。每个进入 OpenBench registry 或项目归档的数据记录至少应包含产品与版本、原生变量与单位、原生分辨率与覆盖期、预处理派生信息、发布日或访问日、许可证、DOI/URL 和文件校验值。下列表格是本手册 \GuideRevision\ 修订时的目录快照，不是对数据产品的实时目录，也不替代包含上述必填字段的项目级 registry。
+第~\ref{参照数据}~章讨论了参照数据的选择与比较条件。本附录汇集常用数据集的变量、时空特征、资料范围和获取入口，供查阅时初步筛选。数据按用途分为作物（表~\ref{tab:crop-datasets}）、城市（表~\ref{tab:urban-datasets}）、水库、河流和湖泊（表~\ref{tab:dam-datasets}）、水循环（表~\ref{tab:water-datasets}）、生态系统和碳循环（表~\ref{tab:ecosystem-datasets}）、辐射和能量循环（表~\ref{tab:radiation-datasets}）及驱动资料（表~\ref{tab:forcing-datasets}）七类。
 
-同一产品可因变量子集、forcing/setup 或 OpenBench 预处理而在多个分类中出现，这些行是不同注册视图，不应自动视为彼此独立的原生数据集。表中凡标记“OpenBench 预处理派生”的分辨率或时间聚合都不是原生产品规格；对于覆盖期或变量范围随版本、forcing 和 setup 变化的产品，项目 registry 必须登记确切版本、setup 和变量子集，未登记时不得用于跨产品排名。
+查表时应区分原生产品与处理后资料、连续序列与基准年空间图，以及网格间距与有效空间分辨率。OpenBench 派生条目的时空特征按其处理版本理解，表列历史时段未必覆盖产品当前的全部记录。同一产品的不同变量或处理版本可出现在多表中，数据来源仍可能相关。
 
-\paragraph{平台/目录入口：ILAMB。}
-ILAMB 是评估框架和数据目录入口，不是单一数据集~\citep{collier2018ilamb}。从 ILAMB 目录选用的每个底层产品都必须在项目 registry 中单独登记产品名、版本、变量、时空覆盖、许可证和校验值。
+资料的处理方法也影响其用途。例如，PLUMBER2 提供经过质量控制和气象强迫补缺的站点资料，部分通量还经过能量闭合修正。ERA5-Land 不直接同化观测，观测通过 ERA5 气象强迫间接影响其模拟结果~\citep{ukkola2022flux,munoz2021era5}。ILAMB 是评估框架和数据目录入口，选用时仍需识别其底层产品~\citep{collier2018ilamb}。
 
+下列表格为本手册 \GuideRevision\ 修订时整理的目录。项目还应记录产品版本、原生变量与单位、时空覆盖、预处理步骤、发布或访问日期、许可证、DOI 或网址及文件校验值。OpenBench 数据注册表和配置按平台支持的字段填写，其余来源信息随项目归档。选定产品后，应按附录~\ref{OpenBench安装与配置指南}、\ref{openbench.yaml完整配置模板}~核对 OpenBench 注册名、变量映射和处理版本，表中产品名未必与注册名相同。单位、深度、基准与转换方法见附录~\ref{物理量单位与守恒约定}。
 
-
+\begingroup
+\ctexset{section={fixskip=true,beforeskip=0ex,afterskip=0.5ex,format+=\linespread{1.15}\selectfont}}
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{作物类数据集}
+\bilingualheading{section}{作物类数据集}{Crop Datasets}\label{sec:appd_crop}
+
+表~\ref{tab:crop-datasets}~列出作物单产、物候、种植面积与灌溉用水资料，并保留可用于驱动模式的气象数据。基准年空间图不表示连续逐年记录，\(5^{\prime}\) 约为 \(0.0833^\circ\)。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{作物相关数据集} \label{tab:crop-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{GDHY}    & Crop yield     & 0.5°/Yearly         & 1981--2016       & Global          & \citep{iizumi2020global} & \url{https://doi.org/10.1594/PANGAEA.909132} \\
-\textbf{SPAM}    & Crop yield     & 0.5°/Yearly         & 2000, 2010, 2020 & Global          & \citep{yu2020cultivated} & \url{https://doi.org/10.7910/DVN/SWPENT} \\
-\textbf{Grogan2022}    & Crop yield & 0.083°/Yearly & 2010 & Global & \citep{grogan2022global} & \url{https://doi.org/10.7910/DVN/XGGJAV} \\
-\textbf{Wit2022}    & Crop development stage, Total above ground production, and Total weight storage organs & 0.1°/Monthly & 1999-2023 & Global & \citep{wit2022crop} & \url{https://doi.org/10.24381/cds.b2f6f9f6} \\
-\textbf{Monfreda2008}    & Production, Yield, and Harvested area & 0.1°/Yearly & 2000 & Global & \citep{monfreda2008farming} & \url{http://www.earthstat.org/harvested-area-yield-175-crops/} \\
-\textbf{GIWUED}    & Water use & 0.25°/Monthly & 2011-2018 & Global & \citep{zhang2022estimation} & \url{https://doi.org/10.11888/hydro.tpdc.271220} \\
-\textbf{GGMSEUD}    & Water use & 0.5°/Monthly & 1971-2010 & Global & \citep{huang2018reconstruction} & \url{https://zenodo.org/records/1209296} \\
-\textbf{ChinaCropPhen1km}    & Crop phenology & 1km/Yearly & 2000-2015 & China & \citep{luo2020chinacropphen1km} & \url{https://doi.org/10.6084/m9.figshare.8313530} \\
-\textbf{GCPE}    & Crop phenology & 0.5°/Yearly & 2020 & Global & \citep{mori2023gcpe} & \url{https://doi.org/10.2480/agrmet.D-23-00004} \\
-\textbf{CROPGRIDS}    & Harvested and Crop (physical) area & 0.05°/Yearly & 2020 & Global & \citep{tang2024cropgrids} & \url{https://figshare.com/articles/dataset/CROPGRIDS/22491997} \\
-\textbf{AgERA5}    & Crop forcing & 0.1°/Daily & 1979-2023 & Global & Copernicus Climate Change Service (2019) & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/sis-agrometeorological-indicators?tab=overview} \\
+\textbf{GDHY} & 作物单产 & 0.5°／逐年 & 1981--2016 & 全球 & \citep{iizumi2020global} & \url{https://doi.org/10.1594/PANGAEA.909132} \\
+\textbf{SPAM2020 v2.2} & 作物单产 & \(5^{\prime}\)／基准年 & 2020 & 全球 & IFPRI~(\citeyear{IFPRI2026SPAM2020}) & \url{https://doi.org/10.7910/DVN/SWPENT} \\
+\textbf{GAEZ+ 2015（Grogan2022）} & 作物单产 & \(5^{\prime}\)／基准年 & 2015 年前后 & 全球 & \citep{grogan2022global} & \url{https://doi.org/10.7910/DVN/XGGJAV} \\
+\textbf{CDS 作物生产力指标 v1.0（Wit2022）} & 作物发育阶段、地上部总生产量及贮藏器官总重 & 0.1°／旬 & 1999-04--2024-02 & 全球 & \citep{wit2022crop} & \url{https://doi.org/10.24381/cds.b2f6f9f6} \\
+\textbf{Monfreda2008} & 总产量、单产与收获面积 & \(5^{\prime}\)／基准年 & 2000 年前后 & 全球 & \citep{monfreda2008farming} & \url{http://www.earthstat.org/harvested-area-yield-175-crops/} \\
+\textbf{GIWUED} & 灌溉用水量（进入田间） & 0.25°／逐月 & 2011--2018 & 全球 & \citep{zhang2022estimation} & \url{https://doi.org/10.11888/hydro.tpdc.271220} \\
+\textbf{GGMSEUD} & 灌溉部门取水量与耗水量 & 0.5°／逐月 & 1971--2010 & 全球 & \citep{huang2018reconstruction} & \url{https://zenodo.org/records/1209296} \\
+\textbf{ChinaCropPhen1km} & 作物物候 & 1 km／逐年 & 2000--2015 & 中国 & \citep{luo2020chinacropphen1km} & \url{https://doi.org/10.6084/m9.figshare.8313530} \\
+\textbf{GCPE} & 作物物候（多年平均） & 0.5°／多年平均 & 1996--2005 & 全球 & \citep{mori2023gcpe} & \url{https://doi.org/10.2480/agrmet.D-23-00004} \\
+\textbf{CROPGRIDS} & 收获面积与实际种植面积 & 0.05°／基准年 & 2020 & 全球 & \citep{tang2024cropgrids} & \url{https://figshare.com/articles/dataset/CROPGRIDS/22491997} \\
+\textbf{AgERA5} & 作物模拟的气象强迫 & 0.1°／逐日 & 1979--2023 & 全球 & C3S (2019) & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/sis-agrometeorological-indicators?tab=overview} \\
 
 \end{longtable}
+\noindent 注：Wit2022 行列示 CDS 产品集合的时间坐标范围。作物生产力指标按 2000--2024 收获年组织，具体变量和年份的覆盖情况需另行核对。CDS 于 2025 年 2 月 13 日公告弃用该产品，并宣布三个月后关闭数据访问，公告可由~\url{https://cds.climate.copernicus.eu/datasets/sis-agroproductivity-indicators?tab=overview}~查阅。
+
 \end{scriptsize}
 \end{landscape}
 
@@ -58,46 +65,50 @@ Dataset & Items & Resolution & Period  & Region & Reference      & Download Link
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{城市类数据集}
+\bilingualheading{section}{城市类数据集}{Urban Datasets}\label{sec:appd_urban}
+
+表~\ref{tab:urban-datasets}~包含城市站点资料、人为热估计，以及可用于城市区域评估和城乡对照的通用遥感与气象产品。需结合空间覆盖、城市尺度和时间采样方式判断其适用性。其中 GSDLST 对应的注册条目 \texttt{MODIS\_LST\_LowRes} 为 0.5°／逐月聚合版。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{城市相关数据集} \label{tab:urban-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{Urban-PLUMBER}    & Atmospheric forcing, Flux measurement & Station/Hourly & 2003-2020 & Global & \citep{lipson2024evaluation} & \url{https://doi.org/10.5281/zenodo.7104984} \\
-\textbf{ERA5-HEAT}    & Heat index & 0.25°/Hourly & 1940-2023 & Global & \citep{di2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/derived-utci-historical?tab=overview} \\
-\textbf{UEHNL}    & Urban extension & 1km/Yearly & 1992-2020 & Global & \citep{essd-14-517-2022} & \url{https://doi.org/10.6084/m9.figshare.16602224.v1} \\
-\textbf{GSDLST（MODIST registry alias）}    & Surface temperature & 1km/Daily & 2003-2020 & Global & \citep{zhang2022global} & \url{https://doi.org/10.25380/iastate.c.5078492} \\
-\textbf{CHIRTS}    & Max and Min temperature & 0.05°/Daily & 1983-2016 & Quasi-global & \citep{verdin2020development} & \url{https://www.chc.ucsb.edu/data/chirtsdaily} \\
-\textbf{MCD43A3 v6.1}    & Albedo; daily value from a centered 16-day observation window & 500m/Daily & 2000-present & Global & \citep{Schaaf2015-xs} & \url{https://doi.org/10.5067/MODIS/MCD43A3.061} \\
-\textbf{ETMonitor}    & Evapotranspiration & 0.5°/Monthly & 2001-2019 & Global & \citep{zheng2022global} & \url{https://data.tpdc.ac.cn/en/data/c284bd88-7694-4577-9cbb-02684bd940ff/} \\
-\textbf{AH4GUC}    & Anthropogenic heat flux & 1km/Hourly & 2010 & Global & \citep{varquez2021global} & \url{https://figshare.com/articles/dataset/Global_1-km_present_and_future_hourly_anthropogenic_heat_flux/12612458/6} \\
-\textbf{DONG\_AHE}    & Anthropogenic heat flux & 1km/Hourly & 2013 & Global & \citep{dong2017global} & \url{http://www-old.ide.titech.ac.jp/~kandalab/ja/news/2016/AHE_release_20161212_files/AHE_release_20161212.htm} \\
-\textbf{China\_AHE}    & Anthropogenic heat flux & 500m/Yearly & 2000-2016 & China & \citep{wang2020mapping} & \url{https://data.tpdc.ac.cn/en/data/637e99a1-be38-4a9f-8af9-a8600e13d568} \\
-\textbf{PF-AHF}    & Anthropogenic heat flux snapshots & 1km/Snapshot & 1970, 2015, 2050 & Global & \citep{jin2019new} & \url{https://doi.org/10.6084/m9.figshare.c.4182824.v1} \\
-\textbf{TRIMS}    & Surface temperature & 1km/Daily & 2000-2022 & Global & \citep{tang2024trims} & \url{https://doi.org/10.11888/Meteoro.tpdc.271252} \\
-\textbf{SVCM-SP}    & Air temperature & 1km/Daily & 2003-2020 & Global & \citep{Zhangessd2022} & \url{https://doi.org/10.25380/iastate.c.6005185} \\
+\textbf{Urban-PLUMBER} & 气象强迫与通量观测 & 站点／30 或 60 分钟 & 随站点变化 & 全球城市站点 & \citep{lipson2022harmonized} & \url{https://doi.org/10.5281/zenodo.7104984} \\
+\textbf{ERA5-HEAT} & 热环境指数 & 0.25°／逐小时 & 1940--2023 & 全球 & \citep{di2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/derived-utci-historical?tab=overview} \\
+\textbf{UEHNL} & 城市范围 & 1 km／逐年 & 1992--2020 & 全球 & \citep{essd-14-517-2022} & \url{https://doi.org/10.6084/m9.figshare.16602224.v1} \\
+\textbf{GSDLST（注册名 MODIS\_\allowbreak{}LST\_\allowbreak{}LowRes）} & 地表温度 & 1 km／逐日 & 2003--2020 & 全球 & \citep{zhang2022global} & \url{https://doi.org/10.25380/iastate.c.5078492} \\
+\textbf{CHIRTS} & 日最高、最低气温 & 0.05°／逐日 & 1983--2016 & 准全球 & \citep{verdin2020development} & \url{https://www.chc.ucsb.edu/data/chirtsdaily} \\
+\textbf{MCD43A3 v6.1} & 反照率，每日值采用以当日为中心的 16 天观测窗口 & 500 m／逐日 & 2000 年起 & 全球 & \citep{Schaaf2015-xs} & \url{https://doi.org/10.5067/MODIS/MCD43A3.061} \\
+\textbf{ETMonitor} & 蒸散发 & 1 km／逐日 & 2000--2019 & 全球陆地 & \citep{zheng2022global} & \url{https://data.tpdc.ac.cn/en/data/c284bd88-7694-4577-9cbb-02684bd940ff/} \\
+\textbf{AH4GUC} & 人为热通量（代表性逐时估计） & 1 km／代表性逐时变化 & 2010 年代，另含 2050 年代情景 & 全球 & \citep{varquez2021global} & \url{https://figshare.com/articles/dataset/Global_1-km_present_and_future_hourly_anthropogenic_heat_flux/12612458/6} \\
+\textbf{DONG\_AHE} & 人为热通量 & 1 km／各月代表性逐时变化 & 2013 & 全球 & \citep{dong2017global} & \url{http://www-old.ide.titech.ac.jp/~kandalab/ja/news/2016/AHE_release_20161212_files/AHE_release_20161212.htm} \\
+\textbf{China\_AHE} & 人为热通量 & 500 m／年平均值，每四年一期 & 2000--2016 & 中国 & \citep{wang2020mapping} & \url{https://data.tpdc.ac.cn/en/data/637e99a1-be38-4a9f-8af9-a8600e13d568} \\
+\textbf{PF-AHF} & 人为热通量快照 & 1 km／年份快照 & 1970、2015、2050 & 全球 & \citep{jin2019new} & \url{https://doi.org/10.6084/m9.figshare.c.4182824.v1} \\
+\textbf{TRIMS} & 地表温度 & 1 km／每日四个卫星过境时刻 & 2000--2022 & 中国陆域及周边 & \citep{tang2024trims} & \url{https://doi.org/10.11888/Meteoro.tpdc.271252} \\
+\textbf{SVCM-SP} & 日最高、最低近地面气温 & 1 km／逐日 & 2003--2020 & \(50^\circ\mathrm{S}\)--\(79^\circ\mathrm{N}\) 陆地 & \citep{Zhangessd2022} & \url{https://doi.org/10.25380/iastate.c.6005185} \\
 
 \end{longtable}
 \end{scriptsize}
@@ -106,53 +117,57 @@ Dataset & Items & Resolution & Period  & Region & Reference      & Download Link
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{水库、河流和湖泊类数据集}
+\bilingualheading{section}{水库、河流和湖泊类数据集}{Reservoir, River, and Lake Datasets}\label{sec:appd_reservoir}
+
+表~\ref{tab:dam-datasets}~包括水文站与水库运行记录，以及遥感反演、统计扩展和水文模式产品。水位或水面高程不等于水深，选用模型重建和遥感扩展资料时还需核对其方法与独立性。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{水库、河流和湖泊相关数据集} \label{tab:dam-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{ResOpsUS}    & Inflow, Outflow, Water storage, and Water depth & Station/Daily & 1930-2020 & US & \citep{steyaert2022resopsus} & \url{https://doi.org/10.5281/zenodo.5893641} \\
-\textbf{ReaLSAT}    & Surface area variations & Vector/Monthly & 1984-2020 & Global & \citep{khandelwal2022realsat} & \url{https://doi.org/10.5281/zenodo.4118463} \\
-\textbf{G-REALM}    & Water depth & Vector/10-daily & 1992-2023 & Global & The Global Reservoir and Lake Monitor & \url{https://ipad.fas.usda.gov/cropexplorer/global_reservoir/} \\
-\textbf{GLAST}    & Lake surface water temperature & Vector/Daily & 1981-2020 & Global & \citep{tong2023global} & \url{https://zenodo.org/record/8322038} \\
-\textbf{HydroWeb\_2.0}    & Water depth for lake and river & Station/Monthly & 1992-2021 & Global & \citep{da2010water} & \url{https://www.theia-land.fr/en/blog/product/water-levels-of-rivers-and-lakes-hydroweb/} \\
-\textbf{GRDC-RSEG}    & Discharge & Station/Monthly & 1980-2020 & Global & \citep{elmi2024remote} & \url{https://doi.org/10.18419/darus-3558} \\
-\textbf{HydroSat}    & Surface water extent, Water level, River discharge, and Water storage anomaly & Station/Monthly & Various & Global & \citep{elmi2023retrieving} & \url{https://hydrosat.gis.uni-stuttgart.de/php/index.php} \\
-\textbf{Dai2021}    & Discharge & Station/Monthly & 1950-2018 & Global & \citep{dai2021hydroclimatic} & \url{https://rda.ucar.edu/datasets/d551000/} \\
-\textbf{GSIM}    & Discharge & Station/Monthly & 1806-2016 & Global & \citep{do2018global} & \url{https://doi.org/10.1594/PANGAEA.887477} \\
-\textbf{GSHA}    & Discharge & Basin/Daily & 1979-2021 & Global & \citep{yin2024synthesis} & \url{https://zenodo.org/records/10433905} \\
-\textbf{CAMELS}    & Discharge and basin attributes & Basin/Daily & 1980-2014 & Contiguous US & \citep{addor2017camels} & \url{https://ral.ucar.edu/solutions/products/camels} \\
-\textbf{CAMELS-Chem}    & Atmospheric and Stream water chemistry data & Station/Monthly & 1980-2018 & US & \citep{sterle2022camels} & \url{https://www.hydroshare.org/resource/841f5e85085c423f889ac809c1bed4ac/} \\
-\textbf{Caravan}    & Discharge & Station/Daily & Various & Global & \citep{kratzert2023caravan} & \url{https://doi.org/10.5281/zenodo.7540792}; \url{https://github.com/kratzert/Caravan/} \\
-\textbf{GRDC}    & Discharge & Station/Daily-Monthly & 1806-2023 & Global & The Global Runoff Data Centre (2022) & \url{https://portal.grdc.bafg.de/applications/public.html?publicuser=PublicUser} \\
-\textbf{GIEMS\_v2}    & Inundation & 0.25°/Monthly & 1990-2020 & Global & \citep{Prigent2020} & \url{https://catalogue.ceda.ac.uk/uuid/1d01d0efb6c24c218489605b5aa44cf5/} \\
-\textbf{GloFAS 4.0}    & Hydrologic reanalysis discharge; not direct observation & 0.05°/Daily & 1980-2023 & Global & \citep{harrigan2020glofas} & \url{https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=overview} \\
-\textbf{GRADES-hydroDL}    & Hydrologic-model product; not direct observation & Station/Daily & 1980-2023 & Global & \citep{lin2019global, yang2023global} & \url{https://www.reachhydro.org/home/records/grades-hydrodl} \\
-\textbf{Reservoir\_area\_ storage\_in\_China}    & Inundated areas and Water storage dynamics & Vector/Monthly & 2017-2021 & China & \citep{chen2024monthly} & \url{https://doi.org/10.1594/PANGAEA.961148} \\
-\textbf{GCOS}    & Lake surface water temperature & 0.05°/Daily & 1995-2023 & Global & Copernicus Climate Change Service Climate Data Store (2020) & \url{https://cds.climate.copernicus.eu/datasets/satellite-lake-water-temperature?tab=download} \\
-\textbf{HYDAT}    & Discharge, Water levels, and Sediment concentrations & Station/Daily & Various & Canada & Environment and Climate Change Canada product documentation & \url{https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/} \\
+\textbf{ResOpsUS} & 水库入流、出流、蓄水量与水位 & 站点／逐日 & 1930--2020 & 美国 & \citep{steyaert2022resopsus} & \url{https://doi.org/10.5281/zenodo.5893641} \\
+\textbf{ReaLSAT v2.0} & 水面面积变化 & 水体矢量／逐月 & 1984--2020 & \(50^\circ\mathrm{N}\) 以南水体 & \citep{khandelwal2022realsat} & \url{https://doi.org/10.5281/zenodo.4118463} \\
+\textbf{G-REALM} & 水位或水面高程变化 & 水体／约十日 & 1992--2023 & 全球目标水体 & G-REALM 项目 & \url{https://ipad.fas.usda.gov/cropexplorer/global_reservoir/} \\
+\textbf{GLAST} & 湖面水温（遥感校准的模型重建） & 湖泊／逐日 & 1981--2020（历史部分） & 全球 & \citep{tong2023global} & \url{https://zenodo.org/record/8322038} \\
+\textbf{HydroWeb\_2.0} & 河流和湖泊水位 & 虚拟站／约 10--35 日，随卫星变化 & 1992--2021 & 全球目标水体 & \citep{da2010water} & \url{https://www.theia-land.fr/en/blog/product/water-levels-of-rivers-and-lakes-hydroweb/} \\
+\textbf{GRDC-RSEG} & 流量 & 站点／逐月 & 1980--2020 & 全球 & \citep{elmi2024remote} & \url{https://doi.org/10.18419/darus-3558} \\
+\textbf{HydroSat} & 水面范围、水位、河道流量与蓄水量异常 & 站点／逐月 & 随产品变化 & 全球 & \citep{elmi2023retrieving} & \url{https://hydrosat.gis.uni-stuttgart.de/php/index.php} \\
+\textbf{Dai2021} & 河道流量 & 站点／逐月 & 1950--2018 & 全球 & \citep{dai2021hydroclimatic} & \url{https://rda.ucar.edu/datasets/d551000/} \\
+\textbf{GSIM 站点目录} & 站点元数据与流域边界，所链接资料非月流量序列 & 站点及流域／静态目录 & 站点记录范围 1806--2016 & 全球 & \citep{do2018global} & \url{https://doi.org/10.1594/PANGAEA.887477} \\
+\textbf{GSHA} & 河道流量 & 流域／逐日 & 1979--2021 & 全球 & \citep{yin2024synthesis} & \url{https://zenodo.org/records/10433905} \\
+\textbf{CAMELS} & 河道流量与流域属性 & 流域／逐日流量 & 1980--2014 & 美国本土 & \citep{addor2017camels} & \url{https://ral.ucar.edu/solutions/products/camels} \\
+\textbf{CAMELS-Chem} & 大气沉降与河流水化学资料 & 随变量、站点和时期变化 & 1980--2018 & 美国 & \citep{sterle2022camels} & \url{https://www.hydroshare.org/resource/841f5e85085c423f889ac809c1bed4ac/} \\
+\textbf{Caravan} & 河道流量 & 站点／逐日 & 随站点变化 & 全球 & \citep{kratzert2023caravan} & \url{https://doi.org/10.5281/zenodo.7540792}; \url{https://github.com/kratzert/Caravan/} \\
+\textbf{GRDC} & 河道流量 & 站点／逐日或逐月 & 1806--2023 & 全球 & The Global Runoff Data Centre (2022) & \url{https://portal.grdc.bafg.de/applications/public.html?publicuser=PublicUser} \\
+\textbf{GIEMS-2 湿地派生数据 v1.0} & 湿地水面范围（面向甲烷估计的派生产品） & 0.25°／逐月 & 1992--2020 & 全球 & \citep{prigent2023giemswetland} & \url{https://catalogue.ceda.ac.uk/uuid/1d01d0efb6c24c218489605b5aa44cf5/} \\
+\textbf{GloFAS 4.0} & 河道流量（水文再分析） & 0.05°／逐日 & 1980--2023 & 全球 & \citep{harrigan2020glofas} & \url{https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=overview} \\
+\textbf{GRADES-hydroDL} & 河道流量（模型估计） & 河段／逐日 & 1980--2023 & 全球 & \citep{lin2019global, yang2023global} & \url{https://www.reachhydro.org/home/records/grades-hydrodl} \\
+\textbf{Reservoir\_\allowbreak{}area\_\allowbreak{}storage\_\allowbreak{}in\_\allowbreak{}China} & 淹没面积与蓄水量动态 & 水体矢量／逐月 & 2017--2021 & 中国 & \citep{chen2024monthly} & \url{https://doi.org/10.1594/PANGAEA.961148} \\
+\textbf{C3S 卫星湖面水温} & 湖面水温（卫星观测） & 0.05°／逐日 & 1995--2023 & 全球 & C3S CDS (2020) & \url{https://cds.climate.copernicus.eu/datasets/satellite-lake-water-temperature?tab=download} \\
+\textbf{HYDAT} & 河道流量、水位与泥沙浓度 & 站点／逐日 & 随站点变化 & 加拿大 & 加拿大环境与气候变化部资料说明 & \url{https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/} \\
 
 \end{longtable}
 \end{scriptsize}
@@ -162,63 +177,71 @@ Dataset & Items & Resolution & Period  & Region & Reference      & Download Link
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{水循环类数据集}
+\bilingualheading{section}{水循环类数据集}{Water-cycle Datasets}\label{sec:appd_water}
+
+表~\ref{tab:water-datasets}~主要提供土壤水分、蒸散发与截留、网格径流、陆地水储量及积雪资料。河道流量、水位与水体面积资料主要见表~\ref{tab:dam-datasets}，选用时需核对比较的是流域产流还是河段流量。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{水循环相关数据集} \label{tab:water-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{ISMN}    & Soil Moisture & Station/Daily & Various & Global & \citep{hess-25-5749-2021} & \url{https://ismn.earth/en/dataviewer/} \\
-\textbf{PLUMBER2}    & Various & Station/Hourly & Various & Global & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
-\textbf{GSSM1km}    & Soil Moisture & 1km/Daily & 2000-2020 & Global & \citep{han2023global} & \url{https://doi.org/10.6084/m9.figshare.21806457.v2} \\
-\textbf{LORA}    & Total runoff & 0.5°/Monthly & 1980-2012 & Global & \citep{hobeichi2019linear} & \url{https://geonetwork.nci.org.au/geonetwork/srv/eng/catalog.search#/metadata/f9617_9854_8096_5291} \\
-\textbf{GRUN-ensemble}    & Total runoff & 0.5°/Monthly & 1902-2019 & Global & \citep{ghiggi2021g} & \url{https://doi.org/10.6084/m9.figshare.12794075.v1} \\
-\textbf{GRAiCE}    & TWSC & 0.5°/Monthly & 1984-2021 & Global & \citep{palazzoli2025gr} & \url{https://doi.org/10.5281/zenodo.10953658} \\
-\textbf{GRACE-REC}    & TWSC & 0.5°/Daily & 1979-2019 & Global & \citep{humphrey2019grace} & \url{https://doi.org/10.6084/m9.figshare.7670849.v3} \\
-\textbf{GRACE-SeDA}    & TWSC & 0.5°/Monthly & 2002-2022 & Global & \citep{gou2024global} & \url{https://www.research-collection.ethz.ch/handle/20.500.11850/648738} \\
-\textbf{GlobSnow\_v3}    & Snow water equivalent & 0.25°/Daily & 1979-2018 & Northern Hemisphere & \citep{luojus2021globsnow} & \url{https://www.globsnow.info/swe/archive_v3.0/} \\
-\textbf{SnowEx23}    & Various & Various & 2016-2023 & US & NASA SnowEx project documentation & \url{https://nsidc.org/data/snowex/data} \\
-\textbf{NH-SWE}    & Snow water equivalent & Station/Daily & 1950-2022 & Northern Hemisphere & \citep{fontrodona2023nh} & \url{https://doi.org/10.5281/zenodo.7515603} \\
-\textbf{ERA5-Land}    & Various & 0.1°/Hourly &  1950-present & Global land & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
-\textbf{Xu et al. (2025) ET}    & Total evaporation & 0.1°/Daily & 1950-2022 & Global & \citep{xu2025multimodal} & \url{https://doi.org/10.1016/j.agrformet.2025.110645} \\
-\textbf{X-BASE}    & Total evaporation, transpiration & 0.05°/Hourly & 2001-2020 & Global & \citep{nelson2024x} & \url{https://meta.icos-cp.eu/collections/zfwf1Ak2I7OlziGDTX8Xl6_T} \\
-\textbf{FLUXCOM}    & Total evaporation view; forcing/setup must be registered & 0.5°/Daily & Version/setup-dependent & Global & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/EF-Products/} \\
-\textbf{GLEAM v4.3a}    & Various; satellite and reanalysis forcing & 0.1°/Daily & 1980-2024 & Global & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
-\textbf{GLEAM v4.3b}    & Various; satellite-only forcing & 0.1°/Daily & 2003-2024 & Global & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
-\textbf{NEON}    & Total evaporation, Transpiration & Station/Hourly & 2019-2023 & United States & \citep{zahn2024observational} & \url{https://zenodo.org/records/12191876} \\
-\textbf{GLEAM\_hybrid}    & Total evaporation, Transpiration & Station/Daily & Various & Global & \citep{koppa2022deep} & \url{https://doi.org/10.5281/zenodo.5886608} \\
-\textbf{Li2024}    & Transpiration & 0.1°/Daily & 2000-2020 & Global & \citep{li2024harmonized} & \url{https://doi.org/10.6084/m9.figshare.24320866.v1} \\
-\textbf{CNRDv1.0}    & Total runoff & 0.25°/Monthly & 1961-2018 & China & \citep{gou2021cnrd} & \url{https://figshare.com/articles/dataset/CNRDv1_0/13185410} \\
-\textbf{GRFR}    & Hydrologic river-flood reanalysis; native product & 0.05°/3-hourly & 1980-2019 & Global & \citep{yang2021global} & \url{https://www.reachhydro.org/home/records/grfr} \\
-\textbf{GRFR\_MidRes}    & GRFR OpenBench-preprocessed derivative & 0.25°/Monthly & 1980-2019 & Global & \citep{yang2021global} & \url{https://www.reachhydro.org/home/records/grfr} \\
-\textbf{GRADES}    & Hydrologic-model/reanalysis runoff; not direct observation & 0.25°/Daily & 1979-2013 & Global & \citep{lin2019global, yang2019quest} & \url{https://www.reachhydro.org/home/records/grades} \\
-\textbf{Lian2022}    & Canopy interception & 0.5°/Monthly & 2000-2020 & Global & \citep{lian2022recent} & \url{https://doi.org/10.5281/zenodo.7309030} \\
-\textbf{SMCI1.0}    & Soil moisture & 1km/Daily & 2000-2022 & China & \citep{49b22de9-5d85-44f2-a7d5-a1ccd17086d2} & \url{https://data.tpdc.ac.cn/en/data/49b22de9-5d85-44f2-a7d5-a1ccd17086d2} \\
-\textbf{SMAP SPL3SMP v9}    & Soil moisture; OpenBench-preprocessed monthly grid & 0.5°/Monthly (native 36km/Daily) & 2016-2020 project snapshot (native begins 2015) & Global & \citep{https://doi.org/10.5067/4xxogx0oow1s} & \url{https://nsidc.org/data/spl3smp/versions/9} \\
-\textbf{SMAPL4}    & Various & 0.1°/3-hourly & 2015-present & Global & \citep{Reichle2022-li} & \url{https://nsidc.org/data/spl4smgp/versions/7#anchor-documentation} \\
+\textbf{PLUMBER2} & 潜热通量、降水等 & 站点／30 或 60 分钟 & 随站点变化 & 全球站点 & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
+\textbf{ERA5-Land} & 降水、蒸发、土壤水分等 & 0.1°／逐小时 & 1950 年起，持续更新 & 全球陆地 & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
+\textbf{ISMN} & 土壤水分（深度依网络） & 站点／小时参考时刻 & 随站点变化 & 全球 & \citep{hess-25-5749-2021} & \url{https://ismn.earth/en/dataviewer/} \\
+\textbf{GSSM1km} & 表层土壤水分（0--5 cm） & 1 km／逐日 & 2000--2020 & 全球 & \citep{han2023global} & \url{https://doi.org/10.6084/m9.figshare.21806457.v2};\newline\url{https://data.tpdc.ac.cn/en/data/a11479c5-b0a8-40b8-8092-f47719a6c882} \\
+\textbf{SMCI1.0} & 土壤水分（10--100 cm，十层） & 1 km／逐日 & 2000--2022 & 中国 & \citep{49b22de9-5d85-44f2-a7d5-a1ccd17086d2} & \url{https://data.tpdc.ac.cn/en/data/49b22de9-5d85-44f2-a7d5-a1ccd17086d2} \\
+\textbf{SMAP L4 v7} & 表层与根区土壤水分 & 9 km EASE-Grid 2.0／3 小时平均 & 2015-03-31--2025-07-03 & 全球陆地 & \citep{Reichle2022-li} & \url{https://nsidc.org/data/spl4smgp/versions/7#anchor-documentation} \\
+\textbf{SMAP SPL3SMP v9} & 土壤水分（OpenBench 月网格派生） & 0.5°／月（原生 36 km／日） & 2016--2020 项目快照（原生 2015 年起） & 全球 & \citep{https://doi.org/10.5067/4xxogx0oow1s} & \url{https://nsidc.org/data/spl3smp/versions/9} \\
+\textbf{Xu et al. (2025) ET} & 总蒸散发（机器学习融合估计） & 0.1°／逐日 & 1950--2022 & 全球 & \citep{xu2025multimodal} & \url{https://doi.org/10.1016/j.agrformet.2025.110645} \\
+\textbf{X-BASE} & 总蒸散发与植被蒸腾 & 0.05°／逐小时（原生计算规格） & 2001--2021 & 全球陆地 & \citep{nelson2024x} & \url{https://meta.icos-cp.eu/collections/zfwf1Ak2I7OlziGDTX8Xl6_T} \\
+\textbf{FLUXCOM RS+METEO} & 蒸散发／潜热通量估计 & 0.5°／逐日（原生） & 依气象强迫分支 & 全球陆地 & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/EF-Products/} \\
+\textbf{GLEAM v4.3a} & 总蒸散发、组分与土壤水分 & 0.1°／逐日 & 1980--2024 & 全球陆地 & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
+\textbf{GLEAM v4.3b} & 总蒸散发、组分与土壤水分 & 0.1°／逐日 & 2003--2024 & 全球陆地 & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
+\textbf{NEON 站点通量分解产品} & 蒸发与蒸腾（通量分解估计） & 站点／30 分钟 & 2019--2023 & 美国 47 站 & \citep{zahn2024observational} & \url{https://zenodo.org/records/12191876} \\
+\textbf{GLEAM\_hybrid（全球输出）} & 总蒸发与蒸腾胁迫因子 & 0.25°／逐日 & 2003--2019 & 全球陆地 & \citep{koppa2022deep} & \url{https://doi.org/10.5281/zenodo.5886608} \\
+\textbf{Li2024} & 植被蒸腾 & 0.1°／逐日 & 2000--2020 & 全球 & \citep{li2024harmonized} & \url{https://doi.org/10.6084/m9.figshare.c.6884062.v1} \\
+\textbf{Lian2022} & 冠层降水截留损失估计 & 0.5°／逐月 & 2000--2020 & 全球 & \citep{lian2022recent} & \url{https://doi.org/10.5281/zenodo.7309030} \\
+\textbf{LORA} & 总径流（多产品融合估计） & 0.5°／逐月 & 1980--2012 & 全球陆地 & \citep{hobeichi2019linear} & \url{https://geonetwork.nci.org.au/geonetwork/srv/eng/catalog.search#/metadata/f9617_9854_8096_5291} \\
+\textbf{G-RUN ENSEMBLE} & 总径流（集合中位数） & 0.5°／逐月 & 1902--2019 & 全球陆地 & \citep{ghiggi2021g} & \url{https://doi.org/10.6084/m9.figshare.12794075.v1} \\
+\textbf{CNRDv1.0} & 自然化总径流（模式重建） & 0.25°／逐月 & 1961--2018 & 中国 & \citep{gou2021cnrd} & \url{https://figshare.com/articles/dataset/CNRDv1_0/13185410} \\
+\textbf{GRFR} & 网格总径流（水文模式输出） & 0.05°／3 小时 & 1980--2019 & 全球陆地 & \citep{yang2021global} & \url{https://www.reachhydro.org/home/records/grfr} \\
+\textbf{GRFR\_MidRes} & GRFR 本地预处理子集 & 0.25°／逐日（OpenBench 派生） & 1979--2019 & 全球 & \citep{yang2021global} & \url{https://www.reachhydro.org/home/records/grfr} \\
+\textbf{GRADES} & 网格总径流（水文模式输出） & 0.25°／逐日 & 1979--2013 & 全球陆地 & \citep{lin2019global, yang2019quest} & \url{https://www.reachhydro.org/home/records/grades} \\
+\textbf{GRAiCE} & 陆地水储量异常（TWSA） & 0.5°／逐月 & 1984--2021 & 全球陆地 & \citep{palazzoli2025gr} & \url{https://doi.org/10.5281/zenodo.10953658} \\
+\textbf{GRACE-REC（ERA5 分支）} & 陆地水储量异常（TWSA） & 0.5°发布格距／逐日 & 1979--2019-07 & 全球陆地 & \citep{humphrey2019grace} & \url{https://doi.org/10.6084/m9.figshare.7670849.v3} \\
+\textbf{GRACE-SeDA} & 陆地水储量异常（TWSA） & 0.5°／逐月 & 2002--2022 & 全球陆地 & \citep{gou2024global} & \url{https://www.research-collection.ethz.ch/handle/20.500.11850/648738} \\
+\textbf{GlobSnow v3} & 雪水当量 & 25 km EASE-Grid／逐日 & 1979--2018 & 北半球非高山地区 & \citep{luojus2021globsnow} & \url{https://www.globsnow.info/swe/archive_v3.0/} \\
+\textbf{NH-SWE} & 由雪深估算的雪水当量 & 站点／逐日 & 1950--2022 & 北半球 & \citep{fontrodona2023nh} & \url{https://doi.org/10.5281/zenodo.7515603} \\
+\textbf{SnowEx} & 雪深、雪水当量等（项目目录） & 依外业与具体产品 & 2016--2023 外业阶段 & 美国 & NASA SnowEx 项目资料 & \url{https://nsidc.org/data/snowex/data} \\
 
 \end{longtable}
+\noindent 注：ISMN 统一到小时参考时刻，实际采样频率仍依网络而异。GSSM1km 的 Figshare 入口为荷兰示例，另一入口提供全球资料。X-BASE 的 ICOS 集合提供聚合版，全分辨率获取方式见原文。FLUXCOM RS+METEO 常规公开下载为月、年聚合，原生日尺度资料需申请。GLEAM b 更多采用卫星输入，不能据此认定完全不依赖再分析资料。GLEAM\_hybrid 发布包另含站点作图子集，需按文件识别。
+
+\noindent TWSA 是相对基准期的储量异常，与相邻时段的储量变化不同。GRACE-REC 的 0.5° 为发布格距，有效空间尺度约为 3°。GRFR 和 GRADES 另有河段流量输出，表中网格规格对应径流。GRFR\_MidRes（另有 0.5°／逐月的 GRFR\_LowRes，覆盖 1980--2019）和 SMAP SPL3SMP（注册名 SMAPL3\_LowRes）的派生条目需与本地处理记录对应，SMAP L4 此处列明所链接的 v7 固定版本。
+
 \end{scriptsize}
 \end{landscape}
 
@@ -226,48 +249,60 @@ Dataset & Items & Resolution & Period  & Region & Reference      & Download Link
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{生态系统和碳循环类数据集}
+\bilingualheading{section}{生态系统和碳循环类数据集}{Ecosystem and Carbon-cycle Datasets}\label{sec:appd_ecosystem}
+
+表~\ref{tab:ecosystem-datasets}~按植被结构、碳通量、碳储量与生物量及火烧面积排列。选用时应区分树木覆盖与全部绿色植被覆盖、碳密度与干生物量，以及静态土壤属性与时间序列。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{生态系统和碳循环相关数据集} \label{tab:ecosystem-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{GIMMS\_LAI4g}    & LAI & 0.5°/Monthly & 1982-2020 & Global & \citep{cao2023spatiotemporally} & \url{https://doi.org/10.5281/zenodo.7649107} \\
-\textbf{Lin2023}    & LAI & 500m/8-daily & 2000-2023 & Global & \citep{lin2023reprocessed} & \url{http://globalchange.bnu.edu.cn/research/laiv061#download} \\
-\textbf{X-BASE}    & GPP and NEE & 0.05°/Hourly & 2001-2020 & Global & \citep{nelson2024x} & \url{https://meta.icos-cp.eu/collections/zfwf1Ak2I7OlziGDTX8Xl6_T} \\
-\textbf{FLUXCOM}    & GPP and NEE view; forcing/setup must be registered & 0.5°/Daily & Version/setup-dependent & Global & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/EF-Products/} \\
-\textbf{Zheng2020}    & GPP & 0.05°/8-daily & 1982-2017 & Global & \citep{essd-12-2725-2020} & \url{https://doi.org/10.6084/m9.figshare.8942336.v3} \\
-\textbf{Zhang2017}    & GPP & 500m/8-daily & 2000-2016 & Global & \citep{zhang2017global} & \url{https://doi.org/10.6084/m9.figshare.c.3789814.v1} \\
-\textbf{SoilGrids v2}    & Soil organic carbon; six static depth intervals & 250m/Static & Not time varying & Global & \citep{poggio2021soilgrids} & \url{https://www.isric.org/explore/soilgrids} \\
-\textbf{PLUMBER2}    & Various & Station/Hourly & Various & Global & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
-\textbf{CEDA}    & Burn area, Above-ground biomass & 1km/Monthly, 1km/Yearly & 1982-2018, 2001-2017, and 2019; 2010 and 2015-2021 & Global & \citep{Chuvieco_Pettinari_2020, chuvieco2019esa, Santoro2024-sy, van2024small} & \url{https://data.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v5.01/netcdf}; \url{https://data.ceda.ac.uk/neodc/esacci/fire/data/burned_area} \\
-\textbf{Xu2021}    & Above-ground biomass & 0.1°/Yearly & 2000-2019 & Global & \citep{xu2021changes} & \url{https://zenodo.org/records/4161694} \\
-\textbf{GFED5}    & Burn area & 0.25°/Monthly & 1997-2020 & Global & \citep{chen2023multi} & \url{https://zenodo.org/records/7668424} \\
-\textbf{Liu2024}    & Fraction of ground covered by green vegetation & 250m/Yearly & 2000-2021 & Global & \citep{liu2024global} & \url{https://zenodo.org/records/10589730} \\
-\textbf{FLUXNET-CH4}    & Methane & Station/Hourly & Various & Global & \citep{delwiche2021fluxnet} & \url{https://fluxnet.org/data/fluxnet-ch4-community-product/} \\
+\textbf{GIMMS LAI4g} & 叶面积指数（LAI） & \(1/12^\circ\)／半月 & 1982--2020 & 全球 & \citep{cao2023spatiotemporally} & \url{https://doi.org/10.5281/zenodo.7649107} \\
+\textbf{Lin2023} & 叶面积指数（LAI） & 500 m／8 日 & 2000--2023 & 全球 & \citep{lin2023reprocessed} & \url{http://globalchange.bnu.edu.cn/research/laiv061#download} \\
+\textbf{GLOBMAP FTC v1.0（Liu2024）} & 树木覆盖比例 & 250 m／逐年 & 2000--2021 & 全球 & \citep{liu2024global} & \url{https://zenodo.org/records/10589730} \\
+\textbf{PLUMBER2} & 生态系统碳通量及其分解量 & 站点／30 或 60 分钟 & 随站点变化 & 全球站点 & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
+\textbf{X-BASE} & 总初级生产力（GPP）与净生态系统碳交换（NEE） & 0.05°／逐小时（原生计算规格） & 2001--2021 & 全球陆地 & \citep{nelson2024x} & \url{https://meta.icos-cp.eu/collections/zfwf1Ak2I7OlziGDTX8Xl6_T} \\
+\textbf{FLUXCOM RS+METEO} & GPP 与 NEE 估计 & 0.5°／逐日（原生） & 依气象强迫分支 & 全球陆地 & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/CF-Products/} \\
+\textbf{Zheng2020} & 总初级生产力（GPP） & 0.05°／8 日 & 1982--2017 & 全球 & \citep{essd-12-2725-2020} & \url{https://doi.org/10.6084/m9.figshare.8942336.v3} \\
+\textbf{Zhang2017} & 总初级生产力（GPP） & 500 m／8 日（原生） & 2000--2016 & 全球 & \citep{zhang2017global} & \url{https://doi.org/10.6084/m9.figshare.c.3789814.v1} \\
+\textbf{FLUXNET-CH4 v1.0} & 甲烷通量 & 站点／半小时或小时，另有日聚合 & 随站点变化 & 全球站点 & \citep{delwiche2021fluxnet} & \url{https://fluxnet.org/data/fluxnet-ch4-community-product/} \\
+\textbf{SoilGrids v2} & 土壤有机碳（六个深度区间） & 250 m／静态 & 静态空间资料 & 全球 & \citep{poggio2021soilgrids} & \url{https://www.isric.org/explore/soilgrids} \\
+\textbf{Xu2021} & 活木本植被碳密度（MgC/ha） & 0.1°／逐年 & 2000--2019 & 全球 & \citep{xu2021changes} & \url{https://zenodo.org/records/4161694} \\
+\textbf{ESA CCI Biomass v5.01} & 森林地上干生物量（Mg/ha） & 原生 100 m／年度图，另有官方 1 km 等聚合版 & 2010、2015--2021 & 全球 & \citep{Santoro2024-sy} & \url{https://catalogue.ceda.ac.uk/uuid/bf535053562141c6bb7ad831f5998d77/} \\
+\textbf{GFED5 v0.1} & 火烧面积 & 逐月，格距随时段变化 & 1997--2000 为 1°，2001--2020 为 0.25° & 全球 & \citep{chen2023multi} & \url{https://zenodo.org/records/7668424} \\
+\pagebreak
+\textbf{FireCCILT11 pixel v1.1} & 火烧迹地 & 0.05°／逐月 & 1982--2018，缺 1994 年 & 全球 & \citep{Chuvieco_Pettinari_2020} & \url{https://catalogue.ceda.ac.uk/uuid/b1bd715112ca43ab948226d11d72b85e/} \\*
+\textbf{FireCCI51 grid v5.1} & 火烧面积 & 0.25°／逐月（官方格网版） & 2001--2017（初始发布） & 全球 & \citep{chuvieco2019esa} & \url{https://catalogue.ceda.ac.uk/uuid/3628cb2fdba443588155e15dee8e5352/} \\*
+\textbf{FireCCISFD20 pixel v2.0} & 火烧迹地及首次检出日期 & 约 20 m／月度合成 & 2019 & 撒哈拉以南非洲 & \citep{van2024small} & \url{https://catalogue.ceda.ac.uk/uuid/4c5feb539f1f44308ca7ec26e0bb7316/} \\
 
 \end{longtable}
+\noindent 注：GIMMS LAI4g 此处列示 AVHRR--MODIS 融合序列。X-BASE 链接提供聚合版。FLUXCOM RS+METEO 常规下载为月、年聚合，原生日尺度资料需申请。Zhang2017 的链接提供 0.05°、0.5° 等聚合产品，原生 500 m／8 日资料需向作者申请。
+
+\noindent ESA CCI Biomass、FireCCILT11、FireCCI51 和 FireCCISFD20 为 CEDA 托管的不同产品，表内分别列明版本与规格。FireCCI51 保留其初始发布范围，同一记录后续已有延伸。Xu2021 的活木本植被碳密度与森林地上干生物量具有不同的量和单位，不能直接互换。
+
 \end{scriptsize}
 \end{landscape}
 
@@ -275,88 +310,104 @@ Dataset & Items & Resolution & Period  & Region & Reference      & Download Link
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{辐射和能量循环类数据集}
+\bilingualheading{section}{辐射和能量循环类数据集}{Radiation and Energy-cycle Datasets}\label{sec:appd_radiation}
+
+表~\ref{tab:radiation-datasets}~用于选择辐射收支、湍流通量与陆面温度的评价资料。卫星反演、地表辐射计算产品与同化模式的辅助变量应结合各自的生成方法解释，具体物理量及转换约定见附录~\ref{物理量单位与守恒约定}。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{辐射和能量循环相关数据集} \label{tab:radiation-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{GLEAM v4.3a}    & Evaporation and related surface flux variables; satellite and reanalysis forcing & 0.1°/Daily & 1980-2024 & Global land & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
-\textbf{GLEAM v4.3b}    & Evaporation and related surface flux variables; satellite-only forcing & 0.1°/Daily & 2003-2024 & Global land & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
-\textbf{ERA5-Land}    & Various & 0.1°/Hourly & 1950-present & Global land & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
-\textbf{PLUMBER2}    & Various & Station/Hourly & Various & Global & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
-\textbf{CERES\_EBAF\_ Ed4.2}    & Various & 1°/Monthly & 2000-2024 & Global & \citep{kato2018surface, loeb2018clouds} & \url{https://ceres.larc.nasa.gov/data/} \\
-\textbf{Xu2022}    & Net radiation & 0.05°/Daily & 1981-2019 & Global & \citep{xu2022global} & \url{https://doi.org/10.5281/zenodo.5546316} \\
-\textbf{GEBA}    & Various & Station/Monthly & 1902-2022 & Global & \citep{wild2017global} & \url{https://geba.ethz.ch/} \\
-\textbf{HOMTS}    & Land surface temperature & 0.25°/Daily & 1960-2017 & China & \citep{wang2023multilayer} & \url{https://doi.org/10.1002/joc.7959} \\
-\textbf{SMAPL4}    & Various & 0.1°/3-hourly & 2015-present & Global & \citep{Reichle2022-li} & \url{https://nsidc.org/data/spl4smgp/versions/7} \\
-\textbf{FLUXCOM}    & Radiation/energy view; exact variable subset and setup must be registered & 0.5°/Daily & Version/setup-dependent & Global & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/EF-Products/} \\
-\textbf{CARE}    & Surface downward longwave radiation & 0.25°/Hourly & 2000-2020 & Global & \citep{letu2023surface, wang2022fused} & \url{http://www.slrss.cn/care_zh/cp/sjxz/} \\
-\textbf{CLARA\_A3}    & Various & 0.25°/Monthly & Version-dependent; record version, coverage, and access date & Global & \citep{karlsson2023clara} & \url{https://wui.cmsaf.eu/safira/action/viewDoiDetails?acronym=CLARA_AVHRR_V003} \\
+\textbf{CERES EBAF Ed4.2} & 地表上下行短波、长波及净辐射（计算产品） & 1°／逐月 & 2000--2024 & 全球 & \citep{kato2018surface, loeb2018clouds} & \url{https://ceres.larc.nasa.gov/data/} \\
+\textbf{Xu2022} & 日平均地表全波段净辐射 & 0.05°／逐日 & 1981--2019 & 全球陆地 & \citep{xu2022global} & \url{https://doi.org/10.5281/zenodo.5546316} \\
+\textbf{CLARA-A3 v3.0} & 地表辐射收支与长短波通量（月产品） & 0.25°／月平均 & 1979--2020（CDR） & 全球 & \citep{karlsson2023clara} & \url{https://wui.cmsaf.eu/safira/action/viewDoiDetails?acronym=CLARA_AVHRR_V003} \\
+\textbf{GEBA} & 地表辐射与能量通量月平均值 & 站点／逐月 & 1902--2022，依站点与变量 & 全球站点 & \citep{wild2017global} & \url{https://geba.ethz.ch/} \\
+\textbf{CARE 产品目录} & 云与地表辐射产品（目录） & 依卫星与具体产品 & 依具体产品发布范围 & 青藏高原、亚太或全球，依产品而异 & CARE 官方产品目录 & \url{https://www.slrss.cn/care/sp/pc/} \\
+\textbf{PLUMBER2} & 潜热、感热与辐射通量 & 站点／30 或 60 分钟 & 随站点变化 & 全球站点 & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
+\textbf{FLUXCOM RS+METEO} & 净辐射、潜热与感热通量估计 & 0.5°／逐日（原生） & 依气象强迫分支 & 全球陆地 & \citep{jung2019fluxcom} & \url{https://www.fluxcom.org/EF-Products/} \\
+\textbf{GLEAM v4.3a} & 蒸散发（用于潜热通量换算） & 0.1°／逐日 & 1980--2024 & 全球陆地 & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
+\textbf{GLEAM v4.3b} & 蒸散发（用于潜热通量换算） & 0.1°／逐日 & 2003--2024 & 全球陆地 & \citep{miralles2025gleam4} & \url{https://www.gleam.eu/#downloads} \\
+\textbf{ERA5-Land} & 陆面温度、辐射与湍流通量 & 0.1°／逐小时 & 1950 年起，持续更新 & 全球陆地 & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
+\textbf{HOMTS} & 土壤温度（0、5、10、15、20、40 cm） & 0.25°／逐日 & 1960--2017 & 中国大陆 & \citep{wang2023multilayer} & \url{https://doi.org/10.1002/joc.7959} \\
+\textbf{SMAP L4 v7} & 陆面温度、感热与潜热、净短波与净长波（辅助变量） & 9 km EASE-Grid 2.0／3 小时平均 & 2015-03-31--2025-07-03 & 全球陆地 & \citep{Reichle2022-li} & \url{https://nsidc.org/data/spl4smgp/versions/7} \\
 
 \end{longtable}
+\noindent 注：GLEAM 此处通过蒸散发约束水热交换，潜热通量换算需采用明确的单位与参数。b 分支更多采用卫星输入。FLUXCOM RS+METEO 所列为原生日尺度，常规下载为月、年聚合。SMAP L4 v7 所列温度、热通量与辐射为辅助研究变量，官方用户指南标为尚未验证，使用时应按同化模式输出解释。
+
+\noindent CLARA-A3 此处列月平均分支，固定气候数据记录（CDR）覆盖 1979--2020，后续临时气候数据记录（iCDR）持续延伸，实际截止日期按下载版本记录。CARE 行列示产品目录，各子产品的变量、时段、分辨率与覆盖域需分别核对。GEBA 不同站点与变量的有效记录范围不同。
+
 \end{scriptsize}
 \end{landscape}
 
 
 
 \begin{landscape}
-\phantomsection
-\addcontentsline{toc}{section}{驱动类数据集}
+\bilingualheading{section}{驱动类数据集}{Forcing Datasets}\label{sec:appd_forcing}
+
+表~\ref{tab:forcing-datasets}~按高频气象驱动、降水和月尺度约束资料排列。CRU TS、CERES EBAF 及所列 CLARA 月产品可用于月尺度约束或订正，用于高频模式驱动时需说明时间分解方法，相关处理见第~\ref{准备并对齐评估数据}~节。\par
+
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.92}
-\setlength{\LTpre}{0pt}
-\setlength{\LTpost}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{2.8cm}
-    >{\raggedright\arraybackslash}p{2.0cm}
-    >{\raggedright\arraybackslash}p{1.8cm}
-    >{\raggedright\arraybackslash}p{1.5cm}
+\linespread{0.96}\selectfont
+\setlength{\parskip}{0.4ex}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    p{6.7cm}@{}}
+    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{驱动相关数据集} \label{tab:forcing-datasets} \\
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endfirsthead
 
 \toprule
-Dataset & Items & Resolution & Period  & Region & Reference      & Download Link \\
+数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
 \midrule
 \endhead
 
 \bottomrule
 \endfoot
 
-\textbf{MSWX}    & Various & 0.1°/3-hourly & Version-dependent; record version, coverage, and access date & Global & \citep{beck2022mswx} & \url{https://www.gloh2o.org/mswx/} \\
-\textbf{MSWEPv2.8}    & Precipitation & 0.1°/3-hourly & 1979-2020 & Global & \citep{beck2019mswep} & \url{https://www.gloh2o.org/mswep/} \\
-\textbf{CRU TS v4.08}    & Various & 0.5°/Monthly & 1901-2023 & Global & \citep{harris2020version} & \url{https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.08/} \\
-\textbf{CERES\_EBAF\_ Ed4.2}    & Various & 1°/Monthly & 2000-2024 & Global & \citep{kato2018surface, loeb2018clouds} & \url{https://ceres.larc.nasa.gov/data/} \\
-\textbf{GPCP v3.3}    & Precipitation & 0.5°/Daily and Monthly & Version-dependent; record release and coverage & Global & \citep{huffman2023new} & \url{https://doi.org/10.5067/MEASURES/GPCP/DATA305}; \url{https://doi.org/10.5067/MEASURES/GPCP/DATA304} \\
-\textbf{CLARA\_A3}    & Various & 0.25°/Monthly & Version-dependent; record version, coverage, and access date & Global & \citep{karlsson2023clara} & \url{https://wui.cmsaf.eu/safira/action/viewDoiDetails?acronym=CLARA_AVHRR_V003} \\
-\textbf{ERA5-Land}    & Various & 0.1°/Hourly & 1950-present & Global land & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
+\textbf{MSWX（历史分支）} & 气温、降水、辐射、湿度、风速与气压等 & 0.1°／3 小时 & 1979 年起（历史分支） & 全球 & \citep{beck2022mswx} & \url{https://www.gloh2o.org/mswx/} \\
+\textbf{ERA5-Land} & 气温、降水、辐射、湿度、风速与气压等 & 0.1°／逐小时 & 1950 年起，持续更新 & 全球陆地 & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
+\textbf{MSWEP v2.8} & 降水 & 0.1°／3 小时 & 1979--2020 & 全球 & \citep{beck2019mswep} & \url{https://www.gloh2o.org/mswep/} \\
+\textbf{GPCP v3.3（日）} & 降水 & 0.5°／逐日 & 1998 年起 & 全球 & \citep{huffman2025gpcpdaily33} & \url{https://doi.org/10.5067/MEASURES/GPCP/DATA307} \\
+\textbf{GPCP v3.3（月）} & 降水 & 0.5°／逐月 & 1983 年起 & 全球 & \citep{huffman2025gpcpmonthly33} & \url{https://doi.org/10.5067/MEASURES/GPCP/DATA306} \\
+\textbf{CRU TS v4.08} & 气温、降水、水汽压等月尺度气候变量 & 0.5°／逐月 & 1901--2023 & 全球陆地，南极洲除外 & \citep{harris2020version} & \url{https://crudata.uea.ac.uk/cru/data/hrg/cru_ts_4.08/} \\
+\textbf{CERES EBAF Ed4.2} & 地表辐射月平均值（计算产品） & 1°／逐月 & 2000--2024 & 全球 & \citep{kato2018surface, loeb2018clouds} & \url{https://ceres.larc.nasa.gov/data/} \\
+\textbf{CLARA-A3 v3.0} & 地表辐射月平均值 & 0.25°／月平均 & 1979--2020（CDR） & 全球 & \citep{karlsson2023clara} & \url{https://wui.cmsaf.eu/safira/action/viewDoiDetails?acronym=CLARA_AVHRR_V003} \\
 
 \end{longtable}
+\noindent 注：各行未必提供运行模式所需的全部强迫变量，应按变量清单组合使用。MSWX 此处列历史分支，近实时与预报分支的时段需分别记录。CLARA-A3 的 CDR 与 iCDR 范围说明见表~\ref{tab:radiation-datasets}。GPCP 两行分别对应 v3.3 日、月产品的正式发布记录，项目应记录实际下载截止日期。
+
 \end{scriptsize}
 \end{landscape}
+\endgroup

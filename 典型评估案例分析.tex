@@ -1,170 +1,174 @@
 \chapter{典型评估案例分析}\label{典型评估案例分析}
+\englishheading{chapter}{Evaluation Case Studies}
 
 前几章分别讨论了评估对象、参照数据、指标体系、实验设计和平台实现。本章结合具体图表说明评估结果适用于哪些变量、区域、时期、参照数据和实验设置，以及哪些问题仍不能由现有材料回答。
 
-\section{案例材料与可信结论}\label{案例材料与可信结论}
+\bilingualheading{section}{案例的组织与解读}{Organizing and Interpreting Case Studies}\label{案例材料与可信结论}
 
-一个正式可复现案例至少包含六个环节，即问题、数据、方法、结果、诊断和结论。问题需要具体到变量、区域、时期和比较对象。数据部分要说明参照数据的代表性与局限，方法部分要列出关键指标、评分和图表。结果部分只报告与问题有关的主要发现，诊断部分解释误差来源，结论部分写清楚模式在哪些条件下可信，以及哪些判断仍受数据或实验设计限制。
+本章以图表解读和诊断方法示例为主，并说明需要追加对照试验的情形。各案例围绕具体评估问题，交代数据与方法，结合图表说明主要发现、诊断依据及结论的适用条件。
 
-本章把材料分为三种状态。正式可复现案例应完整呈现上述六个环节，并提供足以重建计算过程的模式版本、配置、数据和运行环境信息。工作流示例可以压缩部分环节，用于说明配置、读图或诊断顺序，但不能据此评价模式的一般性能或作机制归因。待执行协议只列出需要补做的实验和所需材料，不报告尚未产生的结果。本章以示例说明配置、图表解读和诊断方法。
-
-本章先用 ET/LH/SH、多模式比较、分类分组和 MFM 诊断说明基本读图顺序，再补充水文过程、人类活动、径流参数化和多参照数据示例。这些图表主要来自 OpenBench 的原始示例和描述论文~\citep{wei2025openbench}。表~\ref{tab:case_material_boundaries}概括了各类材料可以支持的判断及其限制。
+本章先用 ET/LH/SH、多模式比较、分类分组、MFM 与样本诊断展示不同评估任务中的图表解读方法，再补充水文过程、人类活动、径流参数化和多参照数据示例。这些图表主要来自 OpenBench 的原始示例和描述论文~\citep{wei2025openbench}。表~\ref{tab:case_material_boundaries}~概括了各类材料可以支持的判断及其限制。
 
 \begin{table}[H]
 \centering
 \caption{案例材料可以支持的判断及其限制}
 \label{tab:case_material_boundaries}
 \small
-\begin{tabularx}{\textwidth}{L{0.18\textwidth}L{0.26\textwidth}L{0.25\textwidth}>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{L{0.188\textwidth}L{0.25\textwidth}L{0.23\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-案例类型 & 优先读取的材料 & 可以支持的结论 & 限制条件 \\
+评估任务 & 优先读取的材料 & 可以支持的结论 & 限制条件 \\
 \midrule
-工作流示例（最小可运行案例） & \path{reports/}、综合热图、单变量空间图、站点时间序列 & 流程是否跑通，变量映射和数据对齐是否合理 & 不能外推为长期模式性能 \\
-工作流示例（固定参照多模式比较） & 统一掩膜下的 \texttt{HeatMap}、\texttt{Taylor} 图和单项指标表 & 不同模式在特定变量和固定参照数据下的相对表现 & 排名依赖参照数据、评估期和指标组合 \\
-工作流示例（分类分组诊断） & IGBP/PFT/气候区分组图、区域空间图、分组样本量 & 偏差是否具有下垫面或气候条件依赖性 & 分组结果不能自动证明机制原因 \\
-工作流示例（MFM 与指标冲突诊断） & MFM 总分与分量、\texttt{KGE/KGESS}、时间序列、分布图和样本数 & 不同指标是否暴露互补的误差特征 & MFM 是诊断补充，不是唯一判据 \\
-工作流示例（水文、参数化与多参照比较） & 站点过程线、空间图、方案对比图和多参照热图 & 示例配置下的空间差异、方案差异或参照敏感性 & 缺少完整复现信息时不能宣布方案或模式普遍更优 \\
-待执行协议（人类活动与极端事件） & 开关实验、管理数据、事件清单、阈值、持续时间和恢复期 & 尚待检验的人为过程或极端事件问题 & 不能用现有示意图替代所要求的额外实验 \\
+最小配置与结果读取 & 配置、日志、指标表、热图、空间图和站点序列 & 结合运行记录核实流程完成情况，解读样例结果 & 结论限于样例变量、样本与评估期 \\
+模式与配置比较 & 热图、泰勒图、单项指标表及样本记录 & 给定参照条件下的模式与配置差异 & 共同掩膜、时期与权重需核查，排序依赖比较条件 \\
+分类分组诊断 & IGBP/PFT/气候区分组图、区域空间图、分组样本量 & 偏差是否具有下垫面或气候条件依赖性 & 分组结果不能自动证明机制原因 \\
+MFM 与样本诊断 & 总分图、诊断表及进一步检查所需的分量、序列和样本 & 图示指标差异及样本检查方法 & 分量与样本诊断结论需有相应的实际分析支持 \\
+水文、方案与多参照比较 & 站点过程线、空间图、方案对比图和多参照热图 & 图示空间差异、方案差异及不同参照条目下的指标差异 & 可比样本与生成记录需核实，过程解释需独立证据 \\
+人类活动图件与试验设计 & 城市和作物图件、管理资料及对照试验设计 & 图示模拟差异，以及灌溉等过程的待检验问题 & 城市与作物图件仅展示静态比较，过程归因仍需对照试验 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-正式可复现案例应按问题、数据、方法、结果、诊断和结论六个环节组织，并在正文、补充材料或项目归档中提供完整复现信息。这里的复现信息是指模式与平台版本、配置和命令、数据来源、时空范围、预处理规则、有效样本、指标设置、运行环境及输出校验值。表~\ref{tab:case_reproducibility_card}提供集中记录这些内容的模板，也可用于整理待执行协议所需的实验和材料。
+表~\ref{tab:case_reproducibility_card}~用于汇总案例信息与结果，并记录待补充证据。平台运行与项目归档的通用记录见表~\ref{tab:openbench_reproducibility_manifest}，图表与配置中的版本和来源信息应相互对应。
 
 \begin{table}[H]
 \centering
-\caption{案例复现信息表模板}
+\caption{案例信息与结果摘要模板}
 \label{tab:case_reproducibility_card}
 \small
-\begin{tabularx}{\textwidth}{p{0.24\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.20\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-字段 & 填写要求 \\
+字段 & 填写内容 \\
 \midrule
-案例状态 & 正式可复现案例、工作流示例或待执行协议。后两类不能用于评价模式的一般性能或作机制归因 \\
-模式与平台版本 & 模式版本和 \texttt{commit}，OpenBench 统一写为 \OpenBenchVersion，并记录配置文件版本或哈希 \\
-配置与命令 & \path{openbench.yaml}、运行命令、是否 \texttt{--force}、缓存策略和随机种子（如适用） \\
-数据来源 & 参照数据 DOI 或版本、访问日期、许可证、变量名和单位 \\
-时空范围 & 评估起止日期、区域范围、站点列表或掩膜范围 \\
-预处理规则 & 重网格方法、时间对齐、空间掩膜、缺测值处理和质量控制 \\
-样本与指标 & 有效格点数或站点数、时间样本数、指标参数、评分权重和分组规则 \\
-环境锁定 & OS、Python、依赖锁定文件、容器或 Conda 环境、HPC 作业脚本 \\
-输出与来源记录 & 指标表、图表、日志、项目生成的机器可读来源与处理过程记录路径、输入和输出校验值。不得把推荐文件误写为平台自动产物 \\
+研究问题 & 需要回答的问题及其对应的变量、区域、时期与任务 \\
+比较对象 & 模式或方案、参照资料、共同样本与比较条件 \\
+已有材料 & 图表、指标、配置和运行记录的位置及其来源，说明材料的完整程度 \\
+主要发现 & 图表与指标直接支持的结果，以及相应数值或空间、时间特征 \\
+适用范围 & 结论覆盖的变量、区域、时期、样本和实验条件 \\
+待补充证据 & 仍需核实的来源信息，以及进一步判断所需的数据、诊断或试验 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{案例一 ET/LH/SH 最小可运行评估}\label{最小可运行ET案例}
+\bilingualheading{section}{案例一\quad ET/LH/SH 最小可运行评估}{Case 1: A Minimal Working ET/LH/SH Evaluation}\label{最小可运行ET案例}
 
-\subsection{问题与数据}
+\bilingualheading{subsection}{问题与数据}{Question and Data}
 
-本案例的目标是走通一次最小评估。用一个格点模拟和一个站点模拟，分别评估蒸散发（ET）、潜热通量（LH）和感热通量（SH）。参照数据包括格点产品和通量塔站点产品。它不追求完整科学结论，只说明如何完成配置与运行、读取图表并确定当前结果的适用范围。
+{\emergencystretch=1.5em
+本案例使用 OpenBench 自带运行检查（\texttt{smoke-test}）样例的数据条目，演示格点与站点评估及结果读取。配置中参照条目的 \texttt{OpenBench\_\allowbreak{}Smoke\_} 前缀（图面将下划线显示为空格，作 \texttt{OpenBench Smoke}）表示运行检查样例，下文统一使用产品简称。两个模拟条目分别为 \texttt{grid\_\allowbreak{}case} 和 \texttt{station\_\allowbreak{}case}，均评估蒸散发（ET）、潜热通量（LH）和感热通量（SH）。ET 使用 \texttt{GLEAM4\_\allowbreak{}2a} 格点产品和 \texttt{GLEAM\_\allowbreak{}hybrid\_\allowbreak{}PLUMBER2} 站点产品，LH 和 SH 使用 \texttt{ILAMB\_\allowbreak{}monthly} 格点产品和 \texttt{PLUMBER2} 站点产品。每个变量按两套模拟与两套参照形成四组配对。\par}
 
-本例采用 2004--2005 年的资料说明评估流程，主要回答三个问题。一是配置、变量映射、数据读取和报告生成能否跑通。二是网格评估和站点评估是否给出一致的诊断信号。三是多参照数据之间的差异是否足以提示结论敏感性。
+样例配置的评估期为 2004--2005 年，目标时间尺度为月尺度。这里先检查数据能否按配置读取、配对并生成指标与图表，再比较各组合的评分，结合空间图和站点序列说明差异出现的位置与时间。配置骨架与运行方法见附录~\ref{典型评估代码示例与结果展示}。样例默认关闭 HTML 报告生成，需查看报告时，可启用 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 后核对相应输出。
 
-\subsection{证据读取}
+\bilingualheading{subsection}{结果与解读}{Results and Interpretation}
 
-综合分数热图适合作为入口，但不能作为终点。图~\ref{fig:case1-overall-heatmap}显示不同变量、参照数据和模拟形态下的整体评分差异。若某个变量在所有参照数据下都低分，可以优先怀疑模式或变量映射。若分数随参照数据大幅变化，则应先讨论参照数据不确定性。
+{\emergencystretch=1.5em
+图~\ref{fig:case1-overall-heatmap}~的两列分别为格点模拟 \texttt{grid\_\allowbreak{}case} 和站点模拟 \texttt{station\_\allowbreak{}case}，各行对应一个变量与参照资料的组合。以 ET 为例，采用 \texttt{GLEAM4\_\allowbreak{}2a} 时，两列评分分别为 0.59 和 0.60，采用 \texttt{GLEAM\_\allowbreak{}hybrid\_\allowbreak{}PLUMBER2} 时分别为 0.79 和 0.76。再如感热通量采用 \texttt{ILAMB\_\allowbreak{}monthly} 时，两列评分分别为 0.64 和 0.50。对评分偏低的组合，可先回查原始序列、变量映射与单位，再结合单项指标检查具体误差。不同参照与模拟组合的空间覆盖、代表尺度和有效样本存在差异，例如 \texttt{station\_\allowbreak{}case} 包含 58 个站点，精简站点参照 \texttt{PLUMBER2} 与 \texttt{GLEAM\_\allowbreak{}hybrid\_\allowbreak{}PLUMBER2} 仅含 2 个站点，解释评分差异前应先核对比较条件与总分实际纳入的分项。若需判断参照选择对评估结论的影响，应按第~\ref{评估结论的不确定性与稳健性}~节在可比样本上开展分析。\par}
 
 \begin{figure}[H]
 \centering
 \includegraphics[alt={ET、潜热和感热在不同参照数据与模拟类型下的综合评分热图},width=0.82\linewidth]{Figures/OpenBench/case1_overall_score_heatmap.jpg}
-\caption{ET/LH/SH 最小案例的综合分数热图。热图用于快速定位变量、参照数据和模拟形态之间的差异，但不能替代单项指标诊断。}
+\caption{ET/LH/SH 样例的综合评分热图。两列为 \texttt{grid\_case} 与 \texttt{station\_case}，各行对应一个变量与参照资料的组合。}
 \label{fig:case1-overall-heatmap}
 \end{figure}
 
-空间指标图用于定位偏差区域。图~\ref{fig:case1-grid-map}展示格点 ET 指标的空间分布。若偏差集中在特定气候区或下垫面类型，结论就不能外推为全局性能问题，而应转向区域或过程诊断。
+{\emergencystretch=1.5em
+热图汇总了各组合的评分，空间图则进一步展示差异出现的位置。图~\ref{fig:case1-grid-map}~给出 \texttt{grid\_\allowbreak{}case} 与 \texttt{GLEAM4\_\allowbreak{}2a} 的格点 ET 相关系数分布，南美北部、北非局部、阿拉伯半岛、海洋性大陆及塔里木盆地等区域的部分格点相关系数较低甚至为负，可作为检查共变关系的重点区域。可进一步核对这些区域的时间序列、有效样本数及模拟与参照的变率，分析相关性较低的原因。平均高低估和误差量级可分别结合 Bias 与 RMSE 图检查。\par}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[alt={格点蒸散发评估指标的全球空间分布图},width=0.82\linewidth]{Figures/OpenBench/case1_grid_metric_map.jpg}
-\caption{格点 ET 指标空间图。空间图的主要作用是定位偏差区域，而不是给出最终排名。}
+\includegraphics[alt={格点蒸散发模拟与参照序列相关系数的全球空间分布图},width=0.82\linewidth]{Figures/OpenBench/case1_grid_metric_map.jpg}
+\caption{格点 ET（\texttt{grid\_case} 与 \texttt{GLEAM4\_2a}）相关系数的空间分布。颜色表示模拟与参照序列的相关系数。}
 \label{fig:case1-grid-map}
 \end{figure}
 
-站点结果用于检查过程时间变化。图~\ref{fig:case1-station}同时给出站点相关性分布和单站时间序列。站点相关性较高只说明总体共变较一致，不能单独证明峰值时刻或相位正确。若时间序列峰值偏低，应进一步检查振幅偏差。若峰值时刻错位，即使 RMSE 不大，也不能认为过程模拟可靠。
+{\emergencystretch=1.5em
+对于站点组合，还可结合空间分布与单站时间序列检查具体差异。图~\ref{fig:case1-station}~展示 \texttt{station\_\allowbreak{}case} 与 \texttt{ILAMB\_\allowbreak{}monthly} 配对下的潜热通量评估结果。图~\ref{fig:case1-station}(a) 给出样例所含 58 个站点的相关系数分布，北美西部和南欧部分站点的相关系数相对偏低。图~\ref{fig:case1-station}(b) 以其中的 IT-MBo 站月尺度序列为例演示单站读法，图中 $R=0.96$、RMSE 为 8.73~\si{W.m^{-2}}、KGESS 为 0.95。两条序列的主要季节起伏较接近，2004 年夏季仍可见模拟峰值高于参照。可结合峰值月份及其前后的差值，进一步检查幅度与时间变化的对应关系。\par}
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.48\linewidth}
+\begin{subfigure}{0.70\linewidth}
 \centering
-\includegraphics[alt={潜热通量站点相关系数的空间分布},width=\linewidth]{Figures/OpenBench/case1_lh_stn_correlation.jpg}
+\includegraphics[alt={58 个潜热通量站点相关系数的空间分布},width=\linewidth]{Figures/OpenBench/case1_lh_stn_correlation.jpg}
 \caption{LH 站点相关性分布}
 \end{subfigure}
-\hfill
-\begin{subfigure}{0.48\linewidth}
+\par\vspace{0.8em}
+\begin{subfigure}{0.96\linewidth}
 \centering
-\includegraphics[alt={单个站点潜热通量模拟与参照数据的时间序列},width=\linewidth]{Figures/OpenBench/case1_lh_stn_timeseries.jpg}
+\includegraphics[alt={IT-MBo 站 2004 至 2005 年潜热通量模拟与参照数据的月尺度序列},width=\linewidth]{Figures/OpenBench/case1_lh_stn_timeseries.jpg}
 \caption{LH 单站时间序列}
 \end{subfigure}
-\caption{LH 站点评估的空间分布和时间序列视角。站点案例应同时看统计量和原始时间变化。}
+\caption{LH 站点评估（\texttt{station\_case} 与 \texttt{ILAMB\_monthly}）的空间与时间信息。(a) 样例所含 58 个站点的相关系数分布。(b) IT-MBo 站 2004--2005 年的月尺度序列，RMSE 的单位为 \si{W.m^{-2}}，$R$ 为相关系数。}
 \label{fig:case1-station}
 \end{figure}
 
-\subsection{结论的适用范围}
+\bilingualheading{subsection}{结论的适用范围}{Scope of the Conclusions}
 
-在该最小样例的 2004--2005 年评估期内，ET/LH/SH 评估流程能够按既定配置完成，并产生可供检查的综合热图、空间图和站点时间序列。不同参照数据和评估形态给出的分数存在差异。本案例说明了最小评估的配置与读图方法，不能据此推断模式长期气候态性能。
+本例展示了三类相互补充的信息。综合热图显示评分随参照与模拟条目而变化，ET 相关系数空间图指出共变关系较弱的区域，LH 单站序列则显示季节起伏较接近时仍有峰值幅度差异。上述图表可用于示范最小配置的结果解读，结论应限定在相应变量、时期与样本内。样例配置仅覆盖 2004--2005 年，精简站点参照仅含 2 个站点，站点模拟包含 58 个站点，裁剪打包的样例数据用于检查软件流程与演示读图方法，不直接代表对应模式的正式性能结论。流程完成情况需以实际配置、日志和输出清单核实。长期性能评价需补充相应时段的资料，参照敏感性需按第~\ref{评估结论的不确定性与稳健性}~节在统一条件与有效样本上检验。
 
-\section{案例二 固定参照数据下的多模式比较}\label{固定参照数据下的多模型比较案例}
+\bilingualheading{section}{案例二\quad 固定参照数据下的模式与配置比较}{Case 2: Comparing Models and Configurations to One Reference}\label{固定参照数据下的多模型比较案例}
 
-\subsection{问题与方法}
+\bilingualheading{subsection}{问题与方法}{Question and Methods}
 
-多模式比较的目标不是简单排序，而是在统一规则下识别不同模式的优势和短板。本案例比较 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 对 LH 与 SH 的模拟表现。四个模式固定使用图中标注的 ERA5LAND MidRes 参照数据，评估期为 2000--2015 年，时间尺度为月尺度，并采用同一重网格分辨率和同一指标集合，用于说明多模式比较结果的解读方法。
+本例展示固定参照数据下的两类比较。图~\ref{fig:case2-heatmap}~比较 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 四套模拟结果的 LH 与 SH 综合评分，图~\ref{fig:case2-taylor}~进一步查看 CoLM2024 不同配置的 LH 相关性与变率幅度。配套配置以 ERA5LAND MidRes 为参照，评估期为 2000--2015 年，目标时间尺度为月尺度。
 
-该案例的关键是公平性。不同模式原生分辨率、文件组织和变量名不同。若不先统一变量定义、单位、时间范围、空间网格和掩膜，任何排名都没有意义。标准化平台或脚本的作用，是把这些差异显式写入配置，并在运行时采用一致处理。
+比较时，应统一变量定义、单位、评估期、目标网格、有效掩膜和指标计算规则，并记录共同有效样本与汇总权重。各套数据的原生分辨率、文件组织和变量名可能不同，需要通过读取与预处理落实这些约定。附录~\ref{典型评估代码示例与结果展示}~给出四套模拟的配置结构，图件生成版本及实际比较条件需结合对应的运行配置、样本记录与日志核对。
 
-参照数据敏感性不属于本例已有结果。若研究目标包含该问题，应把同一套多模式比较流程在多套独立参照数据上重复执行，再比较模式排名、变量结论和空间偏差是否稳定。这样可以区分两类问题，一类是模式差异本身较稳健，另一类是模式排名主要由参照数据选择决定。
+\bilingualheading{subsection}{综合比较}{Overall Comparison}
 
-\subsection{综合比较}
-
-图~\ref{fig:case2-heatmap}用综合分数热图展示四个模式在固定参照数据下 LH 和 SH 的相对表现。热图适合定位值得进一步检查的模式与变量组合，但它不能独立说明哪个模式更好或好在哪里。若 LH 和 SH 的排序不同，不应笼统认为某个模式整体最好，而应回到单项指标并按变量分别讨论。
+图~\ref{fig:case2-heatmap}~中，GLDAS 的 LH 综合评分为 0.76，CLM5、CoLM2024 和 TE 分别为 0.73、0.75 和 0.75。SH 的结果有所不同，GLDAS 为 0.63，其余三套结果按图中精度均显示为 0.69。因此，可优先检查 GLDAS 在两个变量上的评分分项、单项指标和原始序列，了解这一差异对应哪些统计特征。评价时还需结合任务对 LH 与 SH 的具体要求，分别讨论两个变量的表现。
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[alt={CoLM2024、CLM5、TE 和 GLDAS 的潜热与感热综合评分热图},width=0.72\linewidth]{Figures/OpenBench/case2_multimodel_heatmap.jpg}
-\caption{固定参照数据下四模式 LH/SH 综合分数热图。参照数据为 ERA5LAND MidRes，评估期为 2000--2015 年，时间尺度为月尺度。综合分数用于总览，但解释应回到具体变量和具体指标。}
+\caption{固定 ERA5LAND MidRes 参照下四套模拟结果的 LH/SH 综合评分。配套配置的评估期为 2000--2015 年，目标时间尺度为月尺度。}
 \label{fig:case2-heatmap}
 \end{figure}
 
-\subsection{Taylor 图解释}
+\bilingualheading{subsection}{泰勒图解释}{Interpreting Taylor Diagrams}
 
-Taylor 图把相关系数、标准差和中心化均方根差放在同一图中，适合检查模式与参照数据的共变结构和变率幅度。与前面的四模式热图不同，图~\ref{fig:case2-taylor}比较 CoLM2024 的 11 套配置，即 Case01--Case09、Case11 和 Case12。评估变量为潜热通量，采用 2000--2015 年月尺度资料，以 ERA5LAND MidRes 为参照。如果某方案相关性较高但标准差明显偏离参照值，只能说明共变较一致而变率幅度仍不匹配。是否存在时间相位或事件时序偏差，仍需回到时间序列或事件图检查。相关性较低则提示变化形态一致性不足，但不能单独定位原因。
+综合评分显示了不同变量的总体差异，进一步比较同一模式的配置时，可用泰勒图检查相关性和变率幅度。图~\ref{fig:case2-taylor}~包含 CoLM2024 的 11 套配置，即 Case01--Case09、Case11 和 Case12。图中红色参照点位于相关系数为 1、归一化标准差为 1 的位置，径向坐标表示模拟与参照的标准差之比。Case12 位于单位标准差圆弧外侧，对应的图示变率幅度高于参照，Case11 略处于内侧，幅度稍低。标注为 RMSD 的灰色等值线按图中归一化坐标表示中心化均方根差，构造原理见第~\ref{误差分解与泰勒图}~节。
+
+解读区域汇总的泰勒图时，还应核对各坐标的统计口径。按本书所用 OpenBench \OpenBenchVersion 的实现，相关系数和标准差先在各格点沿时间计算，再按选定权重作空间汇总，图示中心化误差由这些汇总统计量构造。解读既有图件时，应结合运行记录确认空间汇总权重及各 Case 标签对应的具体配置差异，此处主要结合图面说明坐标与位置的读法。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[alt={CoLM2024 的 11 套配置相对于 ERA5LAND MidRes 的潜热通量 Taylor 图，评估期为 2000 至 2015 年，时间尺度为月尺度},width=0.68\linewidth]{Figures/OpenBench/case2_taylor_lh.jpg}
-\caption{CoLM2024 的 11 套配置的潜热通量 Taylor 图。参照数据为 ERA5LAND MidRes，评估期为 2000--2015 年，时间尺度为月尺度。Taylor 图应与 bias、RMSE 和空间图共同解释，不能单独决定方案优劣。}
+\includegraphics[alt={CoLM2024 的 11 套配置的潜热通量泰勒图，显示相关系数、归一化标准差和中心化误差等值线},width=0.90\linewidth]{Figures/OpenBench/case2_taylor_lh.jpg}
+\caption{CoLM2024 的 11 套配置的潜热通量泰勒图。径向坐标为归一化标准差，红点为参照位置，灰色等值线表示按图中坐标构造的归一化中心化均方根差。}
 \label{fig:case2-taylor}
 \end{figure}
 
-\subsection{结论的适用范围}
+\bilingualheading{subsection}{结论的适用范围}{Scope of the Conclusions}
 
-在固定参照数据和评估期下，不同模式在 LH 与 SH 上的示例分数并不完全一致。综合热图可用于定位需要进一步核查的模式与变量组合，Taylor 图则呈现 CoLM2024 不同配置的相关性和变率坐标。由于示例图只展示单一参照数据下的结果，不能据此形成稳健的模式或方案排名。
+{\emergencystretch=1.5em 热图显示 GLDAS 的 LH 与 SH 综合评分处于不同的相对位置，泰勒图则呈现 CoLM2024 各配置的相关性与变率差异。这些结果支持在给定参照和当前样本条件下描述模拟表现。图示分数为点估计，差异与排序的稳定程度需按第~\ref{评估结论的不确定性与稳健性}~节检验。若需检查结论对参照选择的依赖，可在共同有效样本上替换可比参照，再比较各变量的指标差异与排序。\par}
 
-\section{案例三 分类分组诊断}\label{分类分组诊断案例}
+\bilingualheading{section}{案例三\quad 分类分组诊断}{Case 3: Diagnostics by Classification Group}\label{分类分组诊断案例}
 
-区域平均分数常常掩盖条件性偏差。分类分组可以把诊断从定位偏差区域推进到识别偏差所依赖的下垫面或气候条件。若平台、脚本或后处理流程支持按 IGBP、PFT 或气候区分组，就可以进一步诊断植被类型、土地覆盖和气候区依赖的误差。
+整体汇总后，还可按土地覆盖类型检查差异集中在哪些条件。OpenBench 支持按 IGBP、PFT 或气候区对格点评估结果分组汇总，配置入口见附录~\ref{典型评估代码示例与结果展示}。本例采用 IGBP 分类，检查 CoLM2024 的 ET 在不同土地覆盖类型中的表现。
 
-图~\ref{fig:case3-igbp}展示 CoLM2024 的蒸散发（ET）指标按 IGBP 类型分组后的结果。评估以 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes} 为参照，采用 2000--2001 年资料，在 $2.0^{\circ}$ 分辨率上比较。若总体评分尚可，但某些植被类型偏差明显，应将其解释为条件性偏差，而不是简单判定模式整体性能。分类分组尤其适合服务于模式改进，例如常绿阔叶林偏差可能指向冠层导度或辐射传输，草地和作物偏差可能指向根系、水分胁迫或管理过程。
+图~\ref{fig:case3-igbp}~展示以 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes}~\citep{xu2025multimodal} 为参照的 ET 分组指标，采用 2000--2001 年资料，在 $2.0^{\circ}$ 分辨率上比较。各列对应土地覆盖类型，Overall 列给出总体汇总结果。
 
 \begin{figure}[H]
 \centering
-\includegraphics[alt={CoLM2024 与 ET_Xu_etal_2025_0p25_MidRes 在 2.0 度分辨率上比较的 2000 至 2001 年蒸散发 IGBP 分组指标热图，n 表示样本数，未采用面积加权},width=0.9\linewidth]{Figures/OpenBench/case3_igbp_et_metrics.jpg}
-\caption{CoLM2024 蒸散发的 IGBP 分组指标热图。参照数据为 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes}，评估期为 2000--2001 年，比较分辨率为 $2.0^{\circ}$。$n$ 表示样本数，未采用面积加权。Bias 和 RMSE 的单位为 \si{mm.d^{-1}}，相关系数、KGE 和 MFM 为无量纲。}
+\includegraphics[alt={CoLM2024 与 ET_Xu_etal_2025_0p25_MidRes 在 2.0 度分辨率上比较的 2000 至 2001 年蒸散发 IGBP 分组指标热图，标注各组计数 n，未采用面积加权},width=0.9\linewidth]{Figures/OpenBench/case3_igbp_et_metrics.jpg}
+\caption{CoLM2024 蒸散发的 IGBP 分组指标热图。参照数据为 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes}~\citep{xu2025multimodal}，评估期为 2000--2001 年，比较分辨率为 $2.0^{\circ}$。图示未采用面积加权，横轴 $n$ 表示各列参与汇总的有效格点数。Bias 和 RMSE 的单位为 \si{mm.d^{-1}}，相关系数、KGE 和 MFM 为无量纲。}
 \label{fig:case3-igbp}
 \end{figure}
 
-总体平均指标与 IGBP 分组结果并不完全一致，提示偏差可能具有土地覆盖条件依赖性。例如，常绿阔叶林（EBF）的 Bias 和 RMSE 分别为 0.82 和 0.94，均高于总体的 0.03 和 0.37，单位均为 \si{mm.d^{-1}}。可优先检查特定植被类型下的水分胁迫、冠层导度、LAI 或土壤参数设置。当前分组图本身不能证明具体机制原因。
+解读 Overall 与各类结果时，需要了解具体汇总方法。按 OpenBench \OpenBenchVersion 的实现，程序读取已计算的格点指标后，在总体与每个类别内分别筛选有限值。当有限格点数不少于 20 时，保留第 5--95 百分位区间内的值，再分别取总体与各类的中位数。不足 20 个有限格点的类别不作百分位截断，因此各类筛选后的有效格点数 $n$ 之和不必严格等于 Overall 列的 $n$。当各指标在同一列的有效格点数一致时，横轴直接标注该列的 $n$，否则在导出的统计表头部记录逐指标计数。图中耕地与自然植被镶嵌类（CVM）、湿地（WET）与草地（GRA）标注的 $n$ 分别为 2、6 和 531，解读时应注意各组样本量的显著差异。
 
-\section{案例四 MFM 诊断案例}\label{MFM诊断案例}
+常绿阔叶林（EBF）的 Bias 和 RMSE 分别为 0.82 和 0.94，高于总体汇总的 0.03 和 0.37，单位均为 \si{mm.d^{-1}}，可作为进一步检查该类偏差和误差量级的线索。裸地及稀疏植被（BSV）的 RMSE 为 0.17~\si{mm.d^{-1}}，相关系数为 0.62，KGE 为 0.03。这些指标分别反映绝对误差、共变关系和综合效率，后续可结合第~\ref{评估指标}~章的解释，检查该组参照变率和季节变化。
 
-MFM 诊断案例用于展示为什么传统指标可能给出不完整判断。这里使用本地径流评估输出作为示例，参照数据为 GRDC 月径流站点，模拟为带汇流的 CoLM 输出。图~\ref{fig:streamflow-traditional-mfm}对比 KGESS 和 MFM 的空间分布，图~\ref{fig:streamflow-overall-score}给出 Overall Score（综合评分）的对应结果。
+上述分组差异有助于确定后续诊断对象。应先核对各类参照资料的覆盖、有效样本与驱动条件，再把水分胁迫、冠层导度、LAI 或土壤参数等作为候选解释，结合过程变量或对照试验检验，方法见第~\ref{描述差异并开展误差归因}~节。当前结果的解释范围应限定在所用参照、时期和分组样本内。
+
+\bilingualheading{section}{案例四\quad MFM 诊断}{Case 4: MFM Diagnostics}\label{MFM诊断案例}
+
+同一套径流模拟在不同指标下可能呈现不同的表现特征。本例以带汇流的 CoLM 径流模拟与 GRDC 月尺度站点流量的比较为例。图~\ref{fig:streamflow-traditional-mfm}~对比 KGESS 和 MFM 的空间分布，图~\ref{fig:streamflow-overall-score}~给出综合评分（Overall Score）的对应结果，用于选取需要进一步诊断的站点。复用既有评估图件时，应一并核实评估期、软件版本、站点清单、共同有效样本以及综合评分所用的分项与权重。
 
 \begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.76\linewidth}
 \centering
 \includegraphics[alt={GRDC 径流站点 KGESS 的空间分布},width=\linewidth]{Figures/OpenBench/streamflow_kgess.jpg}
-\caption{KGESS 效率空间分布}
+\caption{KGESS 空间分布}
 \end{subfigure}
 \vspace{0.8em}
 
@@ -173,153 +177,157 @@ MFM 诊断案例用于展示为什么传统指标可能给出不完整判断。�
 \includegraphics[alt={GRDC 径流站点 MFM 总分的空间分布},width=\linewidth]{Figures/OpenBench/streamflow_mfm.jpg}
 \caption{MFM 总分空间分布}
 \end{subfigure}
-\caption{径流站点评估中传统效率指标与 MFM 的对比。两类指标回答的问题不同，不应互相替代。}
+\caption{径流站点的 KGESS 与 MFM 空间分布。两图色标范围不同，读数时应分别依据各自色标，并结合指标定义解释分数。}
 \label{fig:streamflow-traditional-mfm}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[alt={GRDC 径流站点综合评分的空间分布},width=0.76\linewidth]{Figures/OpenBench/streamflow_overall_score.jpg}
-\caption{径流站点评估中的综合评分空间分布。综合评分便于总览，但解读时仍需回到 KGESS、MFM、时间序列和分布图。}
+\caption{径流站点的综合评分空间分布。}
 \label{fig:streamflow-overall-score}
 \end{figure}
 
-KGESS 强调相关、偏差和变率的综合效率，Overall Score（综合评分）便于汇总多个评分维度，而 MFM 更强调精确性、变异性和分布相似性的联合诊断。若某些站点在 KGESS 上表现尚可，但 MFM 较低，只能说明两类指标给出的诊断信号不同。误差抵消、相位、变率或分布尾部都属于待检查的可能原因，不能由分数差异直接裁定。若 MFM 与 KGESS 都较低，则提示该站点或流域值得优先复查，仍需结合强迫、汇流参数、流域属性和原始序列判断原因。
+KGESS 是 KGE 相对于指定基准的技巧评分，其含义见第~\ref{基准比较与技巧评分}~节。KGE 综合考察相关性、变率比和均值比，KGESS 进一步表达相对基准的改善程度。MFM 则综合考察精确性、变异性和分布相似性，综合评分汇总其实际纳入的多个评分分项。各项结果需要依据各自的定义和尺度解释。
 
-表~\ref{tab:mfm_case_reading}给出 MFM 案例的基本解读方法。实际报告中不必把所有指标都解释一遍，但应说明分数差异对应的后续检查方向。若结果中只有 MFM 总分，应回到原始时间序列、流量历时曲线和分位数误差。若已有 MFM 分量图，则优先按精确性、变异性和分布相似性定位问题。
+在共同站点和有效样本上，若 KGESS 与 MFM 给出不同的表现特征，可先查看 KGE 与 MFM 的分量，再对照月流量序列、流量历时曲线和分位数误差，检查差异涉及哪些方面。两项指标都较低的站点也值得优先复查，误差的方向、持续性和可能来源仍需由具体数据判断。表~\ref{tab:mfm_case_reading}~列出几类信号及相应的检查内容。MFM 分量的解释可参照第~\ref{MFM稳健诊断型模型保真度指标}~节。
 
 \begin{table}[!htbp]
 \centering
 \caption{径流 MFM 案例的诊断读法}
 \label{tab:mfm_case_reading}
 \small
-\begin{tabularx}{\textwidth}{p{0.25\textwidth}p{0.32\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.30\textwidth}L{0.28\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-指标信号 & 优先解释 & 下一步证据 \\
+指标信号 & 需要进一步检查的问题 & 应补充的证据 \\
 \midrule
-KGESS 较高、MFM 较低 & 相关、均值或方差可能尚可，但点对点误差、相位或分布结构仍有问题 & 查 MFM 分量、月径流时间序列、洪峰月份和流量历时曲线 \\
-KGESS 较低、MFM 也较低 & 模式在该站点或流域可能存在较稳定的系统性偏差 & 查强迫降水、汇流参数、流域面积匹配和水库/取水影响 \\
-Overall Score（综合评分）较高、MFM 局地低值明显 & 综合评分掩盖了部分站点或部分流域的问题 & 分流域、气候区或径流量级重画空间图和分组统计 \\
-MFM 较高但 bias 明显 & 分布形态可能接近，但水量闭合或总量偏差仍需解释 & 查年累计径流、蒸发和降水闭合，不把 MFM 高分视为完全通过 \\
+KGESS 较高、MFM 较低 & 差异涉及逐样本误差、相位、变异性或分布的哪些方面 & KGE 与 MFM 分量、月流量序列、流量历时曲线和分位数误差 \\
+KGESS 较低、MFM 也较低 & 误差的方向与时间特征，以及数据配对是否正确 & 平均偏差、分量与过程线，再结合强迫、流域面积匹配和调控资料检查 \\
+综合评分较高、同站 MFM 较低 & 哪些评分分项与权重形成了较高的综合评分 & 该站点的评分分项、有效分项集合及权重，并与 MFM 分量对照 \\
+MFM 较高但 Bias 明显 & 平均流量偏差的大小、方向及其对累计流量的影响 & 站点均值、累计流量与 MFM 分量，流域水量闭合另按完整通量及储量变化检验 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-不能据此案例判断引入 MFM 后模式反而变差。更稳妥的结论是，MFM 与传统指标给出了不同诊断信号。后续应查看 MFM 分量、站点时间序列和流量历时曲线，再判断差异是否与相位、变异性、低流量偏差或洪峰模拟有关。
+\bilingualheading{section}{案例五\quad 指标冲突与样本代表性}{Case 5: Conflicting Metrics and Sample Representativeness}\label{指标冲突与样本代表性案例}
 
-\section{案例五 指标冲突与样本代表性}\label{指标冲突与样本代表性案例}
+解释指标差异时，还需考察样本条件对判断的影响。径流序列中的高流量、低流量和退水阶段对应不同的过程条件，站点分布与评估时段也会影响总体结果。因此，可先按流量区间检查误差，再考察站点选择和时段变化对指标差异与排序的影响。
 
-指标冲突并不罕见。以径流或排水过程为例。NSE 可能因为少数高流量事件得到较高值，KGE 可能因为相关性、变率和均值偏差之间的补偿给出另一种排序，MFM 又可能因为分布相似性或相位问题给出较低分。此时不应把某个指标当作最终判据，而应把冲突当作诊断入口。
+划分流量区间时，应依据参照序列确定阈值，并在各区间内使用相同的模拟与参照配对样本。若全样本 NSE 较高、低流量分段 NSE 较低，需要同时查看分段样本数、参照变率及 MAE 或 RMSE。各段 NSE 使用本段参照均值和变率，低流量段的参照变率较小时，即使绝对误差较小，也可能得到较低的 NSE，相关性质见第~\ref{指标失效场景与适用性检查}~节。判断总体优势是否主要来自高流量阶段，还需检查各段对全样本平方误差及模式间误差差异的贡献，并对照过程线。
 
-可先按流量区间分析，再检查不同样本对总分的影响。若全样本 NSE 较高，但低流量时段、稳态时段或枯水期分数明显下降，只能认为模式在高流量事件贡献较大的时期表现较好，对低流量过程的模拟仍不稳健。若 MFM 低而 KGE 尚可，应进一步检查 MFM 分量，判断问题来自点对点精确性、变异性还是分布相似性。若所有指标对某些站点都不稳定，则需要先检查站点代表性、参照数据不确定性和流域调控影响。表~\ref{tab:metric_conflict_case}给出指标冲突案例的常见信号、可能解释与应补充的证据。
+完成分段比较后，可进一步改变评估时段或对站点、年份作适当的重采样，检查模式间的指标差异与排序是否保持一致。若排序随这些选择变化，应结合各类站点的覆盖、有效样本量和流量特征说明结论适用于哪些条件。重采样需保留与问题有关的时间或空间依赖，方法见第~\ref{评估结论的不确定性与稳健性}~节。表~\ref{tab:metric_conflict_case}~汇总了这些检查中可能遇到的信号。
 
 \begin{table}[H]
 \centering
 \caption{指标冲突案例的读法}
 \label{tab:metric_conflict_case}
 \small
-\begin{tabularx}{\textwidth}{L{0.26\textwidth}L{0.32\textwidth}>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{L{0.285\textwidth}L{0.315\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 观察到的信号 & 可能解释 & 应补充的证据 \\
 \midrule
-NSE 高，低流量分段指标差 & 高流量样本支配全样本分数 & 流量历时曲线、低流量 KGE、分位数误差和样本数 \\
-KGE 高，MFM 低 & 低阶矩接近，但相位、分布或局部误差结构仍有问题 & MFM 三分量、时间序列、PDF/KDE 和峰值月份 \\
-RMSE 高，MAE 不高 & 少数大误差或极端事件主导均方误差 & 误差箱线图、极端事件列表和剔除敏感性 \\
-区域总分高，部分分组低 & 背景区或样本密集区稀释关键区域失败 & 分气候区、PFT、流域或海拔带统计 \\
-多模式排名随采样改变 & 排名受站点选择、评估期或权重控制 & bootstrap 或分层抽样下的排名稳健性 \\
+全样本 NSE 较高，低流量分段 NSE 较低 & 分段参照变率较小，或不同流量区间的误差表现不同 & 分段样本数、参照变率、MAE/RMSE、平方误差贡献及过程线 \\
+KGE 较高，MFM 较低 & 指标侧重不同，具体误差特征需按表~\ref{tab:mfm_case_reading}~检查 & 分量及原始序列，并查看差异主要出现在哪些流量区间 \\
+同一组样本的 RMSE 明显大于 MAE & 不同样本的误差幅度差异较大，大误差样本的影响需核实 & 残差分布、大误差样本及其平方误差贡献，并检查移除或保留这些样本时的指标变化 \\
+区域总分较高，部分分组得分较低 & 分组表现存在差异，其对总分的影响与汇总权重有关 & 各组指标、样本数与权重，以及分气候区、PFT、流域或海拔带统计 \\
+多模式排序随重采样改变 & 当前样本下的排序对样本选择较敏感 & 保留相关依赖的重采样、分层统计及排序变化范围 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-这种案例的结论应明确写出适用的样本范围。在全样本月尺度径流评估中，模式 A 的 NSE 高于模式 B，但分位数诊断显示该优势主要来自高流量阶段，低流量和退水过程并不稳定。MFM 分布相似性分量也提示模式 A 在流量分布尾部存在偏差。因此，本次结果支持模式 A 在月尺度高流量阶段的模拟上具有优势，但不能支持其在完整水文过程上全面优于模式 B。
+结论应与上述分段和样本检查对应。例如，若模式 A 的全样本月尺度 NSE 高于模式 B，且分段误差贡献与过程线进一步显示优势主要集中在高流量阶段，报告就应说明这一优势对应的流量区间、站点与评估期，并单独报告低流量和退水阶段的结果。若还需讨论流量分布尾部的偏差，应通过分位数误差或流量历时曲线定位，再与 MFM 所给出的整体分布相似性信息对照。若进一步开展洪水或干旱事件评估，还需明确阈值、事件窗口及事件合并规则，检查强度、频率和持续时间，指标选择与报告要求见第~\ref{按预测量类型细化指标组合}~节及表~\ref{tab:extreme_events_framework}。
 
-\section{案例六 水文过程的站点与空间联合评估}\label{水文过程联合评估案例}
+\bilingualheading{section}{案例六\quad 水文过程的站点与空间联合评估}{Case 6: Joint Site and Spatial Evaluation of Hydrological Processes}\label{水文过程联合评估案例}
 
-水文过程评估通常同时需要站点过程线和空间分布图。站点水文图能检查洪峰、枯水、相位和年际变化，空间图则能判断偏差是否集中在某些气候区、流域或人类活动强烈区域。这里以 CaMa-Flood、GRFR 径流驱动、GRDC 径流站和 GIEMS 淹没比例为例，说明这种联合评估~\citep{wei2025openbench,yang2021global,Prigent2020}。
+本节采用 OpenBench 论文中的另一组水文评估图件，结合站点过程线与空间图检查差异出现的时间和区域。原试验采用 CaMa-Flood 4.22，以重映射至 $0.25^{\circ}$ 的 GRFR 日径流为驱动，分别使用 GRDC 站点流量和 GIEMS-2 淹没比例资料评价河流流量与淹没比例~\citep{wei2025openbench,yang2021global,Prigent2020}。图~\ref{fig:hydrology-discharge-inundation}~给出三个站点的月尺度流量过程线、站点 KGESS 空间分布及淹没比例相关系数图。
 
 \begin{figure}[H]
 \centering
-\includegraphics[alt={径流站点过程线、KGESS 空间图和淹没比例相关系数图的组合},width=0.85\linewidth]{Figures/其他案例/Figure2.jpg}
-\caption{径流和淹没比例评估示例。站点过程线用于检查洪峰相位和幅度，径流 KGESS 空间图用于定位流域尺度差异，淹没比例相关系数图用于检查水文过程向地表水状态的传递。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\includegraphics[alt={三个站点的月尺度流量过程线、站点 KGESS 空间分布和淹没比例相关系数图的组合},width=\linewidth]{Figures/其他案例/Figure2.jpg}
+\caption{河流流量与淹没比例的联合评估示例。(a)--(c) 三个站点的月尺度流量过程线，RMSE 的单位为 \si{m^{3}.s^{-1}}，$R$ 为相关系数。(d) 站点 KGESS 空间分布。(e) 淹没比例相关系数。图引自 OpenBench 论文图 2~\citep{wei2025openbench}。}
 \label{fig:hydrology-discharge-inundation}
 \end{figure}
 
-图~\ref{fig:hydrology-discharge-inundation}的读法不是先看全球平均分数，而是先问三个问题。一是站点过程线是否同时再现洪峰时间、洪峰幅度和退水过程。二是低分站点是否集中在特定流域或人类调控强烈区域。三是径流误差是否传递到淹没比例、湿地范围或河网状态。若站点过程线表现较好，但空间图在干旱区或水库密集区低分，只能说明自然产汇流过程在部分区域可接受，人类水管理、降水强迫或汇流参数仍需检查。若高纬淹没比例相关性偏低，则应优先检查降雪、融雪、冻土和降水相态过程，而不是只调径流参数。
+图~\ref{fig:hydrology-discharge-inundation}(a)、(b) 中，站点 1104150 和 1107700 的相关系数分别为 0.54 和 0.57，KGESS 分别为 $-4.72$ 和 $-9.84$，过程线显示模拟在多个时段明显高估流量。(c) 中站点 1134030 的相关系数为 0.95，KGESS 为 0.82，两条序列的主要季节起伏较接近，模拟高流量阶段的幅度低于参照。月尺度序列可用于检查季节高流量的出现时间和幅度，单次洪峰与退水过程的评价还需使用相应时间分辨率的资料。
 
-\section{案例七 人类活动过程评估需要额外实验}\label{人类活动过程案例}
+站点差异还可放回空间图中检查。图~\ref{fig:hydrology-discharge-inundation}(d) 中，美国东部、日本和亚马孙流域的许多站点 KGESS 较高，美国西部、南部非洲及澳大利亚的部分站点较低。(e) 中亚马孙和南亚的淹没比例相关系数较高，北纬 $60^{\circ}$ 以北的部分区域较低。相关系数反映模拟与参照随时间变化的对应关系，平均淹没范围及其高低估还需结合面积和偏差指标检查。
 
-城市、作物、灌溉、水库调度和取用水等人为过程，不能只用自然过程评估逻辑处理。它们往往改变水量、能量和碳循环的边界条件，也改变参照数据的含义。例如，灌溉会使 ET 增加、土壤湿度升高、地表温度降低。若只看到 ET 偏高就判定蒸散参数化错误，可能把人为管理效应误判为自然过程缺陷。
+这些空间差异可用于选择后续检查的区域。对于人类调控较强的流域，可结合水库运行、取用水记录及上游径流驱动资料分析流量偏差。高纬度的差异可结合降雪、融雪、冻土、降水相态及淹没参照资料检查。若要进一步判断径流误差对淹没比例的影响，需要在同一流域和时期对照两类误差，并通过替换径流驱动或过程方案的对照试验检验，归因方法见第~\ref{描述差异并开展误差归因}~节。
 
-这类案例需要额外实验。以灌溉评估为例，至少应设计两组模拟，即无灌溉基准实验和开启灌溉实验。二者使用同一强迫、同一初始状态、同一作物或植被输入，只改变灌溉过程。评估变量不应只有 ET，还应包括土壤湿度、感热通量、地表温度、径流和作物产量或 LAI。参照数据也应分层，ET 可用遥感融合产品，土壤湿度可用卫星或站点数据，产量或管理强度则需要农业统计或灌溉面积数据。
+\bilingualheading{section}{案例七\quad 人类活动过程的评估与对照试验}{Case 7: Evaluating Human Activities with Control Experiments}\label{人类活动过程案例}
 
-表~\ref{tab:human_activity_case_matrix}给出这类案例的最小实验矩阵。它的关键不是把所有人类活动变量都纳入综合评分，而是先用开关实验检查人为过程是否改变了目标物理量，再用管理数据判断这种改变是否发生在预期区域和季节。灌溉范围、作物用水、作物产量、水库运行和城市热环境等数据可作为外部约束~\citep{Wang2024,tian2025gmie,Zhang2025,Shen2023,stewart2021time}。
-
-\begin{table}[!htbp]
-\centering
-\caption{人类活动过程评估的最小实验矩阵}
-\label{tab:human_activity_case_matrix}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}X}
-\toprule
-评估对象 & 必做实验 & 主要材料 & 不能忽略的条件和限制 \\
-\midrule
-灌溉 & 关闭灌溉与开启灌溉对照 & ET、土壤湿度、感热通量、灌溉面积或用水量 & 管理数据误差大，结论应按灌溉区与非灌溉区分开写 \\
-作物 & 固定自然植被与作物管理实验对照 & LAI、物候期、产量、GPP 或水分利用效率 & 产量受品种、施肥和管理制度影响，不能只归因于陆面水热过程 \\
-水库调度 & 自然径流与水库调度实验对照 & 月径流、蓄泄水季节相位、水库水位或库容 & 下游流量受取水和调度规则影响，不能直接当作自然径流参照 \\
-城市过程 & 自然下垫面与城市参数化实验对照 & 地表温度、感热通量、潜热通量、人为热通量 & 城市观测代表性强依赖站点位置和下垫面分类 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-图~\ref{fig:human-activity-urban-crop}以城市人为热通量偏差和玉米产量偏差为例，说明人类活动评估中的两类限制。城市热通量偏差图可以检查模拟与参照数据之间差异的空间分布，作物产量偏差图可帮助定位需要进一步核查的区域。农业管理、作物分布和产量参照数据的不确定性仍需独立资料量化。这两类图不能直接支撑灌溉模块结论。若要评价灌溉，必须另设关闭和开启灌溉的对照实验，并补充灌溉面积或用水量数据、作物分布、土壤湿度、地表温度、径流和 LAI 或产量等材料。
+在城市和农业区，模式结果还会受到人为热排放、土地覆盖和管理活动的影响。评估这些区域时，需要将模拟结果与相应的参照和管理资料对照。图~\ref{fig:human-activity-urban-crop}~沿用 OpenBench 论文的两个示例，分别比较 CoLM2024 与 AH4GUC 的城市人为热通量，以及 CoLM2024 与 GDHY 的玉米产量~\citep{wei2025openbench,varquez2021global,iizumi2020global}。
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.45\linewidth}
+\begin{subfigure}{0.65\linewidth}
 \centering
-\includegraphics[alt={CoLM2024 在 2000 至 2015 年月尺度人为热通量评估中的偏差空间分布，单位为瓦每平方米},width=\linewidth]{Figures/其他案例/Figure4.jpg}
-\caption{城市人为热通量偏差（\si{W.m^{-2}}）}
+\includegraphics[alt={CoLM2024 与 AH4GUC 城市人为热通量在亚洲地区的相关系数空间分布},width=\linewidth]{Figures/其他案例/OpenBench_published_urban_correlation.png}
+\caption{城市人为热通量相关系数}
 \end{subfigure}
-\hfill
-\begin{subfigure}{0.45\linewidth}
+\par\vspace{0.8em}
+\begin{subfigure}{0.85\linewidth}
 \centering
 \includegraphics[alt={玉米产量百分偏差的空间分布},width=\linewidth]{Figures/其他案例/Figure5.jpg}
 \caption{玉米产量百分偏差}
 \end{subfigure}
-\caption{人类活动过程评估示例。城市案例为 CoLM2024 在 2000--2015 年月尺度人为热通量评估中的偏差，应结合地表温度、感热通量、潜热通量和人为热排放解释。作物案例应同时检查作物分布、播种面积、管理制度和产量参照数据，不宜把产量偏差直接归因于单一水热过程。图表复用自 OpenBench 论文示例~\citep{wei2025openbench,varquez2021global,iizumi2020global}。}
+\caption{人类活动过程评估示例。(a) CoLM2024 与 AH4GUC 人为热通量的 Pearson 相关系数。(b) CoLM2024 玉米产量相对于 GDHY 的百分偏差。图分别引自 OpenBench 论文图 4 和图 5~\citep{wei2025openbench}，参照资料见~\citet{varquez2021global,iizumi2020global}。}
 \label{fig:human-activity-urban-crop}
 \end{figure}
 
-本节重点说明人类活动过程的对照实验设计。关闭灌溉与开启灌溉的对照实验，应检查灌溉区的 ET、土壤湿度、感热通量、地表温度、径流以及 LAI 或产量相对参照数据的变化。应综合判断主要水热变量是否改善、其他变量是否退化，并检查变化是否主要发生在独立资料确定的灌溉范围内。当前城市和作物示例只能说明人类活动评估需要管理数据与开关实验，不能断言灌溉模块整体适用。
+图~\ref{fig:human-activity-urban-crop}(a) 中，多数有效格点的相关系数为正，越南北部和老挝附近可见相关性较低的格点。可进一步查看这些区域的人为热通量序列，核对热排放的时间变化及参照资料的代表范围。相关系数描述所用样本中的共变关系，平均水平与幅度差异还可结合 Bias 和 RMSE 检查。
 
-\section{短案例补充 参数化、多参照与极端事件协议}\label{短案例补充}
+图~\ref{fig:human-activity-urban-crop}(b) 中，美国中部偏西的部分格点百分偏差为正，东部许多格点为负。解释这种空间差异时，应先核对两套资料的作物分布、面积基准、产量定义与有效年份，再结合品种、施肥、灌溉和物候资料检查。作物产量反映多种过程与管理条件的共同影响，偏差的归因需有相应资料或试验支持。
 
-有些案例不需要展开为完整章节，但适合用来突出一个方法点。径流参数化案例应关注高流量、低流量和季节相位，而不是只报告 NSE/KGE。区域评估案例应把区域平均和空间分布结合，避免一个好分数掩盖内部差异。极端事件评估的实验设计需明确事件清单、阈值、事件窗口、峰值、持续时间、恢复期、样本量和剔除敏感性，不能只计算全年 RMSE。
+已有输出与参照资料可用于检查当前配置的表现。若要判断某项人为过程的影响或改进效果，则需控制其他改动并安排相应对照。比较给定初态下的短期响应时，可采用与各配置兼容、物理含义一致的共同初态。比较长期准平衡状态时，应分别检查预热收敛及过渡调整，处理方法见第~\ref{完成初始化与对照模拟}~节。表~\ref{tab:human_activity_case_matrix}~列出几类对照示例，可根据问题和资料条件选择诊断变量。灌溉范围、作物用水与产量、水库运行及城市热环境资料可提供外部约束~\citep{tian2025gmie,Wang2024,Zhang2025,Shen2023,stewart2021time}。
 
-图~\ref{fig:runoff-parameterization-case}展示同一模式中三种径流生成方案的对比。空间图用于识别受方案影响最大的区域，山脊图用于判断总体分布是否整体右移或左移。若某方案中位数最高，但少数流域出现明显低分，只能说明该方案在此示例配置下总体分布更靠近参照，但仍存在区域失败。缺少参数化代码版本、配置差异、站点样本量和来源与处理过程记录时，不应简单宣布某方案最优。
+\begin{table}[!htbp]
+\centering
+\caption{人类活动过程评估的对照试验示例}
+\label{tab:human_activity_case_matrix}
+\small
+\begin{tabularx}{\textwidth}{L{0.11\textwidth}L{0.25\textwidth}L{0.24\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
+评估对象 & 对照试验示例 & 可用资料与变量 & 解释时需注意 \\
+\midrule
+灌溉 & 相同作物覆盖下关闭与开启灌溉 & ET、土壤湿度、感热通量、灌溉面积或用水量 & 核查管理数据，并按灌溉范围和季节检查响应 \\
+作物 & 相同作物覆盖下改变目标管理设置 & LAI、物候期、产量、GPP 或水分利用效率 & 自然植被与作物对照涉及覆盖和管理的整体效应 \\
+水库调度 & 关闭与开启调度的对照 & 流量、蓄泄水相位、水库水位或库容 & 下游流量还受取水及上游来水影响，需核对调度资料 \\
+城市过程 & 相同城市覆盖下比较目标方案 & 地表温度、感热通量、潜热通量、人为热通量 & 自然与城市下垫面对照涉及整体城市化效应，观测还受站点位置影响 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+以灌溉过程的对照试验设计为例，可在相同强迫和作物覆盖下比较关闭与开启灌溉的模拟，控制其他设置并按上述原则处理初态。根据问题选取 ET、土壤湿度、感热通量、地表温度、径流以及 LAI 或产量等变量，比较它们相对参照资料的改善与退化，并检查响应是否出现在独立资料确定的灌溉区域和季节。灌溉引起的土壤水分和植被状态变化属于需要检验的响应。
+
+\bilingualheading{section}{案例八\quad 径流方案比较与多参照评估}{Case 8: Runoff Parameterizations and Multiple References}\label{短案例补充}
+
+比较径流生成方案时，需要固定参照资料并核对共同样本。评估参照选择的影响时，则沿用同一套模拟输出。图~\ref{fig:runoff-parameterization-case}~和图~\ref{fig:multi-reference-lh-case}~分别展示这两类比较。
+
+图~\ref{fig:runoff-parameterization-case}~在北美地区站点上比较 CoLM2024 的 SIMTOP、新安江（图中记为 XinAnJiang）和 SimpleVIC 三种径流生成方案。山脊图展示各方案在所评估站点上的 KGESS 分布，标注的中位数分别为 0.33、0.36 和 0.43。SimpleVIC 的图示中位数最高，空间图中各方案仍可见低值站点。量化同一站点的改善幅度时，应在共同有效样本上计算方案间的 KGESS 配对差值，再按流域或气候条件分析，差异与排序的检验方法见第~\ref{评估结论的不确定性与稳健性}~节。方案代码版本、配置差异及实际站点样本仍需结合运行记录核实。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[alt={三种径流参数化方案的站点 KGESS 空间图和评分山脊图},width=0.88\linewidth]{Figures/其他案例/Figure8.jpg}
-\caption{径流参数化方案比较示例。站点 KGESS 空间图揭示区域差异，山脊图显示三个方案的整体分布和中位数。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\includegraphics[alt={SIMTOP、新安江和 SimpleVIC 三种径流方案的站点 KGESS 空间图及 KGESS 分布山脊图，中位数分别为 0.33、0.36 和 0.43},width=0.88\linewidth]{Figures/其他案例/Figure8.jpg}
+\caption{径流生成方案在北美地区站点上的 KGESS 比较。(a)--(c) 站点空间分布。(d) 各方案站点 KGESS 的分布，虚线和数值标注中位数。图引自 OpenBench 论文图 8~\citep{wei2025openbench}。}
 \label{fig:runoff-parameterization-case}
 \end{figure}
 
-图~\ref{fig:multi-reference-lh-case}展示同一潜热通量模拟在多套参照数据下的表现。若相关系数在多套数据中都较高，说明在本例条件下，模拟与各参照数据的主要变化较一致。若百分偏差或 RMSE 随参照数据明显改变，结论就应限定为参照数据敏感性，而不是把差异全部归为模式误差。
+图~\ref{fig:multi-reference-lh-case}~的四列依次为 ERA5LAND、\mbox{FLUXCOM}、ILAMB monthly 和 PLUMBER2，对应同一潜热通量模拟与不同参照资料的比较。图示相关系数为 0.90--0.95，RMSE 为 11.67--19.49~\si{W.m^{-2}}。其中 ILAMB monthly 列的百分偏差为 $-1.15\%$、RMSE 为 11.67~\si{W.m^{-2}}，PLUMBER2 列分别为 $4.22\%$ 和 19.49~\si{W.m^{-2}}，展示了误差幅度和偏差方向随参照条目变化的现象。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[alt={潜热通量模拟在多个参照数据下的指标热图},width=0.64\linewidth]{Figures/其他案例/Figure9.jpg}
-\caption{潜热通量多参照数据评估示例。RMSE 的单位为 \si{W.m^{-2}}。多参照热图用于检查结论是否依赖某一数据产品。图表复用自 OpenBench 论文示例~\citep{wei2025openbench}。}
+\caption{潜热通量多参照评估示例。列名沿用原图的数据条目标签，RMSE 的单位为 \si{W.m^{-2}}，百分偏差以百分数表示，相关系数与 KGESS 为无量纲。图引自 OpenBench 论文图 9~\citep{wei2025openbench}。}
 \label{fig:multi-reference-lh-case}
 \end{figure}
 
-短案例应一次只回答一个明确问题，给出一张关键图或一个关键表，再用两三句话说明结论适用于哪些数据、时期、区域和实验设置。
+解释这些差异前，还需核对各列的覆盖范围、评估期、时间聚合、有效样本与汇总权重。PLUMBER2 为站点资料，与格点产品比较时需明确空间代表范围，并在共同站点和有效时期上组织可比结果。ILAMB monthly 的具体产品及版本，以及图中各列实际采用的样本与汇总口径，仍需根据原始配置确认。分析方法见第~\ref{模式集合与参照数据敏感性}~节。
 
-\section{案例共性总结}\label{案例共性总结}
+\bilingualheading{section}{案例共性总结}{Common Lessons from the Cases}\label{案例共性总结}
 
-每个案例都应围绕一个明确问题，用可复查的材料说明结果及其适用范围。正式可复现案例应依次说明问题、数据、方法、结果、诊断和结论。工作流示例可以压缩这一结构，重点说明配置、读图和诊断顺序。待执行协议只说明下一步需要什么实验和材料。结论应明确说明，在给定参照数据、时空范围和指标组合下，模式在哪些方面表现可信，哪些偏差得到多项结果支持，以及哪些判断仍然受到限制。
+ET/LH/SH 与多参照案例展示了不同变量和参照组合下的结果差异，分类分组与径流方案案例则进一步呈现总体汇总和局地表现的关系。解释这些结果时，需要核对各组的有效样本、指标归一化与汇总方法，再讨论差异涉及哪些区域和条件。
 
-整理案例时，应同时说明适用条件、主要发现、支撑材料和限制。归档时保留配置、日志、数据 DOI、版本、访问日期、许可证、模式 commit、运行环境、有效样本数、关键图表、指标表和机器可读的来源与处理过程记录路径，以便后续复查。
+KGESS、MFM 和综合评分提供了不同侧面的信息，分量、过程线和取值分布有助于解释分数差异。水文联合评估与人类活动案例进一步说明，过程解释需要相应变量、独立资料和对照试验支持。已有图件可用于识别值得检查的站点与区域，追加试验则应围绕尚待判断的过程问题展开。
 
-回到本书开篇的立场，评估是对适用性的有条件判断。案例的价值不在于给某个模式下定论，而在于把条件写清楚，让别人知道这个结论在什么范围内成立，又在哪里失效。做到这一点，评估才能在下一轮模式改进中继续发挥作用。
+评估结论应写明所用变量、参照、时期、区域和样本，说明已得到支持的表现及尚未验证的条件。明确已有判断的依据和仍需检验的问题，评估结果才有可能为下一轮参数调整与过程方案改进提供依据。

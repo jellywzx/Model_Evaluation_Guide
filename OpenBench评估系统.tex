@@ -1,16 +1,15 @@
-\chapter{以 OpenBench 为例的标准化评估平台}\label{OpenBench评估系统}
+\chapter[以 OpenBench 为例的标准化评估平台]{以 OpenBench 为例的\\标准化评估平台}\label{OpenBench评估系统}
+\englishheading{chapter}{Standardized Evaluation Platforms: OpenBench as an Example}
 
-前几章讨论的是“为什么评估”和“如何设计评估”。本章只回答一个更具体的问题，即通用评估原则如何在标准化平台中落地。
+第~\ref{评估流程}~章给出了从问题设计到结论形成的评估流程。其中的数据处理、指标计算、比较制图和结果记录，需要在不同模式、参照数据和试验之间反复执行。本章以 OpenBench 为例，说明如何通过配置组织这些工作，并核对输出与既定评估方案是否一致。
 
-本章采用 OpenBench \OpenBenchVersion，以该版本的代码库和用户指南为准。后续发行版若调整命令或字段，应以命令行帮助和随包文档为最终依据。当前版本通过 \path{colm-openbench} 包安装，以单一 \path{openbench.yaml} 描述评估任务。常用入口是 \texttt{init}、\texttt{check} 和 \texttt{run}，分别用于配置生成、数据检查和评估运行。其核心执行链条为 Preprocess、Evaluate、Compare 和 Report 四个阶段，并配套 reference registry、model profiles、增量缓存、断点续算和 v3 GUI 界面。
+本章依据 2026 年 11 月 13 日核对的 OpenBench 官方仓库 \texttt{main} 分支源码与用户指南，源码版本为 \OpenBenchVersion，核对提交为 \texttt{c1565be}\footnote{OpenBench 官方仓库，\url{https://github.com/CoLM-SYSU/OpenBench/tree/c1565be3d820b2909ffefe2c463b96247afd66e5}。}。后续版本若调整命令或字段，应结合所用版本的命令行帮助和随包文档核查。
 
-\section{平台家族与 OpenBench 的定位}\label{设计理念与系统架构}
+\bilingualheading{section}{OpenBench 的用途与定位}{Uses and Role of OpenBench}\label{设计理念与系统架构}
 
-模式评估最容易出问题的地方并不是某一个指标公式，而是“每次评估都重新手写一套流程”。一旦模式、参照数据、时间范围、空间分辨率或掩膜规则发生变化，手工脚本很容易引入不可见差异。例如某个模式被重网格到不同分辨率，某个参照数据少做了质量控制，某些站点被自动剔除而没有记录，或者图表使用了不一致的有效样本。OpenBench 的定位就是把这些重复而容易出错的步骤变成声明式配置和标准化流水线。
+在多模式、多参照数据的重复评估中，数据处理与指标计算规则需要保持一致。模式、参照数据、时间范围、空间分辨率或掩膜规则发生变化时，应记录相应设置及其对比较条件的影响。例如，某个模式被重网格到不同分辨率，某个参照数据遗漏了质量控制，某些站点被剔除而没有记录，或图表使用了不一致的有效样本，都可能影响结果的可比性。OpenBench 按配置组织处理和计算步骤，便于将评估设置保存为可重复执行和复查的任务。
 
-OpenBench 是标准化评估平台家族中的一个实现。第~\ref{陆面与地球系统模式评估概论}~章已按社区试验协议的演进介绍过这个家族，各成员的侧重见表~\ref{tab:evaluation_platform_family}。它们的共同点是把数据、指标和图表组织成可复查协议，差异在于变量范围、空间尺度、用户群体和工作流侧重。
-
-OpenBench 主要面向陆面过程评估的日常工作流。同一配置中可同时放入多个模式、多个参照数据、网格数据和站点数据。内置参照数据 registry 和 model profiles 减少变量名、单位和路径映射的手工错误。输出结果按变量、模拟与参照数据的组合保存，便于追踪每一个分数来自哪一组数据。被评估对象可以是 CoLM、CLM、NoahMP、VIC、JULES 等陆面模式，也可以是耦合地球系统模式中的陆面分量或区域水文生态模式。做版本比较、参数化方案评估和区域诊断时，这种设计都比零散脚本更适合沉淀为可复查的基准实验。表~\ref{tab:evaluation_platform_family}对比了常见评估平台的侧重点及其对本书的启示。
+OpenBench 主要面向陆面过程评估。同一配置可组织多个模式、多套参照数据，以及格点和站点资料。内置的参照资料注册表（reference registry）和模式数据配置模板（model profiles）用于变量名、单位和文件路径的映射。输出按变量、模拟与参照数据的组合保存，便于追踪每项指标所用的数据。被评估对象可以是 CoLM、CLM、NoahMP、VIC、JULES 等陆面模式，也可以是耦合地球系统模式中的陆面分量或区域水文生态模式，常见任务包括版本比较、参数化方案评估和区域诊断。第~\ref{社区评估平台的发展}~节已介绍评估平台的发展，表~\ref{tab:evaluation_platform_family}~简要比较常见平台的主要用途。
 
 \begin{table}[H]
 \centering
@@ -25,127 +24,166 @@ ILAMB & 全球陆面变量、综合评分和网页报告 & 标准化评分和跨
 ESMValTool & CMIP 和地球系统模式诊断 & 平台应把诊断脚本、配方和输出元数据绑定，保证复现 \\
 PALS 与 PLUMBER & 站点通量、简单基准模型和过程诊断 & 复杂模式应和合理基准比较，而不只是和观测比较 \\
 LVT & 陆面验证、数据同化和不确定性分析 & 评估系统应支持多数据源、多模式和不确定性追踪 \\
-METplus & 天气、气候和水文业务评估 & 指标和图表应服务明确预测任务，并保留业务可追踪性 \\
+MET / METplus & 天气、气候和水文业务评估 & 指标和图表应服务明确预测任务，并保留业务可追踪性 \\
 OpenBench & 陆面过程多源、多尺度、多模式评估 & 本书用它展示通用方法如何在当前平台中实现 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-OpenBench 不能自动决定一个评估是否科学。它可以保证同一套规则被一致执行，却不能代替研究者的判断。参照数据是否可靠、预热是否充分、评估期是否独立、区域平均是否掩盖了机制错误，以及 MFM 与传统指标的差异应如何解释，都仍然需要人来回答。这些判断仍然属于第~\ref{评估流程}~章的方法论层面。
+OpenBench 按配置执行数据处理、指标计算和结果输出。参照数据是否适用、预热是否充分、评估期是否独立、区域平均是否掩盖了过程偏差，以及 MFM 与传统指标的差异应如何解释，仍需研究者依据第~\ref{评估流程}~章的方法和实际证据判断。
 
-\section{当前架构}\label{OpenBench当前架构}
+\bilingualheading{section}{评估流程与系统组成}{Evaluation Workflow and System Components}\label{OpenBench当前架构}
 
-OpenBench 当前将一次评估组织为四个阶段。Preprocess 负责读取模拟和参照数据，并完成变量映射、单位处理、时间对齐、重网格、空间裁剪和有效掩膜。Evaluate 针对每个变量、模拟与参照数据的组合计算指标和评分。Compare 汇总多模式、多参照数据或多变量结果，生成横向比较图表。Report 整理配置、表格、图表、日志和报告文件。平台每次运行会在输出目录写出 \path{run_manifest.json}，记录解析后的完整配置快照，以及每个评估任务的变量、模拟、参照数据、缓存键和配置哈希。论文级项目仍应在此基础上补充机器可读的来源与处理过程记录（Provenance），说明结果从哪些原始数据出发、经过哪些外部处理、由什么模式版本和输入校验值生成，这些内容不在平台产物的覆盖范围内。表~\ref{tab:openbench_pipeline}列出四阶段流水线中系统自动执行的内容与研究者需要确认的内容。各模块之间的关系见图~\ref{fig:openbench-architecture}。
+OpenBench 的主要评估流程包括 Preprocess、Evaluate、Compare 和 Report 四个阶段。Preprocess 读取模拟和参照数据，并按配置完成变量映射、单位处理、时间对齐、重网格、空间裁剪和有效掩膜处理。Evaluate 针对每个变量、模拟与参照数据的组合计算指标和评分。Compare 按配置汇总结果并生成比较图表。Report 在启用报告生成时，汇集已有结果并生成报告。配置、参照资料注册表和模式数据配置模板支持这些阶段，图~\ref{fig:openbench-architecture}~给出其关系，表~\ref{tab:openbench_pipeline}~列出各阶段的主要工作和需要研究者确认的事项。
+
+配置、日志和运行清单用于追溯整次评估的设置与执行情况。平台在项目输出目录写出 \path{run_manifest.json}，将任务与相应配置和输入信息关联起来。运行记录的内容及项目归档方法见第~\ref{结果解读与应用指南}~节。
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,alt={OpenBench 的模块组成示意图，包括配置管理模块、数据预处理模块、核心处理模块、评估引擎、可视化模块和图形界面}]{Figures/flowchart.jpg}
-\caption{OpenBench 的模块组成。配置管理模块读入配置文件并驱动其余模块，数据预处理模块完成读取、变量选择、单位转换、坐标变换、时空插值与数据融合，核心处理模块和评估引擎完成指标与评分计算，结果经可视化模块输出，图形界面提供交互式配置与运行入口。}
+% 图像替代文本包含配置入口、Preprocess、Evaluate、Compare、Report 四阶段，以及贯穿运行的记录、缓存与续算功能。
+\begin{tikzpicture}[x=1cm,y=1cm,
+  stage/.style={draw=black!65, fill=black!4, rounded corners=2pt,
+                text width=3.2cm, align=center, inner sep=4pt, font=\small},
+  detail/.style={anchor=west, align=left, text width=8.8cm,
+                 inner sep=1pt, font=\footnotesize},
+  support/.style={draw=black!50, fill=black!2, rounded corners=2pt,
+                  text width=12.8cm, align=center, inner sep=4pt, font=\footnotesize}]
+\node[support] (config) at (4.5,1.6)
+  {命令行或 GUI 读取评估配置\\参照资料注册表与模式数据配置模板提供数据映射};
+\node[stage] (preprocess) at (0,0) {Preprocess\\数据预处理};
+\node[stage] (evaluate) at (0,-1.35) {Evaluate\\指标与评分计算};
+\node[stage] (compare) at (0,-2.7) {Compare\\比较制图};
+\node[stage] (report) at (0,-4.05) {Report\\报告生成};
+\draw[->,black!70] (config.south -| preprocess.north) -- (preprocess.north);
+\draw[->,black!70] (preprocess) -- (evaluate);
+\draw[->,black!70] (evaluate) -- (compare);
+\draw[->,black!70] (compare) -- (report);
+\node[detail] at (2.1,0)
+  {变量读取与映射、单位处理、时间对齐、重网格、裁剪和有效掩膜处理};
+\node[detail] at (2.1,-1.35)
+  {按变量、模拟和参照的组合计算指标与评分};
+\node[detail] at (2.1,-2.7)
+  {按配置汇总结果，生成跨模拟或参照的比较图表};
+\node[detail] at (2.1,-4.05)
+  {启用报告生成时，汇集已有结果并生成 HTML 报告};
+\node[support] at (4.5,-5.35) {贯穿运行的记录、缓存与断点续算};
+\end{tikzpicture}
+\caption{OpenBench 的主要评估流程与支持功能。配置输入后，数据依次经过预处理、指标与评分计算、比较制图和报告生成。比较与报告按配置及运行条件执行，运行记录、缓存和断点续算服务于评估过程。}
 \label{fig:openbench-architecture}
 \end{figure}
 
+
+上述阶段承接第~\ref{评估流程}~章中的多项工作。Preprocess 对应第~\ref{准备并对齐评估数据}~节的数据准备与对齐，Evaluate 和 Compare 对应第~\ref{计算指标并检查图表}~节的指标计算与图表检查，Report 为第~\ref{限定结论并进入下一轮}~节的结果整理与归档提供支持。问题定义、模式试验、原因判断和结论形成，仍需研究者依据第~\ref{明确需求与实验设计}~节、第~\ref{执行对照与必要实验}~节、第~\ref{描述差异并开展误差归因}~节和第~\ref{限定结论并进入下一轮}~节的方法完成。第~\ref{OpenBench不确定性分析}~节进一步说明平台对第~\ref{评估结论的不确定性与稳健性}~节各类分析的支持情况与需要补充的工作。
 
 \begin{table}[!htbp]
 \centering
 \caption{OpenBench 四阶段流水线与研究者需要检查的内容}
 \label{tab:openbench_pipeline}
 \small
-\begin{tabular}{p{0.18\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\begin{tabularx}{\textwidth}{L{0.15\textwidth}L{0.37\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-阶段 & 系统自动执行 & 研究者需要确认 \\
+阶段 & 平台按配置执行 & 研究者需要确认 \\
 \midrule
 Preprocess & 数据读取、变量映射、单位转换、重网格、时间对齐、掩膜 & 原始数据是否可读且含义明确，单位和变量含义是否一致，重网格和掩膜是否适合研究问题 \\
 Evaluate & 对每个组合计算 metrics 和 scores & 指标是否回答了科学问题，是否需要 MFM、极端事件或分组诊断 \\
 Compare & 生成多模式、多参照数据或多区域比较图表 & 排名是否受参照数据选择和样本范围控制，是否需要不确定性说明 \\
-Report & 生成报告并保存配置、日志、图表和运行产物 & 报告是否足以复查结论，失败和跳过组合是否被解释，外部归档是否补齐数据来源链、复现实验步骤与校验值 \\
+Report & 启用报告生成时，汇集已有结果并生成报告 & 报告是否足以复查结论，失败和跳过组合是否被解释，外部归档是否补齐数据来源链、复现实验步骤与校验值 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-这四个阶段落在第~\ref{评估流程}~章七个阶段的中段：Preprocess 对应第~\ref{准备并对齐评估数据}~节的数据准备与对齐，Evaluate 和 Compare 对应第~\ref{计算指标并检查图表}~节的指标计算与图表检查，Report 对应第~\ref{限定结论并进入下一轮}~节的结果归档，第~\ref{OpenBench不确定性分析}~节的不确定性模块则实现了第~\ref{评估结论的不确定性与稳健性}~节的一部分判定。第~\ref{明确需求与实验设计}~节的问题定义与实验设计、第~\ref{执行对照与必要实验}~节的实验执行，以及第~\ref{描述差异并开展误差归因}~节的误差归因仍需研究者完成，平台不代替这些判断。因此两者边界不同。第~\ref{评估流程}~章讨论“怎样设计一个可信评估”，本章讨论“OpenBench 如何执行这个设计”。例如，是否采用统一掩膜属于实验设计问题。一旦决定采用，OpenBench 的 \texttt{project.unified\_mask} 会在实现层面保证不同模拟使用一致的空间有效样本。
+共同有效样本的实现还需结合具体数据路径检查。在同一变量和同一格点参照下，开启 \path{project.unified_mask} 并采用 \texttt{intersection} 或 \texttt{strict} 时间对齐时，平台会结合本次纳入的格点模拟形成共同有效掩膜，检查对齐后各时空位置的有效性。采用 \texttt{per\_pair} 时间对齐或涉及站点资料时，应分别核查比较样本的一致性。不同参照之间的共同样本仍需按第~\ref{准备并对齐评估数据}~节确定。
 
-\section{配置文件}\label{openbench.yaml配置}
+\bilingualheading{section}{配置文件}{Configuration Files}\label{openbench.yaml配置}
 
-当前 OpenBench 使用单一 \texttt{openbench.yaml} 作为任务入口。一份配置的顶层结构包括九个块，\texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{uncertainty}、\texttt{comparison} 和 \texttt{statistics}。其中前四个块通常是必填内容，后五个块可根据需要显式指定或采用默认值。各顶层块的职责见表~\ref{tab:openbench_yaml_blocks}，完整模板见附录~\ref{openbench.yaml完整配置模板}。
+当前 OpenBench 使用单一 \texttt{openbench.yaml} 作为任务入口。一份配置的顶层结构包括八个正式配置块，\texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics}。其中前四个块必须提供，后四个块可根据需要显式指定或采用默认值。各顶层块的职责见表~\ref{tab:openbench_yaml_blocks}，完整模板见附录~\ref{openbench.yaml完整配置模板}。
 
 \begin{table}[!htbp]
 \centering
 \caption{\texttt{openbench.yaml} 顶层块的职责}
 \label{tab:openbench_yaml_blocks}
 \small
-\begin{tabular}{p{0.2\textwidth}p{0.66\textwidth}}
+\begin{tabularx}{\textwidth}{L{0.20\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 配置块 & 主要职责 \\
 \midrule
 \texttt{project} & 项目名、输出目录、评估年份、经纬度范围、目标时空分辨率、并行核数、重网格后端、统一掩膜和报告开关 \\
 \texttt{evaluation} & 需要评估的变量列表，例如蒸散、潜热、径流、土壤湿度或 GPP \\
-\texttt{reference} & 参照数据根目录 \texttt{data\_root}，以及每个评估变量绑定的一个或多个参照数据源 \\
-\texttt{simulation} & 被评估的模式输出。每个实验标签直接对应一个模拟条目，可用 \texttt{\_defaults} 共享设置 \\
+\texttt{reference} & 评估变量到一个或多个参照数据源的绑定，以及可选的公共根目录 \texttt{data\_root} \\
+\texttt{simulation} & 每个实验标签对应一个模拟条目，指定 \texttt{model} 和 \texttt{root\_dir}，变量映射由 profile 或内联配置提供，可用 \texttt{\_defaults} 共享设置 \\
 \texttt{metrics} & 原始指标，如 \texttt{bias}、\texttt{RMSE}、\texttt{correlation}、\texttt{KGESS}、\texttt{MFM} \\
 \texttt{scores} & 归一化评分，如 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{Overall\_Score} \\
-\texttt{uncertainty} & 时间区块重采样、置信水平、块长、随机种子及参与不确定性分析的指标 \\
 \texttt{comparison} & 跨模式或跨参照数据比较图表开关与图表列表 \\
 \texttt{statistics} & 独立统计分析模块开关与方法列表 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-配置有一条关键原则。参照数据和模拟数据都不应只写成一个模糊的目录。\path{reference} 块需要说明参照数据根目录和变量到数据源名称的绑定。\path{simulation} 块需要说明每个实验的 \texttt{model profile} 、\path{root_dir} 和必要的变量覆盖。若多个模拟共享时间分辨率、文件组织方式或数据类型，可在 \path{simulation} 下写 \path{_defaults}，再让各实验条目继承。大型项目可用 \path{!include} 将模拟列表拆到独立 YAML 文件中，但对外仍是一份主配置。
+参照数据和模拟数据的配置应明确变量与文件位置。\path{reference} 块将评估变量绑定到数据源，实际数据位置可由公共根目录 \path{data_root}、注册条目的 \path{root_dir} 或局部覆盖提供。\path{simulation} 下的每个实验条目需具有 \path{model} 和 \path{root_dir}，变量映射可由已注册的模式数据配置模板提供，也可在条目中直接指定。若多个模拟共享时间分辨率、文件组织方式或数据类型，可在 \path{simulation} 下写 \path{_defaults}，再让各实验条目继承。大型项目可用 \path{!include} 将模拟列表拆到独立 YAML 文件中，但对外仍是一份主配置。已有数据源与模式模板的名称查询及映射管理见第~\ref{ReferenceRegistry与ModelProfiles}~节，新数据和模式输出的接入示例见第~\ref{使用与扩展方法}~节。
 
-输入数据应同时区分 CF 约定和本项目的数据约定。坐标、维度、时间轴和单位应满足所采用 CF 版本的强制要求。\path{standard_name}、\path{bounds}、\path{cell_methods} 和 \path{ancillary_variables} 则按变量和数据内容使用，不能一概视为 CF 的无条件必填字段。本项目进一步要求每个参与评估的变量具有明确的标准名或项目内等价名、单位、日历、时间聚合含义和质量控制说明。原始数据缺少这些信息时，应在 \texttt{registry、profile} 或项目元数据中显式记录映射与假设，不能让平台仅按文件名或经验推断变量含义。
+第~\ref{准备并对齐评估数据}~节的数据可比性要求，需要在配置和项目记录中落实。除变量名及文件位置外，还应核对变量定义、单位、日历、时间聚合含义和质量控制信息。对采用 CF 约定的数据，应按所用版本核对坐标、维度、时间轴和单位等要求，\path{standard_name}、\path{bounds}、\path{cell_methods} 和 \path{ancillary_variables} 等字段的使用取决于变量与数据内容。变量名、单位和读取规则通过注册表或模式配置模板映射，质量控制说明等补充信息可在项目元数据中记录，并注明原始资料缺失时所采用的假设。
 
-\section{工作流}\label{OpenBenchCLI工作流}
+\bilingualheading{section}{命令行运行流程}{Command-Line Workflow}\label{OpenBenchCLI工作流}
 
-OpenBench 的日常使用应从配置和检查开始，而不是直接修改源代码。\texttt{smoke-test} 用内置样例确认安装和基础依赖可用，\texttt{init} 交互式生成配置，\texttt{check} 在正式计算前检查配置、路径和数据可用性，\texttt{run} 执行评估并生成结果。入门命令链以及 \texttt{--force} 的使用条件集中列在附录~\ref{OpenBench安装与配置指南}的最小运行流程一节，本章只解释这些入口在工作流中的职责。
+首次使用时，可用 \texttt{smoke-test} 的内置样例检查安装和基础依赖，并用 \texttt{init} 交互式生成配置。按第~\ref{openbench.yaml配置}~节核对配置后，运行 \texttt{check} 检查配置、路径和数据可用性，再用 \texttt{run} 执行评估并生成结果。安装与最小运行命令见附录~\ref{OpenBench安装与配置指南}。
 
-除上述最小链条外，当前 CLI 还提供 \texttt{ref}、\texttt{sim}、\texttt{model}、\texttt{registry}、\texttt{cache}、\texttt{gui}、\texttt{migrate} 和 \texttt{version} 等子命令，分别用于管理参照数据、扫描模拟目录、维护模式 \texttt{profile}、查看和清理缓存、启动图形界面、迁移旧版本配置以及查询版本号。从早期版本升级时，可先用 \texttt{migrate} 把旧配置转换为当前的顶层块结构，再运行 \texttt{check}。正文只列常用路径。具体选项应随运行环境用 \texttt{openbench <command> --help} 核对。
+当前 CLI 还提供 \texttt{ref}、\texttt{sim}、\texttt{model}、\texttt{registry}、\texttt{cache}、\texttt{gui}、\texttt{migrate} 和 \texttt{version} 等子命令，分别用于管理参照数据、扫描模拟目录、维护模式 \texttt{profile}、检查和整理用户注册表对内置条目的覆盖、查看和清理缓存、启动图形界面、迁移旧式配置以及查询版本号。\texttt{migrate} 可将旧式多文件配置转换为统一 YAML，支持读取旧 JSON、YAML 和 Fortran NML 文件，转换后应再运行 \texttt{check}。具体选项可用 \texttt{openbench <command> --help} 核对，日常评估可按需要选择以下运行方式。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-openbench run openbench.yaml --force
+openbench run openbench.yaml
 openbench run openbench.yaml --cores 16
 openbench run openbench.yaml --comparison-only
 openbench run openbench.yaml --dump-config
 \end{lstlisting}
 
-\texttt{--cores} 临时覆盖配置中的并行核数。\texttt{--comparison-only} 用于在已有评估结果上重新生成比较图表。\texttt{--dump-config} 会输出中间配置，便于排查路径、变量映射和默认值合并问题。
+\texttt{--cores} 临时覆盖配置中的并行核数。\texttt{--comparison-only} 用于在已有评估结果上重新生成比较图表。\texttt{--dump-config} 在本次项目输出目录的 \path{debug/} 中保存中间配置，并继续执行评估，便于核对路径、变量映射和默认值合并结果。需要排查缓存影响时，可用 \texttt{--force} 跳过增量缓存，重新计算当前配置选定的任务，任务范围和执行步骤仍由配置及运行模式决定。
 
-\section{运行失败与异常结果的定位顺序}\label{OpenBench运行失败定位}
+\bilingualheading{section}{运行失败与异常结果的排查}{Troubleshooting Run Failures and Anomalous Results}\label{OpenBench运行失败定位}
 
-OpenBench 项目的排错原则是先缩小问题，再解释结果。遇到失败时，不应立即修改源代码，也不应同时打开全部变量、模式和参照数据。更稳妥的做法是先运行 \texttt{check}，再把任务缩小到一个变量、一个模拟和一个参照数据，确认数据读取、时间交集、空间掩膜和变量单位都符合设计后，再恢复完整配置。表~\ref{tab:openbench_debug_order}汇总了常见失败信号与优先排查动作。
+运行失败时，可先根据错误日志检查配置解析、文件读取和变量映射，并用 \texttt{check} 复核配置与数据可用性。运行完成但指标异常时，应检查原始序列、单位、时间聚合和有效样本，再解释指标与综合评分。需要隔离问题时，可缩小到一个变量、一个模拟和一个参照数据，确认数据读取、时间交集、空间掩膜和变量单位符合评估设计后，再恢复完整配置。表~\ref{tab:openbench_debug_order}~汇总了常见异常现象与优先检查项。
+
+将原配置复制为 \path{openbench_debug.yaml}，在其中保留目标变量、一个模拟和该变量的一套参照后，可执行以下检查与运行。\texttt{--variable} 只筛选变量，模拟与参照范围由这份配置确定。第二条命令会同时保存中间配置并继续评估。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-openbench check openbench.yaml
-openbench run openbench.yaml --variable Evapotranspiration --dump-config
-openbench run openbench.yaml --variable Evapotranspiration --force
+openbench check openbench_debug.yaml
+openbench run openbench_debug.yaml \
+  --variable Evapotranspiration --dump-config
+\end{lstlisting}
+
+若需排查缓存影响，可在上述排错配置上使用 \texttt{--force} 重新计算所选任务。该参数会跳过增量评估任务缓存，但评估的变量、模拟与参照范围仍由这份排错配置确定。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench run openbench_debug.yaml \
+  --variable Evapotranspiration --force
 \end{lstlisting}
 
 \begin{table}[!htbp]
 \centering
-\caption{OpenBench 常见失败信号与优先排查动作}
+\caption{OpenBench 常见异常现象与优先检查项}
 \label{tab:openbench_debug_order}
 \small
-\begin{tabularx}{\textwidth}{L{0.22\textwidth}L{0.31\textwidth}>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{L{0.20\textwidth}L{0.30\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-失败信号 & 优先排查 & 常用动作 \\
+异常现象 & 优先排查 & 常用动作 \\
 \midrule
 YAML 解析或 \texttt{schema} 检查失败 & 缩进、\texttt{!include} 路径、字段名和路径拼写 & 先修正 \texttt{openbench check} 报出的第一处错误。不要在同一轮同时改多个块 \\
 找不到参照数据 & \texttt{reference.data\_root}、变量下的数据源名称、registry 条目 & 用 \texttt{ref list} 和 \texttt{ref show} 核对数据源名称 \\
-找不到模拟变量 & \texttt{model profile、NetCDF} 变量名、单位与局部覆盖 & 用 \texttt{model show} 和 \texttt{sim scan} 核对。再在 \texttt{simulation} 条目中局部覆盖变量 \\
+找不到模拟变量 & \texttt{model profile}、NetCDF 变量名、单位与局部覆盖 & 用 \texttt{model show} 和 \texttt{sim scan} 核对，再在 \texttt{simulation} 条目中局部覆盖变量 \\
 有效样本过少或图表空白 & 年份交集、经纬度范围、统一掩膜、站点列表 & 缩小到单变量运行，检查 \texttt{project.years}、\texttt{lat\_range}、\texttt{lon\_range} 和站点 \texttt{fulllist} \\
 分数异常好或异常差 & 单位换算、通量聚合方式、时间对齐、参照数据独立性 & 先看原始时间序列和均值范围，再解释综合评分 \\
-重跑后结果没有变化 & 增量缓存、输出目录、配置是否实际生效 & 用 \texttt{--dump-config} 确认配置，用 \texttt{--force} 做正式完整重算 \\
+重跑后结果没有变化 & 增量缓存、输出目录、配置是否实际生效 & 核对 \texttt{--dump-config} 保存的配置，需要排查缓存影响时，用 \texttt{--force} 按当前配置和运行模式重算所选任务 \\
 比较图缺失 & \texttt{comparison.enabled}、\texttt{comparison.items}、已有评估结果是否完整 & 先确认单项指标表存在，再用 \texttt{--comparison-only} 重建比较图表 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-如果上述步骤仍无法定位，应把失败组合整理为最小复现实验，保留一个变量、一个模拟、一个参照数据和一小段评估期，并保存 \texttt{openbench.yaml}、\texttt{--dump-config} 输出、日志和输入文件样例。这样的最小案例比完整项目日志更容易被他人复查，也更适合提交为问题报告。
+如果上述步骤仍无法定位，应把失败组合整理为最小复现实验，保留一个变量、一个模拟、一个参照数据和一小段评估期，并保存实际运行的配置文件、\texttt{--dump-config} 输出、日志和输入文件样例。这样的最小案例比完整项目日志更容易被他人复查，也更适合提交为问题报告。
 
-\section{Reference Registry 与 Model Profiles}\label{ReferenceRegistry与ModelProfiles}
+\bilingualheading{section}{参照数据注册表与模式配置模板}{Reference Registry and Model Profiles}\label{ReferenceRegistry与ModelProfiles}
 
 OpenBench 当前代码库内置 \texttt{reference registry} 和 \texttt{model profiles}。前者描述参照数据集的变量、数据类型、路径组织、时间范围、分辨率和读取规则。后者描述模式输出中的标准变量名、实际变量名、单位和转换关系。二者的目的都是减少“每个项目重新解释数据格式”的负担。
 
-参照数据的常用命令包括以下内容。
+下面列出参照数据的常用命令。其中两条 \texttt{register} 命令分别展示变量映射的简写和包含文件读取规则的详细写法，可按数据组织方式选用。若连续执行，后一条会更新同名的 \texttt{MyDataset} 条目。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench ref list
@@ -154,214 +192,160 @@ openbench ref scan /data/Reference
 openbench ref register MyDataset --root-dir /data/MyDataset \
   --data-type grid --grid-res 0.5 --tim-res Month \
   -v "Evapotranspiration:E:mm day-1"
- openbench ref register MyDataset --root-dir /data/MyDataset \
+openbench ref register MyDataset --root-dir /data/Reference \
   --data-type grid --tim-res Month --grid-res 0.5 \
   --category Water --years 2000 2020 \
-  -v 'Evapotranspiration name=E unit="mm day-1" sub_dir=Water/Evapotranspiration/MyDataset prefix=E_ suffix=_MyDataset' \
+  -v 'Evapotranspiration name=E unit="mm day-1" sub_dir=Water/Evapotranspiration/MyDataset prefix=E_ suffix=_MyDataset'
 \end{lstlisting}
 
-模式 \texttt{profile} 的常用命令包括以下内容。
+除了参照数据，模式 \texttt{profile} 也可通过命令行管理。以下两条命令分别用于查看内置与已注册模式，后两条用于校对字段与注册新模板。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench model list
 openbench model show CoLM2024
 openbench model validate CoLM2024
-openbench model register MyModel --data-type grid --grid-res 0.5 --tim-res Month \
-  -v "Evapotranspiration:ET:mm day-1"
+openbench model register MyModel --data-type grid --grid-res 0.5 \
+  --tim-res Month -v "Evapotranspiration:ET:mm day-1"
 \end{lstlisting}
 
-注册结果并不写回软件包内部，而是落在用户目录下的 \path{~/.openbench/}，其中模式目录为 \path{~/.openbench/models/}，参照数据目录为 \path{~/.openbench/references/}。该位置可用环境变量 \texttt{OPENBENCH\_HOME} 重定向，在参照数据根目录只读的集群上尤其需要这样做。由于本地注册内容会覆盖软件包内置目录中的同名条目，跨机器复现前应先用 \texttt{openbench registry diff} 查看本地覆盖与内置目录的差异，必要时用 \texttt{openbench registry prune} 清理；归档时也应保存这份覆盖内容，否则同一个参照数据名在另一台机器上可能指向不同的数据。
+{\emergencystretch=1.5em
+注册内容默认保存在用户目录下的 \texttt{\textasciitilde/\allowbreak{}.openbench/}，其中模式目录为 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}models/}，参照数据目录为 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}references/}。若设置环境变量 \texttt{OPENBENCH\_\allowbreak{}HOME}，则在其指定目录下使用 \texttt{.openbench/} 保存这些注册内容。\par}
 
-实践中应先查询 \texttt{registry} 和 \texttt{profile} 中已有的名称，再写 \texttt{openbench.yaml}。不要凭经验把参照数据名称、模式名称或变量名写进配置。对于未收录的新数据，优先用 \texttt{openbench ref register} 或 \texttt{openbench ref scan} 建立可查询条目。只有在注册机制无法表达特殊逻辑时，才进入附录~\ref{扩展OpenBench的方法与技巧}所述的代码级扩展。
+本地注册内容会覆盖同名内置条目。跨机器复现前，可用 \texttt{openbench registry diff} 查看本地覆盖与内置目录的差异，\texttt{openbench registry prune} 可在保持有效配置不变的前提下精简覆盖。若确认要撤销内置条目的本地覆盖，应使用 \texttt{openbench registry reset <name>} 并检查其备份，独立 YAML 文件中的相关设置需另行核对。归档时也应保存实际使用的覆盖内容，便于在另一台机器上恢复相同的数据映射。
 
-\section{指标、评分、统计分析与可视化模块}\label{评分系统与指标体系}
+引用已有条目时，应先查询 \texttt{registry} 和 \texttt{profile}，按查询结果填写数据源名称、模式名称和变量映射。对于未收录的新数据，可用 \texttt{openbench ref register} 或 \texttt{openbench ref scan} 建立可查询条目。一次性使用的模式输出也可按第~\ref{使用与扩展方法}~节直接配置变量映射。需要特殊读取或计算逻辑时，可参考附录~\ref{扩展OpenBench的方法与技巧}~进行代码级扩展。
 
 {\emergencystretch=1em
-OpenBench 可以计算多类 \texttt{metrics}、\texttt{scores}、\texttt{comparison figures} 和 \texttt{sta\-tis\-ti\-cal modules}，但本章不再重复第~\ref{评估指标}~章的数学定义。这里需要把握的是配置层面的分工。\path{metrics} 保存原始误差、相关、效率系数、MFM 等指标。\path{scores} 保存归一化后的评分。\path{comparison.items} 决定是否生成 \texttt{Taylor} 图、\texttt{Target} 图、\texttt{HeatMap}、\texttt{Ridgeline Plot}、\path{Portrait_Plot_seasonal} 等跨模式图表。图表名按字面匹配，大小写和下划线都不能省略，例如季节分面的 \texttt{Portrait} 图必须写作 \path{Portrait_Plot_seasonal}，写成 \path{Portrait_Plot} 会被配置检查拒绝。\path{statistics.items} 用于独立统计分析，如趋势检验、相关分析、三角帽不确定性估计、\texttt{Hellinger distance} 或函数响应分析。\par}
+当前注册表收录多类参照产品与变量，包括 GLEAM v4.3a 和 v4.3b 的日尺度 MidRes、月平均 LowRes 条目，以及 v4.2a 条目。OBRefGen 站点产品覆盖湖泊面积与水位、通量塔、城市通量、土壤湿度、雪水当量和地下水等，泥沙评估则区分站点流量、悬沙浓度与悬沙输移量。使用这些条目前，应检查本地文件是否存在，并核对变量定义、单位、覆盖期及站点匹配条件。本书既有案例采用各自注明的数据版本和时期。\par}
 
-MFM 应作为诊断型指标使用，而不是用来替换其他所有指标。一个更稳妥的组合是，用 \texttt{bias}、\texttt{RMSE} 和 \texttt{correlation} 解释误差来源，用 \texttt{KGE} 或 \texttt{KGESS} 检查传统综合效率，用 MFM 检查精确性、变异性和分布相似性是否同时合理。MFM 的三个分量本身也是可配置指标，把 \texttt{MFM\_omega}（精确性）、\texttt{MFM\_varphi}（变异性）和 \texttt{MFM\_eta}（分布相似性）直接列进 \path{metrics}，即可与总分一同输出分量表，不必另写脚本。当 MFM 与 \texttt{KGE}、\texttt{NSE} 或相关系数给出不同排序时，应该回到图表和分量分析，而不是只取最高分作为结论。
+\path{Water_Surface_Elevation} 站点观测还可显式配置从 EGM2008 到 EGM96 的垂直基准订正。该功能仅适用于以米为单位的绝对水面高程，模拟值须已采用 EGM96，不能直接用于水深、相对水位或其他水位变量。订正需要用户自行提供两套 GeographicLib PGM 格网，不会自动下载。启用后，\texttt{--comparison-only} 不受支持，仅绘图模式也不能直接重建比较图或报告，应正常运行评估以刷新汇总结果。具体配置与限制见官方仓库文档 \path{docs/manual/station_vertical_datum.md}\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/docs/manual/station_vertical_datum.md}。}。
 
-解释综合评分时，应先说明组分和权重。OpenBench 可以把多个 \texttt{metrics} 转换为 \texttt{scores}，再汇总为 \texttt{Overall Score}（综合评分）。这个过程适合总览和筛选，但也可能因为归一化、权重、样本范围或重复惩罚而改变排序。ILAMB 等平台已经显示，综合评分若不说明组分和权重，读者很难判断一个低分究竟来自平均偏差、相位错误、空间分布失败还是年际变率不足~\citep{collier2018ilamb}。因此，使用 OpenBench 报告综合评分时，应同时保留原始指标表、评分表、有效样本数和关键图表。
+\bilingualheading{section}{指标、评分、统计分析与可视化模块}{Metrics, Scores, Statistical Analysis, and Visualization Modules}\label{评分系统与指标体系}\label{OpenBench不确定性分析}
 
-当前版本 \texttt{Overall Score} 的组分和权重是固定的，由 \path{nBiasScore}、\path{nRMSEScore}、\path{nPhaseScore}、\path{nIavScore} 和 \path{nSpatialScore} 五项按 1、2、1、1、1 的权重合成，并按逐格点实际可用的分量归一化。配置文件中的 \path{scores} 列表并不改变这个权重方案，它只决定哪些评分被单独输出成文件。因此若想核对总分由哪些分量得到，应把这五个分量一并列入 \path{scores}；若需要其他权重，则只能修改源码中的评分实现，并在报告中写明所用权重。表~\ref{tab:openbench_score_interpretability}给出 OpenBench 评分结果的解释检查清单。
+{\emergencystretch=1em
+OpenBench 可以计算多类 \texttt{metrics}、\texttt{scores}、\texttt{comparison figures} 和 \texttt{sta\-tis\-ti\-cal modules}，但本章不再重复第~\ref{评估指标}~章的数学定义。这里需要把握的是配置层面的分工。\path{metrics} 保存原始误差、相关、效率系数、MFM 等指标。\path{scores} 保存归一化后的评分。\path{comparison.items} 决定是否生成泰勒图（\path{Taylor_Diagram}）、目标图（\path{Target_Diagram}）、热图（\texttt{HeatMap}）、脊线图（\path{Ridgeline_Plot}）、季节肖像图（\path{Portrait_Plot_seasonal}）等跨模式图表。图表配置名按字面匹配，大小写和下划线都不能省略，例如季节分面的肖像图必须写作 \path{Portrait_Plot_seasonal}，写成 \path{Portrait_Plot} 会被配置检查拒绝。\path{statistics.items} 用于独立统计分析，如趋势检验（\path{Mann_Kendall_Trend_Test}）、相关分析（\texttt{Correlation}）、三角帽不确定性估计（\path{Three_Cornered_Hat}）、Hellinger 距离（\path{Hellinger_Distance}）或函数响应分析（\path{Functional_Response}）。\par}
+
+MFM 可与其他指标配合用于诊断。例如，用 \texttt{bias}、\texttt{RMSE} 和 \texttt{correlation} 描述平均偏差、误差幅度和共变关系，用 \texttt{KGE} 综合描述相关性、变率和均值偏差，用 \texttt{KGESS} 衡量相对于当前实现固定基准值（$\mathrm{KGE}=-0.41$）的改善，再用 MFM 检查精确性、变异性和分布相似性。MFM 的三个分量本身也是可配置指标，把 \texttt{MFM\_omega}（精确性）、\texttt{MFM\_varphi}（变异性）和 \texttt{MFM\_eta}（分布相似性）直接列进 \path{metrics}，即可与总分一同输出分量表。当 MFM 与 \texttt{KGE}、\texttt{NSE} 或相关系数给出不同排序时，应结合图表和分量分析解释差异，并依据既定评估目标作出判断。
+
+解释综合评分时，应先说明组分和权重。OpenBench 根据配对的模拟与参照序列计算各分项评分，再由 \path{Overall_Score}（综合评分）按固定组分和权重合成。这个过程适合总览和筛选，但也可能因为归一化、权重、样本范围或重复惩罚而改变排序。ILAMB 等平台已经显示，综合评分若不说明组分和权重，读者很难判断一个低分究竟来自平均偏差、相位错误、空间分布失败还是年际变率不足~\citep{collier2018ilamb}。因此，使用 OpenBench 报告综合评分时，应同时保留原始指标表、评分表、有效样本数和关键图表。
+
+当前版本 \path{Overall_Score} 由 \path{nBiasScore}、\path{nRMSEScore}、\path{nPhaseScore}、\path{nIavScore} 和 \path{nSpatialScore} 五项按 1、2、1、1、1 的权重合成，并按逐格点实际可用的分量归一化。配置文件中的 \path{scores} 列表决定哪些评分被单独输出成文件。核对总分的分项结果时，可把这五个分量一并列入 \path{scores}。需要采用其他权重时，须修改源码中的评分实现，并在报告中写明所用权重。
+
+对于站点数据，\path{nSpatialScore} 根据有效站点的配对时间均值在站网之间计算。它要求至少两个有效站点，且模拟与参照的空间标准差均非零。条件不满足时，显式请求该评分会导致该评估失败。若仅通过 \path{Overall_Score} 隐式使用空间分量，则给出警告并省略该分量，按其余可用权重归一化。表~\ref{tab:openbench_score_interpretability}~给出 OpenBench 评分结果的解释检查清单。
 
 \begin{table}[H]
 \centering
 \caption{OpenBench 评分结果的解释检查}
 \label{tab:openbench_score_interpretability}
 \small
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.34\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.16\textwidth}L{0.36\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 检查项 & 需要核对 & 解释限制 \\
 \midrule
 评分方向 & 每个 \texttt{score} 是否都已转换为越高越好 & 不把 RMSE、bias 等原始指标和归一化评分混在同一方向解释 \\
-权重与组分 & 当前版本 \texttt{Overall Score} 的组分与权重固定，不随 \path{scores} 列表改变 & 写明总分只代表这一组固定权重下的综合表现 \\
+权重与组分 & 当前版本 \path{Overall_Score} 的组分与权重固定，不随 \path{scores} 列表改变 & 写明总分只代表这一组固定权重下的综合表现 \\
 有效样本 & 各变量、模式和参照数据的有效格点或站点数是否一致 & 样本差异大时，不直接比较绝对总分 \\
 分组稳健性 & 排名是否随区域、季节、土地覆盖或流域分组改变 & 将不稳定排名解释为条件性表现 \\
-指标冲突 & \texttt{MFM、KGESS、bias、RMSE} 是否给出不同信号 & 回到分量图、时间序列、空间图和分布图解释冲突 \\
+指标冲突 & \texttt{MFM}、\texttt{KGESS}、\texttt{bias}、\texttt{RMSE} 是否给出不同信号 & 回到分量图、时间序列、空间图和分布图解释冲突 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{不确定性分析的配置与结果}\label{OpenBench不确定性分析}
+核对评分组分和计算条件后，还需判断指标差异与模式排序是否随样本、参照数据或集合组成而改变。第~\ref{评估结论的不确定性与稳健性}~节给出了相应的分析方法，实施时需结合平台已有功能确定需要补充的分析。
 
-第~\ref{评估结论的不确定性与稳健性}~节已经给出采样不确定性、模式集合离散度、参照数据敏感性和模式排序稳健性的分析流程。本节只说明这些原则在当前 OpenBench 中如何配置、计算和读取。
+OpenBench \OpenBenchVersion 提供特定的不确定性分析入口。例如，\path{statistics.items} 中的 \path{Three_Cornered_Hat} 可用于满足其假设的数据源误差估计，\path{comparison.items} 中的 \path{Single_Model_Performance_Index} 会生成 SMPI 及其专用重采样区间。使用这些功能时，应按各自的统计对象、假设与输出解释结果。SMPI 的公式与区间解释见附录~\ref{评估指标公式详解}。
 
-\subsubsection{配置入口}
-
-一个月尺度的配置示例如下。
-
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-uncertainty:
-  enabled: true
-  metrics: [RMSE, correlation, KGE]
-  n_resamples: 1000
-  confidence_level: 0.95
-  block_length: 12
-  seed: 42
-\end{lstlisting}
-
-\texttt{uncertainty.metrics} 中的指标必须同时列入顶层 \texttt{metrics}。\texttt{n\_resamples} 控制重采样次数，\texttt{confidence\_level} 控制区间水平，\texttt{block\_length} 控制连续时间块长度，\texttt{seed} 用于复现实验。
-
-\subsubsection{时间区块重采样与缺口处理}
-
-OpenBench 的时间采样不确定性采用第~\ref{评估结论的不确定性与稳健性}~节介绍的移动区块自助法。点估计使用全部有效配对样本，重采样分布只用于计算区间和标准误。计算顺序如下。
-
-\begin{enumerate}
-\item 使用全部有效的模拟与参照数据配对序列计算指标点估计。
-\item 根据预期时间步长把序列拆分为连续时间段。
-\item 在每个连续段内有放回地抽取非循环连续时间块，并保持各段的原始样本贡献。
-\item 模拟数据和参照数据使用相同的抽样位置。比较两个模式时，模式 A、模式 B 和参照数据共用同一组位置。
-\item 按配置次数重复抽样并计算指标。
-\item 用重采样分布的分位数形成置信区间，同时计算标准误和有效重采样次数。
-\end{enumerate}
-
-时间缺口不会被当作连续过程。若有效数据分别为 2000 年 1 月至 5 月和 2000 年 9 月至 2001 年 1 月，系统会识别为两个连续段。它不会把“2000 年 4 月、5 月、9 月”拼成虚假的连续时间块。若某一连续段不能支持设定的块长，应检查实际采用的块长和有效重采样数。无法形成可靠抽样时，结果应判为数据不足。
-
-月尺度资料把块长设为 12，表示保留约一年的连续相关结构。设置为 \texttt{null} 时，系统使用
-\begin{equation}
-L \approx N^{1/3}
-\end{equation}
-作为近似规则，其中 $N$ 是有效配对样本数。对水文和陆面变量，记录足够长时可比较 6、12 和 24 个月块长，分别检查半年、年内和跨年持续性对结论的影响。各设定均应有足够的可抽取区块，不能把整段记录作为唯一的区块反复抽取。块长敏感性分析改变的是重采样参数，不改变使用全部有效数据计算的点估计。
-
-\subsubsection{网格与站点数据}
-
-网格任务先形成区域空间加权平均时间序列，再进行时间区块重采样，因此区间表示区域总体指标的时间采样不确定性。站点任务在各站点内部进行时间块抽样，再汇总固定站点网络的平均指标。它不包含更换站点网络后的空间抽样不确定性。时间缺口会被拆分为多个连续段，区块不会跨越缺口。
-
-因此，网格结果不是逐格点置信区间，站点结果也不是对站点网络重新抽样后的区间。站点分布偏差、跨站点空间相关、点对网格的代表性误差，以及更换站点网络后的空间抽样不确定性，都需要另行处理。可用方法包括站点网络 jackknife、空间或流域 cluster bootstrap、共享年份抽样和代表性误差模型。
-
-\subsubsection{模式集合离散度与参照数据敏感性}
-
-模式集合离散度固定参照数据并比较多个模式，输出均值、标准差、最小值、最大值、范围和变异系数。这些统计量各自的适用条件见第~\ref{评估结论的不确定性与稳健性}~节，平台按配置一并输出，并不判断哪一个适合当前指标。
-
-参照数据敏感性固定模式并改变参照数据。跨参照产品比较前需要满足的一致性条件同样见第~\ref{评估结论的不确定性与稳健性}~节，平台不会替研究者核对这些条件，其中也包括各产品覆盖时期不一致时如何选择主比较时段。OpenBench 不对少量参照产品作独立同分布 Bootstrap，因为这些产品不是从统一总体中随机抽取的，也可能存在母子关系和共享谱系。
-
-\subsubsection{模式配对比较与状态判定}
-
-配对比较按照第~\ref{指标估计的不确定性与配对比较}~节定义的统一方向构造 $\Delta_{A,B}$。对 RMSE 等越小越好的指标，系统自动转换方向，使正值始终表示模式 A 优于模式 B。每次重采样中，模式 A、模式 B 和参照数据共用同一组时间位置。每个参照数据分别产生差值区间。
+{\emergencystretch=1.5em
+若研究需要通用的移动区块自助法、模式配对差值区间或排序判定，应从配对、对齐后的序列出发，在独立分析脚本中实施。当前版本的 \texttt{openbench.\allowbreak{}yaml} 将 \texttt{uncertainty} 顶层块判为未知配置键。分析时应保存代码版本、有效样本、时间缺口、块长、随机种子和有效重采样次数。网格区域平均与逐格点指标、固定站网时间抽样与站点网络空间抽样对应不同统计对象，应分别设计与报告。模式集合离散度和参照数据敏感性也应与时间采样区间分开解释。表~\ref{tab:openbench_uncertainty_verdicts}~给出项目自行归档时可采用的判定名称，项目可按本书约定在完成独立分析后填写相应记录值。\par}
 
 \begin{table}[H]
 \centering
 \small
-\caption{OpenBench 模式配对比较的状态判定}
+\caption{项目自行进行模式配对分析时建议采用的判定记录}
 \label{tab:openbench_uncertainty_verdicts}
-\begin{tabularx}{\textwidth}{L{0.13\textwidth}L{0.26\textwidth}L{0.27\textwidth}>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{L{0.20\textwidth}L{0.285\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-状态 & 机器可读值 & 判定条件 & 含义 \\
+状态 & 建议记录值 & 判定条件 \\
 \midrule
-稳健优胜 & \texttt{robustly\_better} & 所有合格参照数据支持同一模式，且各差值区间均不包含 0 & 排序对时间采样和参照数据选择均较稳健 \\
-无法区分 & \texttt{indistinguishable} & 不存在显著方向冲突，但一个或多个差值区间包含 0 & 现有证据不足以可靠区分两个模式 \\
-参照敏感 & \path{reference_sensitive} & 不同参照数据给出方向相反且区间不包含 0 的排序 & 模式优劣依赖参照数据选择 \\
-数据不足 & \texttt{insufficient\_data} & 样本不足、有效重采样过少或比较条件不一致 & 当前数据不能支持可靠判断 \\
+稳健优胜 & \texttt{robustly\_better} & 在指定指标及评估范围内，本次纳入的全部可比参照下，配对差值区间均不含 0 且方向相同 \\
+一致优势证据不足 & \texttt{inconclusive} & 参照间没有方向冲突，但一个或多个区间包含 0，应分参照说明已有支持与证据不足的情况 \\
+参照方向冲突 & \texttt{reference\_sensitive} & 不同参照分别给出完全大于 0 和完全小于 0 的配对差值区间 \\
+判定条件尚未满足 & \texttt{conditions\_not\_met} & 比较设置、样本信息或区间估计尚不满足判定要求，应说明具体原因及所需处理 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-判定顺序是先检查数据充分性，再检查参照数据之间是否存在显著方向冲突，最后判断是否所有合格参照均支持同一方向。若只有部分参照数据显著、其余差值区间跨 0，应判为无法区分，而不是稳健优胜。
+判定按第~\ref{配对比较与排序稳健性}~节检查比较条件、样本信息和区间估计，再检查参照间的方向冲突及一致支持情况。部分参照支持某方案、其余区间包含 0 时，应分别报告，并说明跨参照的一致优势证据不足。任务另有最低改进幅度要求时，还需按第~\ref{把需求转化为判定规则}~节检查。上述记录限于所考察条件，观测误差、产品共享偏差、强迫、参数及站点代表性等影响，应结合相应资料解释。
 
-\subsubsection{输出目录与解释边界}
+\bilingualheading{section}{结果管理与复查}{Result Management and Reproducibility}\label{结果解读与应用指南}
 
-主要结果写入 \path{output/<case>/uncertainty/}。其中 \path{bootstrap_summary.csv} 和 \path{summary.json} 保存点估计、区间和重采样诊断，\path{verdicts.json} 保存模式配对判定，\path{model_spread/} 和 \path{reference_sensitivity/} 分别保存模式集合离散度和参照数据敏感性结果。
+OpenBench 的结果通常写入 \path{output/<project_name>/}。正常评估运行进入主流程后，会建立 \path{data/}、\path{metrics/}、\path{scores/}、\path{figures/}、\path{comparisons/}、\path{reports/}、\path{scratch/} 和 \path{tmp/} 八个子目录。格点结果按指标写成 NetCDF，站点结果写成汇总 CSV。
 
-\texttt{Bootstrap} 摘要至少应检查以下内容。
-\begin{itemize}
-\item 点估计 \texttt{estimate}；
-\item 区间与标准误 \texttt{lower}、\texttt{upper}、\texttt{standard\_error}；
-\item 样本与分段 \texttt{valid\_pair\_count}、\texttt{segment\_count}；
-\item 重采样设置与结果 \texttt{block\_length}、\texttt{valid\_resamples}；
-\item 站点评价中的 \texttt{station\_count}。
-\end{itemize}
-\texttt{valid\_pair\_count} 是有效配对样本数，不是扣除时间自相关后的统计有效样本量。不能只展示最终状态而省略区间、样本数和重采样诊断。
+开启报告生成时，可先查看 \path{reports/evaluation_report.html}。\path{reports/evaluation_report_standalone.html} 是内嵌图像、可单独分享的副本，其图像可能经过缩小与压缩，出版图仍应使用原始图件。解释报告中的差异时，可回到指标表、评分表、原始图件和日志核对具体结果。
 
-当前结果量化的是时间采样不确定性、模式集合离散度、参照数据敏感性和模式排序稳健性。它不自动包含观测测量误差、参考产品共享系统偏差、强迫误差、参数后验不确定性、初始条件不确定性或站点空间抽样不确定性。窄区间只表示当前结论较稳定，不表示模式一定准确。不同来源的结果必须分别报告，不能合并为一个没有明确概率含义的“总不确定性”。
+运行日志 \path{run.log}、运行清单 \path{run_manifest.json} 和缓存索引 \path{.openbench_cache.json}，分别用于查看执行过程、任务配置与来源信息，以及任务复用情况。这些文件的生成与运行阶段有关，可结合日志和命令输出核对。使用 \texttt{--dump-config} 运行时，中间配置写入 \path{debug/}，包括 \path{runner_config.yaml}、\path{main_nl.yaml}、\path{ref_nml.yaml}、\path{sim_nml.yaml} 和 \path{fig_nml.yaml} 五个文件。
 
-\section{结果目录、缓存、断点续算与可复查性}\label{结果解读与应用指南}
-
-OpenBench 的结果通常写入 \path{output/<project_name>/}，其下固定包含 \path{data/}、\path{metrics/}、\path{scores/}、\path{figures/}、\path{comparisons/}、\path{reports/}、\path{scratch/} 和 \path{tmp/} 八个子目录，同级还有运行日志 \path{run.log}、运行清单 \path{run_manifest.json} 和缓存索引 \path{.openbench_cache.json}。网格结果按指标写成 NetCDF，站点结果写成汇总 CSV。加 \texttt{--dump-config} 运行时，中间配置写入 \path{debug/}，固定为 \path{runner_config.yaml}、\path{main_nl.yaml}、\path{ref_nml.yaml}、\path{sim_nml.yaml} 和 \path{fig_nml.yaml} 五个文件。正式解读时建议从 \path{reports/report.html} 开始，再回到指标表、评分表、图表目录和日志文件核对细节。对于研究论文或项目验收，至少应保留三类材料。一是运行时使用的 \texttt{openbench.yaml}，二是最终报告和关键图表，三是能够说明 OpenBench 版本、参照数据版本、模式版本和运行参数的元数据。
+{\emergencystretch=1.5em
+重复运行时，系统会根据配置、算法版本和输入文件签名判断已完成的评估任务能否复用，并在任务成功完成后更新缓存索引，重网格权重也可跨运行复用。此外，站点任务可显式使用 \texttt{openbench run openbench.\allowbreak{}yaml --resume}，在预处理签名和产物完整性检查通过后复用站点预处理数据，再继续评估。该选项与 \texttt{--force}、\texttt{project.\allowbreak{}force:\ true}、\texttt{--comparison-only} 和 \texttt{project.\allowbreak{}only\_\allowbreak{}drawing:\ true} 互斥。复用情况记录在运行清单中各任务的 \texttt{preprocessing\_\allowbreak{}reused} 字段内。\par}
 
 第~\ref{陆面与地球系统模式评估概论}~章已把可复查性列为评估系统的四项基本要求之一，这里进一步区分三个层次。可追溯是指能够查明每项结果使用了哪些数据、代码、配置和处理步骤。同条件重复计算是指在相同输入与运行环境下能够再次得到一致结果。独立复现是指其他研究者依据公开说明和材料，能够重新完成分析并得到相同或足以支持同一结论的结果。由于并行归约、软件库和重网格实现可能造成微小数值差异，独立复现不一定要求逐位相同，但应事先说明关键指标或校验量的允许误差。
 
-当前 OpenBench 使用增量缓存和断点续算机制。运行过程中，系统会根据配置、算法版本和输入文件签名判断哪些任务可以复用，哪些任务需要重算。缓存索引保存在输出目录内的 \texttt{.openbench\_cache.json}。重网格权重也可跨运行复用。这个设计适合大规模评估，但也要求研究者在正式归档时说明是否使用了缓存、是否执行过 \texttt{--force} 完整重算，以及哪些输入数据发生过变化。
+项目归档应将本次配置、日志、报告、关键图表和输入版本相互对应，并说明异常、跳过和失败的组合，落实第~\ref{保证结果可复查}~节的复查要求。归档记录应同时说明数据与结果来源链和复现实验步骤，以及本次实际使用的缓存与续算方式、复用任务和输入数据变化。使用 \texttt{--force} 时，应结合当前配置选定的任务和运行模式说明重算范围，具体行为见第~\ref{OpenBenchCLI工作流}~节。建议归档内容见表~\ref{tab:openbench_reproducibility_manifest}，各项按实际运行条件和资料情况填写。
 
-缓存命中不等于结果可直接解释。若更换参照数据文件但文件时间戳或路径管理混乱，或者手动移动输出目录，都可能造成解读困难。严谨做法是把每个正式实验的配置、日志、报告和关键输入版本统一归档，并在结论中说明异常组合、跳过组合和失败组合。
+平台在预处理和指标计算前写出 \path{run_manifest.json}，保存解析后配置，以及各任务的变量、模拟、参照数据、缓存键与配置哈希。相关哈希信息还记录 OpenBench 版本、源码指纹，以及输入文件的路径、大小、修改时间和抽样内容摘要。清单写入失败时会记录警告，需结合日志核对记录是否完整。仅绘图且已有清单时，平台保留原评估记录。项目可在这些记录的基础上补充来源与处理过程信息（Provenance），包括原始数据 DOI 或版本、被评估模式的源码版本和外部处理步骤，并按归档需要保存为机器可读的 JSON 或 YAML。对大文件计算的抽样摘要与完整文件校验应分别说明，需要完整校验时可另行保存相应校验值。补充记录的命名与位置按项目归档约定确定。
 
-项目归档应同时覆盖数据与结果来源链和复现实验步骤。数据与结果来源链说明结果从哪些输入文件、参照数据版本、模式输出版本、OpenBench 版本、代码 \texttt{commit} 和配置派生而来。复现实验步骤说明如何重新执行，包括命令行、作业脚本、\texttt{OS}、\texttt{Python} 版本、依赖锁定文件、随机种子、并行设置、缓存策略和是否使用 \texttt{--force}。当前版本会自动写出 \path{output/<project_name>/run_manifest.json}，其中已覆盖解析后配置、每个任务的缓存键与配置哈希，可直接作为归档的一部分。但它不含原始数据的 DOI、模式版本、外部处理步骤和输入文件校验值，因此对外发布时，项目仍应在平台输出之外自行保存一份机器可读的 JSON 或 YAML，补齐表~\ref{tab:openbench_reproducibility_manifest}中平台未覆盖的字段。该文件的命名和位置由项目归档规范统一规定。
-
-需要注意，OpenBench 参照数据注册表中的 \texttt{\_provenance} 只记录六个属性的来源，即时间分辨率、空间分辨率、数据类型、文件分组方式、时区和覆盖年份。来源分三档，\texttt{profile}、\texttt{existing} 和 \texttt{nc} 表示取自已注册 \texttt{profile}、配置中已有值或数据文件本身，置信度最高；\texttt{scan} 表示由目录结构扫描推断，置信度居中；\texttt{default} 表示使用了未经确认的默认值，置信度最低。只有最低一档会在 \texttt{openbench check} 中给出警告，把 \path{project.strict_reference} 设为 \texttt{true} 后则升级为错误。它不是完整的项目来源与处理过程记录。后者还需要记录原始数据、处理步骤、转换公式、软件与配置版本，以及输出文件之间的对应关系。
+需要注意，OpenBench 参照数据注册表中的 \texttt{\_provenance} 只记录六个属性的来源，即时间分辨率、空间分辨率、数据类型、文件分组方式、时区和覆盖年份。来源分三档，\texttt{profile}、\texttt{existing} 和 \texttt{nc} 表示取自已注册 \texttt{profile}、配置中已有值或数据文件本身，置信度最高。\texttt{scan} 表示由目录结构扫描推断，置信度居中。\texttt{default} 表示使用了未经确认的默认值，置信度最低。只有最低一档会在 \texttt{openbench check} 中给出警告，把 \path{project.strict_reference} 设为 \texttt{true} 后则升级为错误。它不是完整的项目来源与处理过程记录。后者还需要记录原始数据、处理步骤、转换公式、软件与配置版本，以及输出文件之间的对应关系。
 
 \begin{table}[H]
 \centering
-\caption{OpenBench 项目可复查归档的最低字段}
+\caption{OpenBench 项目可复查归档的建议内容}
 \label{tab:openbench_reproducibility_manifest}
 \small
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.34\textwidth}X}
+\begin{tabularx}{\textwidth}{L{0.22\textwidth}L{0.34\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
-类别 & 最低字段 & 用途 \\
+类别 & 建议记录内容 & 用途 \\
 \midrule
-平台与环境 & OpenBench \OpenBenchVersion、代码 commit、OS、Python、依赖锁定、容器或 Conda 环境 & 保证同一套复现实验步骤可重新执行 \\
+平台与环境 & OpenBench \OpenBenchVersion、代码 commit、OS、Python 及依赖版本，按实际使用情况记录虚拟环境、容器或 Conda 环境 & 支持运行环境重建和重复计算 \\
 数据与结果来源链 & 模式版本、模式 commit、参照数据 DOI 或版本、访问日期、许可证、输入文件校验值 & 追踪每个分数来自哪批输入 \\
-复现实验步骤 & 配置文件、命令行、重网格方法、时间对齐、掩膜、区域范围、指标参数、随机种子 & 防止隐含处理差异改变结论 \\
+复现实验步骤 & 配置文件、命令行、重网格方法、时间对齐、掩膜、区域范围、指标参数，以及涉及随机过程时使用的随机种子 & 防止隐含处理差异改变结论 \\
 输出校验 & 指标表校验值、关键图表路径、失败组合列表、有效样本数、缓存命中记录 & 支持结果完整性核查 \\
-机器可读的来源与处理过程记录 & 平台自动生成的 \path{run_manifest.json}，加上项目自行补充的 \texttt{JSON/YAML}、\path{run.log} 和 \texttt{--dump-config} 输出 & 便于自动审计和跨项目复查；平台产物只覆盖配置与缓存签名，数据来源链仍需项目自行补齐 \\
+机器可读的来源与处理过程记录 & \path{run_manifest.json}、\path{run.log}、按需保存的 \texttt{--dump-config} 输出及项目补充的 \texttt{JSON/YAML} & 连接运行配置、任务与输入签名，补充数据出处、模式源码版本和外部处理过程，支持自动核查 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{v3 图形界面与集群运行}\label{OpenBenchGUI与远程运行}
+\bilingualheading{section}{图形界面与集群运行}{Graphical Interface and Cluster Execution}\label{OpenBenchGUI与远程运行}
 
-OpenBench v3 提供可选的图形界面（GUI），用于交互式创建配置、选择参照数据、选择模式 profile、管理运行参数和查看运行状态。GUI 更适合教学、首次配置和复杂项目的可视化检查。批量实验和论文复现仍建议保留命令行脚本，因为命令行更容易纳入版本控制和 HPC 作业系统。
-
-安装 GUI 相关功能需要额外依赖，
+OpenBench v3 提供可选的图形界面（GUI），用于交互式创建配置、选择参照数据、选择模式 profile、管理运行参数和查看运行状态。GUI 可载入、预览并导出统一的 \path{openbench.yaml}，交互式配置完成后，可继续使用命令行执行同一项目。GUI 更适合教学、首次配置和复杂项目的可视化检查。批量实验和论文复现仍建议保留命令行脚本，因为命令行更容易纳入版本控制和 HPC 作业系统。安装并启动 GUI 可使用以下命令，其中的 \texttt{[gui]} 可选依赖已包含界面内 SSH 远程运行所需的组件。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 pip install "colm-openbench[gui]"
 openbench gui
 \end{lstlisting}
 
-对大多数集群用户，更直接的方式是在集群环境中安装 OpenBench，并在 Slurm、PBS 或 LSF 脚本中运行 \texttt{openbench run openbench.yaml --cores N}。附录~\ref{OpenBench安装与配置指南}给出安装和集群运行的最小示例。需要远程交互时，应以当前 v3 GUI 实际提供的功能为准。批量实验和正式归档优先使用集群作业脚本。
+需要远程交互时，可在 GUI 中配置 SSH 连接和远端 Python 或 Conda 环境，上传配置，启动检查与评估，并查看日志和运行进度。GUI 通过 SSH 在所连接的远端执行环境中直接运行 OpenBench。
 
-\section{扩展 OpenBench，接入新数据、新模式、新指标与新图表}\label{使用与扩展方法}
+需要排队分配计算资源的集群任务，可通过 Slurm、PBS 或 LSF 作业脚本提交，在作业获得的执行环境中运行 \texttt{openbench run openbench.yaml --cores N}。\texttt{N} 应与作业实际获得的 CPU 资源相匹配。执行端需安装 OpenBench 及运行依赖，并能访问配置所指向的数据。附录~\ref{OpenBench安装与配置指南}~给出安装和集群运行的最小示例。
+
+\bilingualheading{section}{OpenBench 的扩展方法}{Extending OpenBench}\label{使用与扩展方法}
 
 {\emergencystretch=1em
-扩展 OpenBench 应遵循由轻到重的顺序。最轻的一层是配置扩展，用已有的 \texttt{reference registry}、\texttt{model profiles} 和 \path{openbench.yaml} 覆盖变量名或单位即可。再往上一层是注册扩展，用 \texttt{openbench ref register-profile} 或 \texttt{openbench model register} 把新参照数据和新模式写入 \path{registry/profile}。只有在前两层都无法满足需求时，才进入代码层面，新增指标、评分、统计模块、图表或自定义滤镜。\par}
+接入新数据或模式时，可通过 \path{openbench.yaml} 调整已有变量映射和读取设置，或注册供多个项目复用的条目。\texttt{openbench ref register} 注册带有实际目录的数据集，\texttt{openbench ref register-profile} 注册可跨分辨率复用的变量映射模板，\texttt{openbench model register} 注册模式数据配置模板。需要新的计算或绘图逻辑时，可按相应模块的接口扩展指标、评分、统计分析、图表或自定义滤镜。\par}
 
 下面给出四个常见例子。例子中的名称只作为写法示范，正式项目应换成本地真实路径、变量名和数据集名称。
 
-\paragraph{例一，接入一个本地蒸散参照数据。}
-假设本地已有月尺度 ET 产品，文件已经整理为 NetCDF，变量名为 \texttt{ET}，单位为 \texttt{mm day-1}。这类需求不需要改源码，可先注册为参照数据，
+\bilingualheading*{subsubsection}{例一\quad 接入本地蒸散参照数据}{Example 1: Adding a Local Evapotranspiration Reference Dataset}
+假设本地已有月尺度 ET 产品，文件已经整理为 NetCDF，变量名为 \texttt{ET}，单位为 \texttt{mm day-1}。这类需求不需要改源码，可先用以下命令将该产品注册为参照数据。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench ref register MyLocalET \
   --root-dir /data/reference/MyLocalET \
-  --data-type grid \
-  --tim-res Month \
-  --grid-res 0.5 \
-  --years 2001 2020 \
-  --category Water \
+  --data-type grid --tim-res Month --grid-res 0.5 \
+  --years 2001 2020 --category Water \
   -v "Evapotranspiration:ET:mm day-1"
 \end{lstlisting}
 
-然后在 \texttt{openbench.yaml} 中引用，
+注册完成后，即可在 \texttt{openbench.yaml} 的对应变量条目下引用该名称。实际配置文件中通常还会指定评估年份和模拟条目。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 reference:
@@ -369,21 +353,19 @@ reference:
     - MyLocalET
 \end{lstlisting}
 
-验收时先运行 \texttt{openbench ref show MyLocalET}，再用一个模式、一个变量和两三年评估期做小范围 \texttt{openbench check} 与 \texttt{openbench run}。若读取失败，优先检查 \texttt{data\_root}、变量名、单位和时间坐标。
+可先运行 \texttt{openbench ref show MyLocalET} 核对注册信息，再用一个模式、一个变量和两三年评估期进行小范围 \texttt{openbench check} 与 \texttt{openbench run}。本例的数据目录来自注册条目的 \path{root_dir}，读取失败时，应核对该目录、实际文件位置、变量名、单位和时间坐标。若配置了 \path{reference.data_root}，还需检查其覆盖作用。
 
-\paragraph{例二，接入一个新模式输出。}
-假设某个区域陆面模式输出月尺度 ET 和 LH，NetCDF 变量分别为 \texttt{evap} 和 \texttt{lh}。若这种格式会反复使用，建议注册为 \texttt{model profile}，
+\bilingualheading*{subsubsection}{例二\quad 接入新模式输出}{Example 2: Adding Output from a New Model}
+假设某个区域陆面模式输出月尺度 ET 和 LH，NetCDF 变量分别为 \texttt{evap} 和 \texttt{lh}。若这种格式会反复使用，建议用如下命令注册为 \texttt{model profile}。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench model register MyRegionalLSM \
-  --data-type grid \
-  --grid-res 0.1 \
-  --tim-res Month \
+  --data-type grid --grid-res 0.1 --tim-res Month \
   -v "Evapotranspiration:evap:mm day-1" \
   -v "Latent_Heat:lh:W m-2"
 \end{lstlisting}
 
-配置中只需要写实验目录和必要的文件名规则，
+配置中还需指定实验目录和文件名规则，并核对文件分组方式。\path{tim_res} 的 \texttt{Month} 表示时间分辨率，\path{data_groupby} 表示文件分组方式，本例省略后者时默认为 \texttt{Year}，对应按年组织月尺度数据。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 simulation:
@@ -394,17 +376,22 @@ simulation:
     suffix: ""
 \end{lstlisting}
 
-若只是一次性试算，也可以不注册 \texttt{profile}。直接在模拟实验条目的 \texttt{variables} 下局部覆盖变量名即可。同一格式会被多个项目复用时，再注册 \texttt{profile}。
+若只是一次性试算，也可直接使用内联变量映射。对于未注册模式，应在模拟条目的 \path{variables} 中为本次所有评估变量填写非空 \path{varname}，同时提供 \path{model} 和 \path{root_dir}，并核对单位及文件组织方式。同一格式会被多个项目复用时，可注册为 \texttt{profile}。
 
-\paragraph{例三，新增一个指标。}
-假设研究问题关心相对平均绝对误差，且当前版本没有合适的 NMAE 指标。可在指标模块中加入一个最小实现，核心计算为
+\bilingualheading*{subsubsection}{例三\quad 配置并检查已有指标}{Example 3: Configuring and Checking an Existing Metric}
+若需用归一化平均绝对误差描述相对误差，可直接使用内置的 \texttt{NMAE}。该指标在同一组有效配对样本上，以参照值绝对值的平均值对 MAE 归一化，等价计算式为
+\begingroup
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{equation}
+\mathrm{NMAE}=
+\frac{\sum_{i=1}^{n}|S_i-O_i|}{\sum_{i=1}^{n}|O_i|},
+\qquad \sum_{i=1}^{n}|O_i|>0.
+\end{equation}
+\endgroup
+其中 $S_i$ 和 $O_i$ 分别为有效配对的模拟与参照值，$n$ 为有效配对样本数。该实现按共同有效样本处理缺测，分母为零时返回缺测值。可直接在配置中调用。
 
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true]
-NMAE = mean(abs(sim - obs)) / mean(abs(obs))
-\end{lstlisting}
-
-实现时应沿用 \path{openbench/core/metrics.py} 中已有指标的输入、缺测处理和返回格式，不另建一套读取流程。随后在配置中调用，
-
+\par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 metrics:
   - bias
@@ -412,12 +399,19 @@ metrics:
   - correlation
   - NMAE
 \end{lstlisting}
+\end{minipage}\par
 
-验收重点不是只看程序能否运行，而是用一组小数组手算结果。例如模拟值为 \texttt{[2, 4, 6]}、参照值为 \texttt{[1, 5, 5]} 时，\texttt{NMAE} 应为 \texttt{(1+1+1)/3/((1+5+5)/3)}，约为 \texttt{0.273}。这个检查能防止分母、缺测值和最佳方向写错。
+可用小数组核对计算结果。例如模拟值为 \texttt{[2, 4, 6]}、参照值为 \texttt{[1, 5, 5]} 时，绝对误差之和为 3，参照绝对值之和为 11，因此 $\mathrm{NMAE}=3/11\approx0.273$。该指标越小越好，核对时还应检查配对缺测和零分母时的返回结果。
 
-\paragraph{例四，新增一个季节循环图表。}
-假设 ET 的年均 RMSE 不高，但怀疑模式把雨季蒸散峰值提前了。Taylor 图和总分不容易直接显示这种问题，可以新增一个“月平均季节循环偏差”图表。最低实现是读取已有逐月评估结果，按月份汇总模拟和参照数据，画出 12 个月的均值曲线或偏差柱状图。配置中只暴露一个图表名称，
+确需新增指标时，可在 \path{openbench/core/metrics.py} 的 \texttt{metrics} 类中添加公开方法，接受模拟与参照的 \texttt{xarray.DataArray}，沿用 \path{self._validate_inputs} 进行输入校验，并保持已有指标的时间维计算和返回格式。公开方法由指标注册表自动发现，配置名称应与方法名一致，接口说明见附录~\ref{扩展OpenBench的方法与技巧}。
 
+\bilingualheading*{subsubsection}{例四\quad 新增季节循环图表}{Example 4: Adding a Seasonal Cycle Plot}
+假设 ET 的年均 RMSE 不高，但怀疑模式把雨季蒸散峰值提前了。现有站点时间序列图可用于检查峰值位置。若还需比较多年平均月气候态，可读取经单位处理、时间对齐和有效样本配对后、保留时间维的模拟与参照序列，按月份汇总，绘制 12 个月的均值曲线或偏差柱状图。
+
+{\emergencystretch=2em
+\texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias} 可作为本例自定义图表的名称。接入时，应实现读取上述序列并绘图的函数，在 \texttt{openbench/\allowbreak{}data/\allowbreak{}fignml/\allowbreak{}figlib.\allowbreak{}yaml} 的 \texttt{comparison\_\allowbreak{}nml} 中增加 \texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}source} 条目并指向相应图形配置文件，再在 \texttt{ComparisonProcessing} 中提供 \texttt{scenarios\_\allowbreak{}Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}comparison} 方法或等效的混入实现，由该入口调用绘图函数。如需支持仅重绘模式，还需在 \texttt{openbench/\allowbreak{}visualization/\allowbreak{}only\_\allowbreak{}drawing.\allowbreak{}py} 中补充对应入口，具体见附录~\ref{扩展OpenBench的方法与技巧}。完成接入后，可在配置中调用。\par}
+
+\par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 comparison:
   enabled: true
@@ -425,27 +419,24 @@ comparison:
     - Taylor_Diagram
     - Seasonal_Cycle_Bias
 \end{lstlisting}
+\end{minipage}\par
 
-新增图表前应先确认现有 HeatMap、Taylor、Target、Ridgeline 或 Portrait\_Plot\_seasonal 图不能回答问题。新增后至少用一个变量、一个模式和一个参照数据生成图表，并核对 12 个月样本数、月份顺序和单位。若只是论文中的一次性展示，更简单的做法是从 OpenBench 输出表读取结果，在论文绘图脚本中单独作图，不必把它注册为平台图表。
+可先用一个变量、一个模式和一个参照数据生成图表，核对 12 个月的样本数、月份顺序和单位。若只是一次性展示，也可在独立绘图脚本中读取相同的配对时间序列完成绘图。上述案例之外的注册、缓存和代码扩展入口速查见附录~\ref{扩展OpenBench的方法与技巧}。
 
-多数扩展可以先停留在配置和注册层，把新模拟实验接入已有 \texttt{profile}，或把本地参照数据整理成 \texttt{registry} 条目。只有当研究问题需要新增指标定义、评分归一化、统计模块、图表类型或特殊数据滤镜时，才需要修改代码。附录~\ref{扩展OpenBench的方法与技巧}给出当前版本的注册、缓存和扩展速查。
+\bilingualheading{section}{评估结果的核对}{Checking Evaluation Results}\label{OpenBench评估最低验收清单}
 
-\section{OpenBench 评估的最低验收清单}\label{OpenBench评估最低验收清单}
+完成运行后，应把平台检查结果、实际输出和评估依据相互核对。\texttt{openbench check} 会检查配置、数据路径、变量与指标名称，以及部分指标适用条件。运行后的核对还需结合实际样本、结果完整性和第~\ref{把需求转化为判定规则}~节确定的判定规则，说明本次结果能够支持哪些科学或应用判断。具体可结合任务和实际开展的分析核对以下内容。
 
-需要区分平台检查与科学判定。\texttt{openbench check} 用于检查配置、数据路径和指标名称等内容能否按当前设置执行，不判断模式是否满足科学或应用要求。变量、指标、比较项和判定规则应由已经明确的评估目标决定。
-
-一次 OpenBench 评估在提交前，至少应通过以下检查。
-
-\begin{enumerate}
-\item \texttt{openbench check openbench.yaml} 通过，且检查输出与最终使用的配置文件一致。
+\begin{enumerate}[nosep]\mediumlinespacing
+\item \texttt{openbench check openbench.yaml} 已通过，所检查的配置与最终运行配置一致。
 \item 参照数据名称来自 \texttt{registry}，模式输出使用明确的 \texttt{model profile} 或显式变量映射。
-\item 评估期、空间范围、重网格方法、统一掩膜和时间对齐规则已写入配置。
-\item \texttt{metrics}、\texttt{scores}、\texttt{uncertainty}、\texttt{comparison} 和 \texttt{statistics} 的选择能回答评估问题。若使用 MFM，应解释其分量含义。若启用不确定性分析，应检查参与指标、重采样次数、块长、随机种子和有效重采样次数。
-\item 若使用缓存或断点续算，应说明是否执行过 \path{--force} 完整重算，以及哪些结果来自复用缓存。
-\item 失败、跳过或样本不足的组合应在结论中说明，不能只展示成功图表。
-\item 归档目录应保留配置、日志、OpenBench \OpenBenchVersion、参照数据版本、模式版本、代码 commit、OS/依赖锁定、随机种子、关键图表和关键指标表。
-\item 输入数据应满足所采用 CF 版本的强制要求，并按数据内容核对 \texttt{standard\_name}、\texttt{units}、\texttt{calendar}、\texttt{bounds}、\texttt{cell\_methods} 和 \texttt{ancillary\_variables}。项目额外要求应与 CF 要求分开记录。
-\item 项目归档应在平台输出之外补充机器可读的来源与处理过程记录、数据与结果来源链、复现实验步骤、输入校验值和指标表校验值，并注明这些文件由项目生成还是由平台直接输出。
+\item 已核对并记录评估期、空间范围及实际采用的重网格、掩膜和时间对齐设置，包括生效的默认值。
+\item \texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics} 的选择与评估问题对应，使用 MFM 时已解释其分量。另行开展不确定性分析时，已按实际方法归档脚本、样本和参数。重采样记录抽样单元、拟定及有效重复次数、适用块长等设定，参照敏感性记录资料与共同样本，集合比较记录成员及汇总方式，具体见第~\ref{评估结论的不确定性与稳健性}~节。
+\item \looseness=-1 已记录实际使用的缓存和续算方式、复用结果，以及是否使用 \texttt{--force} 绕过增量评估缓存重新计算。重算范围与实际配置和运行模式一致。
+\item 失败、跳过或样本不足的组合已在报告中说明，并据此限定结论范围。
+\item 已结合实际运行条件，按表~\ref{tab:openbench_reproducibility_manifest}~核对归档材料的完整性，所记录的配置、运行环境、输入版本与输出结果能够相互对应。
+\item {\emergencystretch=1em 采用 CF 约定的数据已按所用版本核对相应要求，并结合数据检查 \texttt{standard\_\allowbreak{}name}、\texttt{units}、\texttt{calendar}、\texttt{bounds}、\texttt{cell\_\allowbreak{}methods} 和 \texttt{ancillary\_\allowbreak{}variables} 等字段。项目补充的数据解释与假设已另行记录。\par}
+\item 已在平台记录的基础上补齐项目所需的来源与处理过程信息，并注明补充记录的位置。按需保存的完整文件校验值已注明校验方法及记录来源。
 \end{enumerate}
 
-平台把已经确定的评估方案执行得更一致，也把配置、样本和版本记录下来供他人核对。它不替研究者选择问题、判断参照数据是否可靠，也不能替代对结论适用范围的说明。第~\ref{典型评估案例分析}~章将用具体案例说明，如何把前面各章的数据、指标、流程和平台输出汇合为一组适用范围明确的评估结论。
+完成这些核对后，可结合指标表、图表及其对应的样本与比较条件解释模式表现。第~\ref{典型评估案例分析}~章通过具体案例说明如何组织这些材料，并形成适用范围明确的评估结论。

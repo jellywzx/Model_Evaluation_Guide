@@ -1,103 +1,203 @@
 \chapter{OpenBench安装与配置指南}\label{OpenBench安装与配置指南}
+\englishheading{appendix}{OpenBench Installation and Configuration Guide}
+\begingroup\setlength{\emergencystretch}{2em}
 
-本附录给出当前 OpenBench 的最小安装、检查和运行流程。正文第~\ref{OpenBench评估系统} 章解释平台如何工作，本附录主要关注如何把环境、数据和 \texttt{openbench.yaml} 准备到可以运行的状态。命令示例按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。若安装的是更新版本，应以 \texttt{openbench --help} 和发行说明为准。
+本附录给出当前 OpenBench 的最小安装、检查和运行流程。正文第~\ref{OpenBench评估系统}~章解释平台如何工作，本附录主要关注如何把环境、数据和 \texttt{openbench.yaml} 准备到可以运行的状态。其中，第~\ref{sec:appa_minimal_run}~节概括运行流程，第~\ref{sec:appa_data_prep}、\ref{sec:appa_checklist}~节分别说明数据准备和配置检查。命令示例按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。若安装的是更新版本，应以 \texttt{openbench --help} 和发行说明为准。
 
-\section{环境要求与推荐安装}
+\bilingualheading{section}{环境要求与推荐安装}{Environment Requirements and Recommended Installation}\label{sec:appa_install}
 
 OpenBench 当前要求 Python 3.10 及以上版本。日常使用建议创建独立虚拟环境，避免与模式后处理脚本或系统 Python 混用。
 
-\subsection{使用 \texttt{venv} 和 \texttt{pip} 安装}
+\needspace{8\baselineskip}
+\bilingualheading{subsection}{常规安装}{Standard Installation}
 
-最直接的安装方式如下。
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+可用 \texttt{venv} 或 Conda/Mamba 创建独立环境，选择一种即可。使用 \texttt{venv} 时，安装命令如下。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install colm-openbench
+pip install "colm-openbench==3.1.1"
 \end{lstlisting}
+\end{minipage}\par
 
-安装完成后先运行自检，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+如果机器上 Cartopy、NetCDF、PROJ 等地理依赖安装困难，可先用 Conda 或 Mamba 从 conda-forge 安装科学计算与地理依赖，再在同一环境内用 pip 安装 OpenBench。以 Mamba 为例，安装顺序如下。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+mamba create -n openbench -c conda-forge \
+  python=3.12 pip cartopy netcdf4
+mamba activate openbench
+python -m pip install "colm-openbench==3.1.1"
+\end{lstlisting}
+\end{minipage}\par
+
+这种安装方式由 conda-forge 提供底层依赖，由 pip 安装本书指定版本的 OpenBench。若后续需要调整底层依赖，应重新创建环境并按这一顺序安装，避免在已有 pip 安装之上反复用 Conda 或 Mamba 改动依赖。
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+安装完成后，先用内置样例检查配置与数据是否可用。以下命令默认只执行预检查，不运行评估。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench smoke-test
 \end{lstlisting}
+\end{minipage}\par
 
-若希望用内置样例完整跑一遍评估、绘图和报告生成，可执行。
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+若要运行内置样例的评估与绘图，可加上 \texttt{--run}（默认在临时目录运行并在退出后自动清理，如需保留配置与图件供查看，可再加 \texttt{--keep}，见附录~\ref{典型评估代码示例与结果展示}）。内置样例默认关闭报告生成，报告开关见第~\ref{sec:appa_minimal_run}~节。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench smoke-test --run
 \end{lstlisting}
+\end{minipage}\par
 
-\subsection{可选功能依赖}
+\needspace{8\baselineskip}
+\bilingualheading{subsection}{可选功能依赖}{Dependencies for Optional Features}
 
-OpenBench 的基础安装已经包含命令行评估、统计、绘图和 HTML 报告。以下可选依赖只在特定场景需要，
-
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-pip install "colm-openbench[gui]"     # GUI 图形界面
-pip install "colm-openbench[remote]"  # GUI 中的 SSH 远程运行
-pip install "colm-openbench[report]"  # PDF 报告相关依赖
-pip install "colm-openbench[all]"     # 安装全部可选功能
-\end{lstlisting}
-
-如果机器上 Cartopy、NetCDF、PROJ 等地理依赖安装困难，官方推荐先用 conda-forge/mamba 准备科学计算栈，再用 pip 安装 OpenBench，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+OpenBench 的基础安装已经包含命令行评估、统计、绘图和 HTML 报告。以下可选依赖只在使用相应功能时安装。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-mamba create -n openbench -c conda-forge python=3.12 cartopy netcdf4
-mamba activate openbench
-pip install colm-openbench
+pip install "colm-openbench[gui]==3.1.1"    # GUI（含 SSH 远程运行）
+pip install "colm-openbench[remote]==3.1.1" # 仅 SSH 依赖（无 GUI）
+pip install "colm-openbench[all]==3.1.1"    # 安装全部可选功能
 \end{lstlisting}
+\end{minipage}\par
 
-如果 conda-forge 尚未提供与你正在使用的 OpenBench 发行版对应的包，教材中的稳定建议是优先使用 \texttt{pip install colm-openbench}，需要 geospatial 库时再用 conda-forge 解决底层依赖。
+当前稳定版生成 HTML 报告和内嵌图像的单文件 HTML 报告，已取消 PDF 报告生成。旧的 \texttt{[report]}、\texttt{[plot]}、\texttt{[statistics]} 和 \texttt{[migration]} 安装选项仅作为空的兼容入口保留，无需单独安装。
 
-\subsection{源码开发安装}
+\bilingualheading{subsection}{源码开发安装}{Installation from Source for Development}
 
-如果需要修改 OpenBench 源码、添加指标或调试 registry，可从源码安装，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+如果需要修改 OpenBench 源码、添加指标或调试 registry，可从源码安装。以下命令切换到本书核对的提交，并在独立开发环境中安装。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 git clone https://github.com/CoLM-SYSU/OpenBench.git
 cd OpenBench
+git checkout --detach c1565be3d820b2909ffefe2c463b96247afd66e5
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 openbench smoke-test
 \end{lstlisting}
+\end{minipage}\par
 
-源码开发安装只适合开发者。普通评估用户不应为了运行一个案例而修改源码目录。
+\bilingualheading{section}{Cartopy 底图与离线环境}{Cartopy Basemaps and Offline Environments}\label{sec:naturalearth}
 
-\section{Cartopy 底图与离线环境}\label{sec:naturalearth}
+绘制地图类图表时，Cartopy 可能需要 Natural Earth 底图。联网工作站可在首次绘图时下载缺失文件，无外网的集群计算节点则需提前准备。如果只生成不含地图底图的表格或分布图，该步骤不是必需的。
 
-绘制地图类图表时，Cartopy 可能需要 Natural Earth 底图。联网工作站通常会按 Cartopy 机制自动缓存。无外网的集群计算节点则可能在绘图阶段失败。稳妥做法是在可联网环境中按 Cartopy 官方说明准备共享缓存目录，并在运行 OpenBench 的作业脚本中设置同一个 \texttt{CARTOPY\_DATA\_DIR}。如果只生成不含地图底图的表格或分布图，该步骤不是必需的。
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+\texttt{CARTOPY\_DATA\_DIR} 指定已有底图的查找目录，缺失文件的下载位置由 \texttt{cartopy.\allowbreak{}config["data\_\allowbreak{}dir"]} 决定，两者并不自动相同\footnotemark。因此，在联网环境中准备缓存时，应显式把下载目录设为将要迁移的目录。下面以海岸线、陆地、湖泊和河流图层为例，预取常用尺度的文件。
 
-\section{最小运行流程}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+export CARTOPY_DATA_DIR="$PWD/cartopy-data"
+python - <<'PY'
+import os
+from pathlib import Path
+import cartopy
+from cartopy.io import shapereader
 
-安装通过后，从空目录开始建立一个评估项目，
+cartopy.config["data_dir"] = Path(os.environ["CARTOPY_DATA_DIR"])
+for scale in ("110m", "50m"):
+    for name in ("coastline", "land", "lakes"):
+        shapereader.natural_earth(scale, "physical", name)
+shapereader.natural_earth(
+    "10m", "physical", "rivers_lake_centerlines"
+)
+PY
+\end{lstlisting}
+\end{minipage}\par
+\footnotetext{Cartopy 配置说明，\url{https://cartopy.readthedocs.io/stable/reference/config.html}。}
+
+下载后，将整个 \texttt{cartopy-data/} 目录复制到离线环境，保留 \texttt{shapefiles/\allowbreak{}natural\_\allowbreak{}earth/\allowbreak{}physical/} 的层级及各图层的 \texttt{.shp}、\texttt{.shx}、\texttt{.dbf} 等配套文件。在运行 OpenBench 的作业脚本中，将 \texttt{CARTOPY\_DATA\_DIR} 设为复制后的绝对路径，并在启动 Python 前导出该变量。
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+离线环境中可用以下代码核对示例图层的文件是否齐全、能否读取。它直接读取本地文件，不尝试联网补齐。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+python - <<'PY'
+import os
+from pathlib import Path
+from cartopy.io import shapereader
+
+root = Path(os.environ["CARTOPY_DATA_DIR"])
+layers = [f"ne_{s}_{n}" for s in ("110m", "50m")
+          for n in ("coastline", "land", "lakes")]
+layers.append("ne_10m_rivers_lake_centerlines")
+for layer in layers:
+    base = root / "shapefiles/natural_earth/physical" / layer
+    for suffix in (".shp", ".shx", ".dbf"):
+        path = base.with_suffix(suffix)
+        assert path.is_file(), path
+    reader = shapereader.Reader(str(base.with_suffix(".shp")))
+    assert len(reader) > 0, base
+    reader.close()
+print("Basemap files verified")
+PY
+\end{lstlisting}
+\end{minipage}\par
+
+示例只覆盖上述图层与尺度。小区域地图可能自动采用更精细的陆地或湖泊图层，其他图表也可能使用不同底图。应按实际绘图选项补齐文件，并在无外网条件下试绘所需图表。
+
+\bilingualheading{section}{最小运行流程}{Minimal Run Workflow}\label{sec:appa_minimal_run}
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+安装检查通过后，先按第~\ref{sec:appa_data_prep}~节准备好本地参照数据和模拟输出。以下命令在已激活的 OpenBench 环境中执行，用于从空目录建立评估项目。\texttt{openbench init} 会交互式生成配置，不会下载完整的参照与模拟资料。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 mkdir et_demo
 cd et_demo
 openbench init
+\end{lstlisting}
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+配置生成后，按第~\ref{sec:appa_checklist}~节核对资料路径、变量映射、评估时段和所选指标，再依次进行预检查与评估。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench check openbench.yaml
 openbench run openbench.yaml
 \end{lstlisting}
+\end{minipage}\par
 
-\texttt{openbench init} 会交互式生成配置。正式运行前应执行 \texttt{openbench check openbench.yaml}，它会检查 YAML 结构、参照数据、模拟数据、变量映射和常见路径问题。运行结果默认写入 \path{output/<project_name>/}，其中 \path{reports/report.html} 是最适合首先阅读的入口。
+\texttt{openbench check} 检查配置结构、资料路径、变量映射和文件可用性等问题。通过预检查不表示全部数据已经完成处理，也不代表其科学质量已经得到验证，仍需结合运行日志和输出检查实际处理结果。
 
-修改配置后重复运行即可复用缓存，
+运行结果目录为 \texttt{<project.\allowbreak{}output\_dir>/\allowbreak{}<project.\allowbreak{}name>/}，采用默认输出设置时为 \texttt{output/\allowbreak{}<project\_name>/}。下文的 OpenBench 报告与运行日志路径均相对于这一结果目录。
+
+\texttt{init} 生成的配置默认启用 \texttt{project.\allowbreak{}generate\_report}，而内置样例默认关闭该开关。启用后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html}，\texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html} 则将图像嵌入单个文件，便于分享。
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+重复运行时，默认只复用与当前任务配置匹配且输出完整的缓存结果。配置变化影响到的任务会重新计算。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench run openbench.yaml
 \end{lstlisting}
+\end{minipage}\par
 
-如果需要完整重算，使用，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+若站点评估中断，希望复用已完成且与当前任务签名一致的预处理数据，可使用 \texttt{--resume}。指标与评分仍会重新计算。
+
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+openbench run openbench.yaml --resume
+\end{lstlisting}
+
+\texttt{--resume} 会检查预处理完成标记和所需文件，不满足复用条件的任务仍重新预处理。它不能与 \texttt{--force}、\texttt{project.\allowbreak{}force: true}、\texttt{--comparison-only} 或 \texttt{project.\allowbreak{}only\_\allowbreak{}drawing: true} 同用。
+\end{minipage}\par
+
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+若要绕过增量任务缓存，按当前配置与运行模式重算所选任务，可使用 \texttt{--force}。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench run openbench.yaml --force
 \end{lstlisting}
+\end{minipage}\par
 
-\section{数据准备原则}
+\bilingualheading{section}{数据准备原则}{Principles for Data Preparation}\label{sec:appa_data_prep}
 
-OpenBench 不会随软件包分发用户的参照数据和模式输出。用户需要在本地准备两类目录，参照数据根目录和模拟数据根目录。配置文件中的 \path{reference.data_root} 指向参照数据根目录。\path{simulation.<label>.root_dir} 指向某个模式实验输出目录。
+OpenBench 不会随软件包分发用户的参照数据和模式输出。用户需要在本地准备两类目录，参照数据根目录和模拟数据根目录。配置文件中的 \texttt{reference.\allowbreak{}data\_root} 指向参照数据根目录。\texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir} 指向某个模式实验输出目录。
 
-建议把配置、参照数据、模拟输出和归档结果分开管理。一个最小项目可按如下方式组织，
+建议把配置、参照数据、模拟输出和归档结果分开管理。一个最小项目可按如下方式组织。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 et_demo/
@@ -105,63 +205,68 @@ et_demo/
   output/                    # OpenBench 写出结果与 run.log
 
 /data/OpenBench/reference/Grid/LowRes/
-  GLEAM_v4.2a_LowRes/
-  FLUXCOM_LowRes/
+  Water/Evapotranspiration/GLEAM_v4.2a/
+  Heat/Latent_Heat/FLUXCOM/
 
 /data/OpenBench/simulation/
   colm2024_control/
   colm2024_new_scheme/
 \end{lstlisting}
 
-其中 \path{et_demo/openbench.yaml} 记录本次评估设计，\path{/data/OpenBench/reference} 作为 \path{reference.data_root}，每个模拟实验目录作为一个 \path{simulation.<label>.root_dir}。目录名应使用 \texttt{reference registry} 中的条目名，例如 \path{FLUXCOM_LowRes} 而不是 \path{FLUXCOM}，后者不是有效条目。OpenBench 自身的运行日志写在 \path{output/<project_name>/run.log}，不会在项目根目录另建 \path{logs/}；若需要保存作业调度系统的日志，可自行增设目录并与之区分。不要为了某次评估临时改动原始数据目录。需要改变评估对象时，应修改 \texttt{openbench.yaml} 或注册新的 \texttt{profile}。
+其中 \texttt{et\_demo/\allowbreak{}openbench.yaml} 记录本次评估设计，\texttt{/data/\allowbreak{}OpenBench/\allowbreak{}reference/\allowbreak{}Grid/\allowbreak{}LowRes} 作为 \texttt{reference.\allowbreak{}data\_root}，每个模拟实验目录作为一个 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir}。配置引用的是参照数据注册表（\texttt{reference registry}）中的条目名，例如 \texttt{FLUXCOM\_\allowbreak{}LowRes}。磁盘目录则按条目中的 \texttt{root\_dir} 与变量的 \texttt{sub\_dir} 组织，不必与条目同名。本例使用网格资料，显式设置的 \texttt{reference.\allowbreak{}data\_root} 会覆盖条目的 \texttt{root\_dir}，程序随后在这一目录下拼接变量子目录，因此根目录需包含 \texttt{Grid/\allowbreak{}LowRes} 这一层级。
 
-\subsection{参照数据}
+OpenBench 自身的运行日志为结果目录中的 \texttt{run.log}，不会在项目根目录另建 \texttt{logs/}。若需要保存作业调度系统的日志，可自行增设目录并与之区分。不要为了某次评估临时改动原始数据目录。需要改变评估对象时，应修改 \texttt{openbench.yaml} 或注册新的 \texttt{profile}。
 
-优先使用 OpenBench 已知的 \texttt{reference registry} 名称，而不是在配置里手写任意数据集名。准备数据后可先扫描，
+\bilingualheading{subsection}{参照数据}{Reference Data}
+
+选择参照数据时，可先列出已有条目、查看所选条目的路径与变量设置，再预览本地目录的扫描结果。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench ref list
 openbench ref show GLEAM_v4.2a_LowRes
-openbench ref scan /data/Reference
+openbench ref scan /data/OpenBench/reference --dry-run
 \end{lstlisting}
 
-如果某个本地参照数据没有收录，应先注册 \texttt{profile}，再在 \texttt{openbench.yaml} 中引用它。注册和扩展细节见附录~\ref{扩展OpenBench的方法与技巧}。
+扫描目录可以是资料的上层目录，不必与配置中的网格资料根目录处于同一层级。\texttt{ref scan} 还可用于注册新资料，示例中的 \texttt{--dry-run} 只预览，不写入注册表。如果某个本地参照数据没有收录，应先注册 \texttt{profile}，再在 \texttt{openbench.yaml} 中引用它。注册和扩展细节见附录~\ref{扩展OpenBench的方法与技巧}。
 
-\subsection{模拟数据}
+\bilingualheading{subsection}{模拟数据}{Simulation Data}
 
-模拟数据建议按实验独立存放，并保持文件命名规则稳定。对已有模式 \texttt{profile}，例如 CoLM2024、CLM5、NoahMP5 或 VIC5，配置中只需要给出 profile 名称、根目录和必要的文件名前后缀。对未知模式，应先查询或创建 model profile，
+模拟数据建议按实验独立存放，并保持文件命名规则稳定。对已有模式 \texttt{profile}，例如 CoLM2024、CLM5、NoahMP5 或 VIC5，配置中只需要给出 profile 名称、根目录和必要的文件名前后缀。可先查询并检查所用的模式 \texttt{profile}，再预览实际模拟目录的扫描结果。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench model list
 openbench model show CoLM2024
 openbench model validate CoLM2024
-openbench sim scan /data/Simulation/CoLM2024
+openbench sim scan \
+  /data/OpenBench/simulation/colm2024_control --dry-run
 \end{lstlisting}
 
-当 \texttt{profile} 中的变量名与本次模式输出不完全一致时，可在 \path{simulation.<label>.variables} 下局部覆盖，而不必复制整个 \texttt{profile}。
+\texttt{model validate} 检查 \texttt{profile} 中的变量名、单位和表达式等设置，实际文件能否正确读取仍需结合项目预检查与运行结果判断。\texttt{sim scan} 用于生成模拟配置片段，示例中的 \texttt{--dry-run} 只预览结果。
 
-\section{\texttt{openbench.yaml} 的最小检查清单}
+当 \texttt{profile} 中的变量名与本次模式输出不完全一致时，可在 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}variables} 下局部覆盖，而不必复制整个 \texttt{profile}。未收录的模式可在项目配置中直接填写变量映射及必要的数据设置，需要在多个项目中复用时，再注册 model profile。
 
-附录~\ref{openbench.yaml完整配置模板} 给出完整模板。正式运行前，至少检查以下项目，
+\bilingualheading{section}{\texttt{openbench.yaml} 的最小检查清单}{Minimum Checklist for \texttt{openbench.yaml}}\label{sec:appa_checklist}
+
+附录~\ref{openbench.yaml完整配置模板}~给出完整模板。正式运行前，至少检查以下项目。
 
 \begin{enumerate}
 \item \texttt{project.name} 是否是简单项目名，\texttt{project.output\_dir} 是否可写。
 \item \texttt{project.years} 是否落在参照数据和模拟数据共同覆盖的时间范围内。
-\item \path{project.tim_res}、\path{project.grid_res}、\path{project.weight} 和 \path{project.unified_mask} 是否与实验设计一致。
+\item \texttt{project.\allowbreak{}tim\_\allowbreak{}res}、\texttt{project.\allowbreak{}grid\_\allowbreak{}res}、\texttt{project.\allowbreak{}time\_\allowbreak{}alignment}、\texttt{project.\allowbreak{}weight} 和 \texttt{project.\allowbreak{}unified\_\allowbreak{}mask} 是否与实验设计一致，时间对齐和共同有效样本的要求是否得到落实。
 \item \texttt{evaluation.variables} 是否使用 OpenBench 标准变量名。
-\item \path{reference.data_root} 是否存在。每个变量绑定的数据源是否能被 \texttt{ref show} 查询到。
-\item \texttt{simulation} 下是否直接列出实验标签，并为每个实验指定 \texttt{model} 和 \texttt{root\_dir}。
-\item 每个模拟条目是否有 \texttt{model} 与 \texttt{root\_dir}，必要时是否给出 \texttt{prefix}、\texttt{suffix} 或变量覆盖。
+\item 每个变量绑定的参照条目是否能用 \texttt{ref show} 查询到，其条目路径、\texttt{reference.\allowbreak{}data\_root} 或局部覆盖最终解析出的资料路径是否正确且可访问。
+\item \texttt{simulation} 下是否直接列出实验标签，并为每个实验指定 \texttt{model} 和 \texttt{root\_dir}，必要时是否给出 \texttt{prefix}、\texttt{suffix} 或变量覆盖。
 \item \texttt{metrics}、\texttt{scores}、\texttt{comparison.items} 和 \texttt{statistics.items} 是否只包含当前 OpenBench 支持的名称。
-\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \path{project}、\path{evaluation}、\path{reference}、\path{simulation}、\path{metrics}、\path{scores}、\path{uncertainty}、\path{comparison} 和 \path{statistics} 九个顶层块（\path{options} 作为 \path{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。
-\item 论文级评估是否设置 \texttt{project.strict\_reference: true}，把参照数据低置信度来源标记从警告升级为错误。
+\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics} 八个正式顶层块（\texttt{options} 作为 \texttt{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。当前稳定版不接受 \texttt{uncertainty} 顶层块。
+\item 正式评估是否启用 \texttt{project.\allowbreak{}strict\_\allowbreak{}reference: true}，将参照关键元数据中已标记为低置信度默认值的情况从警告升级为错误。这项检查针对元数据来源，资料的科学质量仍需另行核验。
 \end{enumerate}
 
-\section{集群与批处理运行}
+\bilingualheading{section}{集群与批处理运行}{Cluster and Batch Execution}
 
-在集群上运行 OpenBench 有两种常见方式。最简单、最可复现的方式是在集群环境中直接安装 OpenBench，并通过作业脚本执行命令行。GUI 远程运行适合交互式项目配置和运行状态查看，但不是批量评估的首选。
+集群批处理可通过作业脚本调用 OpenBench 命令行，适合重复执行既定配置。需要交互式配置项目或查看运行状态时，也可使用 GUI 远程运行。
 
-Slurm 作业脚本示例，
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+下面以 Slurm 为例，指定项目目录并激活已安装 OpenBench 的环境，再依次进行预检查与评估。环境与项目路径需替换为实际位置，底图目录按本附录第~\ref{sec:naturalearth}~节准备。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 #!/bin/bash
@@ -171,39 +276,54 @@ Slurm 作业脚本示例，
 #SBATCH --cpus-per-task=16
 #SBATCH -t 04:00:00
 #SBATCH -o openbench_%j.log
+#SBATCH --chdir=/path/to/et_demo
 
-source ~/openbench-env/bin/activate
+set -e
+source /path/to/openbench-env/bin/activate
 export CARTOPY_DATA_DIR=/shared/cartopy
 
 openbench check openbench.yaml
-openbench run openbench.yaml --cores 16
+openbench run openbench.yaml --cores "$SLURM_CPUS_PER_TASK"
 \end{lstlisting}
+\end{minipage}\par
 
-文件锁不能代替并发写入控制，不应为了规避共享文件系统问题而默认设置 \path{HDF5_USE_FILE_LOCKING=FALSE}。只有在输入只读、每个任务使用独立输出目录、没有并发写者，并且集群管理员已确认文件系统兼容性时，才可按站点规范调整该变量。若节点内存有限，应减少 \texttt{--cores}，或在 \texttt{project.dask} 中配置更明确的 \texttt{worker} 数量和内存限制。
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
+\texttt{set -e} 使预检查失败时停止脚本，\texttt{--cores} 则读取 Slurm 实际申请的每任务 CPU 数量。将脚本保存为 \texttt{openbench.slurm} 后，可在登录节点提交作业。
 
-\section{常见安装与运行问题}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
+sbatch openbench.slurm
+\end{lstlisting}
+\end{minipage}\par
 
-表~\ref{tab:openbench_install_faq} 汇总了 OpenBench 初次运行时的常见问题与处理建议。
+文件锁不能代替并发写入控制，不应为了规避共享文件系统问题而默认设置 \texttt{HDF5\_\allowbreak{}USE\_\allowbreak{}FILE\_\allowbreak{}LOCKING=FALSE}。只有在输入只读、每个任务使用独立输出目录、没有并发写者，并且集群管理员已确认文件系统兼容性时，才可按站点规范调整该变量。
+
+若节点内存有限，可先减少 \texttt{--cores}。采用 Dask 分布式运行时，需启用 \texttt{project.\allowbreak{}dask.\allowbreak{}enabled}，并在同一 \texttt{project.\allowbreak{}dask} 块下用 \texttt{n\_workers} 和 \texttt{memory\_limit} 设置工作进程数量与内存上限，使其与 Slurm 分配的资源保持一致。
+
+\bilingualheading{section}{常见安装与运行问题}{Common Installation and Runtime Issues}
+
+表~\ref{tab:openbench_install_faq}~汇总了 OpenBench 初次运行时的常见问题与处理建议。排查报错时可按环境安装、依赖缺失、权限与路径三类现象对应核对。
 
 \begin{table}[!htbp]
 \centering
 \caption{OpenBench 初次运行常见问题}
 \label{tab:openbench_install_faq}
 \small
-\begin{tabular}{L{0.28\textwidth}L{0.58\textwidth}}
-\hline
+\begin{tabularx}{\textwidth}{L{0.28\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
 现象 & 处理建议 \\
-\hline
+\midrule
 \texttt{openbench} 命令不存在 & 确认虚拟环境已激活，并用 \texttt{python -m pip show colm-openbench} 检查是否安装到当前环境 \\
-\texttt{Cartopy} 或 \texttt{PROJ} 安装失败 & 用 \texttt{conda-forge} 安装 \texttt{cartopy}、\texttt{netcdf4} 等底层依赖，再用 \texttt{pip} 安装 OpenBench \\
-\texttt{check} 找不到参照数据 & 核对 \texttt{reference.data\_root}，再用 \texttt{openbench ref scan} 检查目录组织 \\
-\texttt{check} 找不到模拟变量 & 用 \texttt{openbench model show <model>} 核对 \texttt{profile}，必要时在 \path{simulation.<label>.variables} 覆盖变量名 \\
-地图绘制失败 & 在联网环境提前准备 \texttt{CARTOPY\_DATA\_DIR}，并在集群作业中导出该环境变量 \\
-重跑结果没有变化 & 检查是否命中缓存。需要完整重算时使用 \texttt{openbench run openbench.yaml --force} \\
-\hline
-\end{tabular}
+\texttt{Cartopy} 或 \texttt{PROJ} 安装失败 & 按第~\ref{sec:appa_install}~节重建环境，先安装科学计算与地理依赖，再用 \texttt{pip} 安装 OpenBench \\
+\texttt{check} 找不到参照数据 & 核对参照条目和实际资料路径，按第~\ref{sec:appa_data_prep}~节预览目录扫描结果 \\
+\texttt{check} 找不到模拟变量 & 用 \texttt{openbench model show <model>} 核对 \texttt{profile}，必要时在 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}variables} 覆盖变量名 \\
+地图绘制失败 & 按第~\ref{sec:naturalearth}~节准备所需图层，并在作业中导出指向该缓存的 \texttt{CARTOPY\_DATA\_DIR} \\
+重跑结果没有变化 & 核对输入、配置与缓存日志。需重算时按第~\ref{sec:appa_minimal_run}~节使用 \texttt{--force}，重算范围由当前配置与运行模式决定 \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\section{归档建议}
+\bilingualheading{section}{归档建议}{Archiving Recommendations}
 
-一次正式评估完成后，应把运行配置、日志、版本、报告和关键图表放入同一归档目录。OpenBench 评估至少应保存 \texttt{openbench.yaml}、\path{reports/report.html}、OpenBench 版本号、参照数据版本、模式版本，以及所用 \texttt{metrics/scores} 列表与参数设置（如 \texttt{MFM、KGE/KGESS}），避免后续无法复现实验含义。
+评估完成后，应将配置、日志、报告和关键结果一并归档，保存 \texttt{openbench.yaml}、\texttt{run.log} 和 \texttt{run\_\allowbreak{}manifest.json}，并记录启动命令、命令行覆盖项，以及 OpenBench、Python 和关键依赖的版本。源码安装还应记录 Git 提交号，并保存本地修改。使用本地 \texttt{registry/profile} 覆盖时，应同时保存实际配置，以便恢复相同的数据映射。
+
+报告可保存为 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html} 及其配套 \texttt{reports/\allowbreak{}figures/}，或单文件 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html}。还应保留关键指标与评分（如 MFM、KGE/KGESS）的数值结果、图表及参数设置，并将参照数据版本、模式版本与输出结果对应起来。完整的归档要求见表~\ref{tab:openbench_reproducibility_manifest}。\par\endgroup

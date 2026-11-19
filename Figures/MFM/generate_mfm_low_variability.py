@@ -1,4 +1,4 @@
-"""生成图 4.3：低变率参照序列下的指标响应合成示例。"""
+"""生成低变率参照序列下的指标响应合成示例。"""
 
 from pathlib import Path
 
@@ -13,6 +13,7 @@ for candidate in [
     "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Noto Serif CJK JP",
+    "Songti SC",
     "Microsoft YaHei",
 ]:
     try:
@@ -60,10 +61,9 @@ def nse(simulation: np.ndarray, reference: np.ndarray) -> float:
 
 
 def kge(simulation: np.ndarray, reference: np.ndarray) -> float:
-    if np.isclose(np.std(simulation), 0.0):
-        correlation = 0.0
-    else:
-        correlation = np.corrcoef(simulation, reference)[0, 1]
+    if np.ptp(simulation) == 0.0 or np.ptp(reference) == 0.0 or np.mean(reference) == 0.0:
+        return np.nan
+    correlation = np.corrcoef(simulation, reference)[0, 1]
     variability_ratio = np.std(simulation) / np.std(reference)
     mean_ratio = np.mean(simulation) / np.mean(reference)
     return 1.0 - np.sqrt(
@@ -91,6 +91,37 @@ def mfm(components: np.ndarray) -> np.ndarray:
     return 1.0 - np.sqrt(np.mean((components - 1.0) ** 2, axis=1))
 
 
+def histogram_entropy(probabilities: np.ndarray) -> float:
+    positive = probabilities[probabilities > 0.0]
+    return -np.sum(positive * np.log(positive))
+
+
+def mfm_components(
+    simulation: np.ndarray, reference: np.ndarray, bins: int = 10
+) -> np.ndarray:
+    """按作者分箱定义计算三个分量，统一关闭相位惩罚，p=1。"""
+    omega = accuracy_component(simulation, reference)
+    lower = min(simulation.min(), reference.min())
+    upper = max(simulation.max(), reference.max())
+    if lower == upper:
+        return np.array([omega, 1.0, 1.0])
+
+    edges = np.linspace(lower, upper, bins + 1)
+    simulation_shared = np.histogram(simulation, bins=edges)[0] / simulation.size
+    reference_shared = np.histogram(reference, bins=edges)[0] / reference.size
+    shared_difference = abs(
+        histogram_entropy(simulation_shared) - histogram_entropy(reference_shared)
+    )
+    simulation_own = np.histogram(simulation, bins=bins)[0] / simulation.size
+    reference_own = np.histogram(reference, bins=bins)[0] / reference.size
+    own_difference = abs(
+        histogram_entropy(simulation_own) - histogram_entropy(reference_own)
+    )
+    varphi = np.exp(-max(shared_difference, own_difference))
+    eta = np.minimum(simulation_shared, reference_shared).sum()
+    return np.array([omega, varphi, eta])
+
+
 def main() -> None:
     months = np.arange(1, 37)
     phase = 2.0 * np.pi * (months - 1) / 12.0
@@ -103,16 +134,10 @@ def main() -> None:
         [np.sqrt(np.mean((simulation - reference) ** 2)) for simulation in simulations]
     )
 
-    # 恒定序列无法识别主导相位，因此采用 PPF=1 的相位中性约定；第二个模拟
-    # 的相位差为 pi/2，默认缩放系数 c=4。phi 与 eta 保留为合成诊断值。
-    phase_penalties = (1.0, np.cos((np.pi / 2.0) / 4.0))
-    omega = np.array(
-        [
-            accuracy_component(simulation, reference, phase_penalty)
-            for simulation, phase_penalty in zip(simulations, phase_penalties)
-        ]
+    # 恒定模拟没有可识别的振荡相位，两组统一关闭相位惩罚。
+    components = np.array(
+        [mfm_components(simulation, reference) for simulation in simulations]
     )
-    components = np.column_stack((omega, [0.20, 0.86], [0.00, 0.42]))
     metric_values = np.column_stack(
         (
             [nse(simulation, reference) for simulation in simulations],
@@ -159,6 +184,12 @@ def main() -> None:
             alpha=0.92,
             label=label,
         )
+        for group_index in np.flatnonzero(~np.isfinite(metric_values[:, index])):
+            ax_scores.text(
+                group_x[group_index] + offsets[index], 0.06, "未定义",
+                ha="center", va="bottom", rotation=90, fontsize=FONT_SIZE - 2,
+                color=color,
+            )
 
     ax_scores.axhline(0.0, color=REFERENCE_COLOR, lw=1.0)
     ax_scores.set_ylabel("得分")
@@ -227,4 +258,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # 手算情形：常数对两点等频分布，两个分布分量均为 1/2。
+    np.testing.assert_allclose(
+        mfm_components(np.full(4, 1.5), np.array([1., 1., 2., 2.]), bins=2),
+        [np.exp(-1.0 / 3.0), 0.5, 0.5],
+    )
     main()

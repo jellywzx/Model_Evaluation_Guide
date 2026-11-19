@@ -15,8 +15,105 @@
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{etoolbox}
-\newcommand{\OpenBenchVersion}{3.0.0b11}
-\newcommand{\GuideRevision}{2026.09}
+\newcommand{\OpenBenchVersion}{3.1.1}
+\newcommand{\GuideRevision}{2026.11}
+
+\newcommand{\englishchaptertitle}[1]{%
+  \par\nobreak\vspace{-8ex}%
+  {\centering\normalfont\LARGE\bfseries\color{gray}#1\par}%
+  \nobreak\vspace{9ex}%
+}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \guide_english_contents:nnn #1#2#3
+  {
+    \tl_if_blank:nTF {#2}
+      { \addtocontents{toe}{\protect\contentsline{#1}{#3}{\thepage}{\csname @currentHref\endcsname}} }
+      { \addtocontents{toe}{\protect\contentsline{#1}{\protect\numberline{#2}#3}{\thepage}{\csname @currentHref\endcsname}} }
+  }
+\NewDocumentCommand{\englishcontentsentry}{mmm}
+  { \guide_english_contents:nnn {#1}{#2}{#3} }
+\cs_new_protected:Npn \guide_english_subtitle:nnn #1#2#3
+  {
+    \par\nobreak\vspace{-1ex}
+    {\normalfont #1 #2 \bfseries\color{gray}#3\par}
+    \nobreak\vspace{1.5ex}
+  }
+\NewDocumentCommand{\englishheading}{mm}
+  {
+    \str_case:nnF {#1}
+      {
+        {chapter}{
+          \englishchaptertitle{Chapter~\thechapter\quad #2}
+          \guide_english_contents:nnn {chapter}{\thechapter}{#2}}
+        {appendix}{
+          \englishchaptertitle{Appendix~\thechapter\quad #2}
+          \guide_english_contents:nnn {chapter}{\thechapter}{#2}}
+        {frontmatter}{
+          \englishchaptertitle{#2}
+          \guide_english_contents:nnn {chapter}{}{#2}}
+        {section*}{
+          \guide_english_subtitle:nnn {\centering}{\large}{#2}
+          \guide_english_contents:nnn {section}{}{#2}}
+      }
+      { \PackageError{CoLM}{Unknown~English~heading~level}{Use~a~supported~heading~level.} }
+  }
+\cs_new_protected:Npn \guide_english_heading_font:n #1
+  {
+    \str_case:nn {#1}
+      { {section}{\large} {subsection}{\normalsize}
+        {subsubsection}{\normalsize} {paragraph}{\small} }
+  }
+\cs_new_protected:Npn \guide_heading_anchor:n #1
+  {
+    \use:c{Hy@MakeCurrentHrefAuto}{#1}
+    \use:c{Hy@raisedlink}{\use:c{hyper@anchorstart}{\use:c{@currentHref}}\use:c{hyper@anchorend}}
+  }
+\cs_new_protected:Npn \guide_bilingual_title:nnnn #1#2#3#4
+  {
+    % Keep both languages and their PDF destination inside the same box.
+    \parbox[t]{\dimexpr\linewidth-\hangindent\relax}{%
+      \str_if_eq:nnTF{#1}{section}{\centering}{\raggedright}
+      \guide_heading_anchor:n{#1}
+      \tl_if_blank:nF{#4}{#4\quad}#2\\[0.5ex]
+      {\normalfont\guide_english_heading_font:n{#1}\bfseries\color{gray}
+        \tl_if_blank:nF{#4}{#4\quad}#3%
+        \guide_english_contents:nnn{#1}{#4}{#3}}}
+  }
+\NewDocumentCommand{\bilingualheading}{smmm}
+  {
+    \cs_set_eq:Nc \guide_saved_seccntformat: {@seccntformat}
+    \cs_set:cpn {@seccntformat} ##1 {}
+    \IfBooleanTF{#1}
+      {\use:c{#2}*{\guide_bilingual_starred_title:nnn{#2}{#3}{#4}}}
+      {
+        \str_if_eq:nnTF{#2}{paragraph}
+          {\use:c{#2}[#3]{\guide_bilingual_title:nnnn{#2}{#3}{#4}{}}}
+          {\use:c{#2}[#3]{\guide_bilingual_title:nnnn{#2}{#3}{#4}{\use:c{the#2}}}}
+      }
+    \cs_set_eq:cN {@seccntformat} \guide_saved_seccntformat:
+  }
+\cs_new_protected:Npn \guide_bilingual_starred_title:nnn #1#2#3
+  {
+    \parbox[t]{\dimexpr\linewidth-\hangindent\relax}{%
+      \str_if_eq:nnTF{#1}{section}{\centering}{\raggedright}
+      \guide_heading_anchor:n{#1*}
+      #2\\[0.5ex]
+      {\normalfont\guide_english_heading_font:n{#1}\bfseries\color{gray}#3}}
+  }
+\NewDocumentCommand{\tableofenglishcontents}{}
+  {
+    \clearpage
+    \begingroup
+      \chapter*{Contents}
+      \pdfbookmark[0]{Contents}{guide.english.contents}
+      \markboth{Contents}{Contents}
+      \csname @starttoc\endcsname{toe}
+    \endgroup
+  }
+\ExplSyntaxOff
+
+
 \makeatletter
 \patchcmd{\NAT@test}{\else\NAT@nm}{\else\NAT@nmfmt{\NAT@nm}}{}{}
 \let\NAT@up\itshape

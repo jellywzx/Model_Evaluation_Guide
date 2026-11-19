@@ -14,3 +14,4 @@ latexmk -g >> "$LOG" 2>&1
 st=$?
 echo "$st" > build_run.status
 echo "=== build end $(date) rc=$st ===" >> "$LOG"
+exit "$st"
