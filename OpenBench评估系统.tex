@@ -208,8 +208,7 @@ openbench model register MyModel --data-type grid --grid-res 0.5 \
   --tim-res Month -v "Evapotranspiration:ET:mm day-1"
 \end{lstlisting}
 
-{\emergencystretch=1.5em
-注册内容默认保存在用户目录下的 \texttt{\textasciitilde/\allowbreak{}.openbench/}，其中模式目录为 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}models/}，参照数据目录为 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}references/}。若设置环境变量 \texttt{OPENBENCH\_\allowbreak{}HOME}，则在其指定目录下使用 \texttt{.openbench/} 保存这些注册内容。\par}
+注册内容默认保存在用户目录下的 \texttt{\textasciitilde/\allowbreak{}.openbench/}，其中模式与参照数据分别存放在 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}models/} 与 \texttt{\textasciitilde/\allowbreak{}.openbench/\allowbreak{}references/}。若设置环境变量 \texttt{OPENBENCH\_\allowbreak{}HOME}，则在其指定目录下使用 \texttt{.openbench/} 保存这些注册内容。
 
 本地注册内容会覆盖同名内置条目。跨机器复现前，可用 \texttt{openbench registry diff} 查看本地覆盖与内置目录的差异，\texttt{openbench registry prune} 可在保持有效配置不变的前提下精简覆盖。若确认要撤销内置条目的本地覆盖，应使用 \texttt{openbench registry reset <name>} 并检查其备份，独立 YAML 文件中的相关设置需另行核对。归档时也应保存实际使用的覆盖内容，便于在另一台机器上恢复相同的数据映射。
 
@@ -408,8 +407,7 @@ metrics:
 \bilingualheading*{subsubsection}{例四\quad 新增季节循环图表}{Example 4: Adding a Seasonal Cycle Plot}
 假设 ET 的年均 RMSE 不高，但怀疑模式把雨季蒸散峰值提前了。现有站点时间序列图可用于检查峰值位置。若还需比较多年平均月气候态，可读取经单位处理、时间对齐和有效样本配对后、保留时间维的模拟与参照序列，按月份汇总，绘制 12 个月的均值曲线或偏差柱状图。
 
-{\emergencystretch=2em
-\texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias} 可作为本例自定义图表的名称。接入时，应实现读取上述序列并绘图的函数，在 \texttt{openbench/\allowbreak{}data/\allowbreak{}fignml/\allowbreak{}figlib.\allowbreak{}yaml} 的 \texttt{comparison\_\allowbreak{}nml} 中增加 \texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}source} 条目并指向相应图形配置文件，再在 \texttt{ComparisonProcessing} 中提供 \texttt{scenarios\_\allowbreak{}Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}comparison} 方法或等效的混入实现，由该入口调用绘图函数。如需支持仅重绘模式，还需在 \texttt{openbench/\allowbreak{}visualization/\allowbreak{}only\_\allowbreak{}drawing.\allowbreak{}py} 中补充对应入口，具体见附录~\ref{扩展OpenBench的方法与技巧}。完成接入后，可在配置中调用。\par}
+本例可将自定义图表命名为 \texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias}。接入时，需先实现读取上述序列并绘图的函数，在 \texttt{openbench/\allowbreak{}data/\allowbreak{}fignml/\allowbreak{}figlib.\allowbreak{}yaml} 的 \texttt{comparison\_\allowbreak{}nml} 中新增 \texttt{Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}source} 条目并指向相应的图形配置文件，再在 \texttt{ComparisonProcessing} 类中新增并实现 \texttt{scenarios\_\allowbreak{}Seasonal\_\allowbreak{}Cycle\_\allowbreak{}Bias\_\allowbreak{}comparison} 方法或等效混入实现以调用上述绘图函数。如需支持仅重绘模式，还需在 \texttt{openbench/\allowbreak{}visualization/\allowbreak{}only\_\allowbreak{}drawing.\allowbreak{}py} 中补充对应入口，具体见附录~\ref{扩展OpenBench的方法与技巧}。完成接入后，即可在配置中调用。
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]

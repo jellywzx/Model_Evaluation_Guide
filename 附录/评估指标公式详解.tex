@@ -193,7 +193,7 @@ PBIAS = \frac{\sum_{i=1}^n (S_i - O_i)}{\sum_{i=1}^n O_i} \times 100\%
 在相同有效样本上，上式也可写为 $PBIAS=(BIAS/\bar O)\times100\%$，即将平均偏差除以参照均值后转换为百分数。解释为累计量偏差时，输入若为流量或通量，普通求和要求样本代表相同时长，时长不同时需按持续时间加权。
 
 
-\textbf{说明：} 当 $\sum O_i>0$ 时，正值表示模拟总量高于参照总量，负值表示低于参照总量；当 $\sum O_i<0$ 时，正负方向相反。理想值为0。参照总量接近零时不宜使用。对跨零变量，应检查正负抵消及分母的物理含义，优先结合带量纲的 BIAS 解释。历史文本或旧配置中可能写作 $PC\_BIAS$，本手册统一记为 $PBIAS$。OpenBench \OpenBenchVersion 的 \texttt{percent\_bias} 实现与上式一致，并在 $\sum O_i=0$ 时返回缺测。
+\textbf{说明：} 当 $\sum O_i>0$ 时，正值表示模拟总量高于参照总量，负值表示低于参照总量；当 $\sum O_i<0$ 时，正负方向相反。理想值为 0。参照总量接近零时不宜使用。对跨零变量，应检查正负抵消及分母的物理含义，优先结合带量纲的 BIAS 解释。历史文本或旧配置中可能写作 $PC\_BIAS$，本手册统一记为 $PBIAS$。OpenBench \OpenBenchVersion 的 \texttt{percent\_bias} 实现与上式一致，并在 $\sum O_i=0$ 时返回缺测。
 
 \textbf{参考文献：} \citet{sorooshian1993calibration}
 
@@ -583,8 +583,7 @@ valindex = \frac{1}{n} \sum_{i=1}^n I(|S_i - O_i| \leq \varepsilon)
 
 若区间取为 $[S_i-\varepsilon,S_i+\varepsilon]$，且使用同一组有效样本，则本指标的数值等于第~\ref{app:pfactor}~节定义的 $p\_factor$。为这些区间赋予 90\% 等标称覆盖率，需要相应的概率构造依据。
 
-{\emergencystretch=2em
-\textbf{OpenBench \OpenBenchVersion 可用性：} \texttt{valindex} 需通过程序接口调用，并可显式传入 \texttt{epsilon}，默认值 0 表示逐点精确相等的比例。本条定义按平台源码实现\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/src/openbench/core/metrics.py\#L650-L655}。}核对。\par}
+\textbf{OpenBench \OpenBenchVersion 可用性：} \texttt{valindex} 需通过程序接口调用，可显式传入容差参数 \texttt{epsilon}，默认值 0 表示逐点精确相等的比例。本条定义按平台源码实现\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/src/openbench/core/metrics.py\#L650-L655}。}核对。
 
 \textbf{参考文献：} \citet{openbench311metrics}
 
@@ -968,7 +967,7 @@ $SMPI$ 是一种综合评估模式性能的指标。理论写法把各模式、�
 \begin{equation}
     D_g = \frac{{(\bar{S}_g - \bar{O}_g)}^2}{\operatorname{Var}_t(O_g)},
 \end{equation}
-其中 $\operatorname{Var}_t(O_g)$ 按实际输入序列的样本方差计算，分母为有效时间样本数减一，采用年平均输入时对应年际方差。各空间单元需至少有两个共同有效时间样本，且参照样本方差大于零。再对有效空间单元求平均或面积加权平均。网格输出保存 $D_g$ 型归一化差异场，汇总输出为其空间平均，数值越小表示归一化均值误差越小。$D_g=1$ 表示该位置均值差的绝对值等于参照时间样本标准差，零值表示相应均值一致，时间变化仍需另行检查。
+其中 $\operatorname{Var}_t(O_g)$ 按实际输入序列的样本方差计算，分母为有效时间样本数减一，采用年平均输入时对应年际方差。各空间单元需至少有两个共同有效时间样本，且参照样本方差大于零。再对有效空间单元求等权平均，或按配置作面积、通量加权平均。网格输出保存 $D_g$ 型归一化差异场，汇总输出为其空间平均，数值越小表示归一化均值误差越小。$D_g=1$ 表示该位置均值差的绝对值等于参照时间样本标准差，零值表示相应均值一致，时间变化仍需另行检查。
 
 平台沿时间索引有放回地重采样，模拟与参照使用同一组索引，每次重新计算均值差、参照方差及汇总值，再取 bootstrap 汇总量的第 5、95 百分位数构成 90\% 区间。该区间描述逐时刻配对重采样下的波动，序列的时间相关性与抽样单元选择需结合第~\ref{估计样本不确定性}~节讨论。
 
@@ -1043,7 +1042,7 @@ Q_{\mathrm{overall}}=
 \frac{\sum_{k\in K}w_kQ_k}{\sum_{k\in K}w_k},
 \qquad w_k\geq0,\quad \sum_{k\in K}w_k>0.
 \end{equation}
-经典五项权重依次为 $(1,2,1,1,1)$，对应偏差、中心化 RMSE、相位、年际变率和空间分布。五项均可用时，公式即为正文式~\eqref{eq:ilamb_overall}。OpenBench \OpenBenchVersion 在各位置按实际有限分项重新计算权重和。某一分项缺测后，其余分项在总分中的实际权重会增加。比较不同模式的综合分时，还需核对实际纳入的分项、有效位置和权重，并说明分项可用性变化对总分差异的影响，相关比较条件见第~\ref{模式比较共同条件}~节。
+经典五项权重依次为 $(1,2,1,1,1)$，分别对应偏差、中心化 RMSE、相位、年际变率和空间分布，平台配置名依次为 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 与 \texttt{nSpatialScore}，综合分对应 \texttt{Overall\_Score}。五项均可用时，公式即为正文式~\eqref{eq:ilamb_overall}。OpenBench \OpenBenchVersion 在各位置按实际有限分项重新计算权重和。某一分项缺测后，其余分项在总分中的实际权重会增加。比较不同模式的综合分时，还需核对实际纳入的分项、有效位置和权重，并说明分项可用性变化对总分差异的影响，相关比较条件见第~\ref{模式比较共同条件}~节。
 
 ILAMB 自身的版本与配置可能采用季节循环 RMSE 或跳过年际变率分项，复现时应记录实际计算选项~\citep{ilamb273source}。局地到区域、分项到综合分及跨参照产品的汇总顺序与权重均应分别记录。
 
@@ -1242,7 +1241,7 @@ Sen 斜率为所有成对变化速率的中位数，
 
 \textbf{OpenBench \OpenBenchVersion 可用性：} 统计分析与比较模块中的 \texttt{Mann\_Kendall\_\allowbreak{}Trend\_Test} 输出检验统计量、$p$ 值和 Sen 斜率，采用并列值修正与连续性修正。有效样本少于 4 个时返回缺测，自相关修正和季节分层需另行处理。
 
-平台按原数组位置差计算 Sen 斜率，并保留缺测位置造成的间隔，输出单位为每个输入时间步。对于等间隔资料，应按采样间隔换算斜率单位。例如，每个时间步为 5 年时，平台输出除以 5 得到年变化率。日期间隔不规则时，应按实际观测时间差计算 Sen 斜率。
+平台按原数组位置差计算 Sen 斜率，并保留缺测位置造成的间隔，输出单位为每个输入时间步。对于等间隔资料，应按采样间隔换算斜率单位。例如，每个时间步为 5 年时，平台输出除以 5 得到年变化率。日期间隔不规则时，应按实际观测时间差计算 Sen 斜率。当有效样本成对数超过 \texttt{max\_sen\_pairs}（默认 $2\times10^6$）时，平台 Sen 斜率返回缺测。
 
 \textbf{参考文献：} \citet{mann1945nonparametric,sen1968tau,hamed1998modified}
 
@@ -1268,8 +1267,8 @@ MFM = 1 - \sqrt{\frac{(\omega - 1)^2 + (\varphi - 1)^2 + (\eta - 1)^2}{3}}
 \begin{equation}
 \begin{aligned}
     \tilde{\theta}_{lag} &= (\theta_{lag}+\pi)\bmod(2\pi)-\pi\\
-    PPF &= \cos(\frac{\tilde{\theta}_{lag}}{c})\\
-    NMAE_p &= \frac{{(\frac{1}{n} \sum_{i=1}^n |S_i - O_i|^p)}^{1/p}}{|\bar{O}|}\\
+    PPF &= \cos\!\left(\frac{\tilde{\theta}_{lag}}{c}\right)\\
+    NMAE_p &= \frac{\left(\frac{1}{n} \sum_{i=1}^n |S_i - O_i|^p\right)^{1/p}}{|\bar{O}|}\\
     \omega &= PPF \times e^{- NMAE_p}
 \end{aligned}
 \end{equation}

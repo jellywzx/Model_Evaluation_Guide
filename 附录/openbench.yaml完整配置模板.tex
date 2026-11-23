@@ -9,9 +9,7 @@
 \bilingualheading{section}{基础配置示例}{Basic Configuration Example}\label{sec:appb_basic}
 
 \par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
-下面以月尺度蒸散发评估为例，路径中的 \texttt{/path/to/} 需替换为本地目录。\texttt{reference.\allowbreak{}data\_root} 应指向第~\ref{sec:appa_data_prep}~节中的 \texttt{Grid/\allowbreak{}LowRes} 层级。本例假定模拟文件以 \texttt{hist\_} 开头，文件中的蒸散发变量名为 \texttt{ET}，单位为 \texttt{mm day-1}，需按实际文件调整。
-
-配置中的 \texttt{Evapotranspiration} 是标准评估变量名，文件变量 \texttt{ET} 通过模拟条目中的 \texttt{varname} 与其关联。
+下面以月尺度蒸散发评估为例，示例路径中的 \texttt{/path/to/} 需替换为实际本地目录，其中 \texttt{reference.\allowbreak{}data\_root} 应指向第~\ref{sec:appa_data_prep}~节说明的 \texttt{Grid/\allowbreak{}LowRes} 层级。本例假定模拟文件以 \texttt{hist\_} 开头，文件内的蒸散发变量名为 \texttt{ET}、单位为 \texttt{mm day-1}，配置中的标准评估变量名 \texttt{Evapotranspiration} 通过模拟条目下的 \texttt{varname} 与文件变量 \texttt{ET} 关联，实际使用时需按本地文件调整。
 \end{minipage}\par
 
 \par\noindent\begin{minipage}{\linewidth}
@@ -111,7 +109,7 @@ statistics:
 
 \texttt{simulation.\allowbreak{}\_defaults} 提供多个实验共用的设置，各实验条目可覆盖这些设置。变量映射可采用模式 \texttt{profile}，再通过条目中的 \texttt{variables} 局部调整。
 
-{\tolerance=1000\setlength{\emergencystretch}{3em}模板中的 \texttt{metrics} 指定评估指标，\texttt{scores} 指定需要保存的评分。其中 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore} 均为 \texttt{Overall\_\allowbreak{}Score} 的组成分量，单独列入后可分别保存，便于核对综合评分由哪些分项加权得到，具体权重见第~\ref{评分系统与指标体系}~节。\par}
+模板中的 \texttt{metrics} 指定待计算的评估指标，\texttt{scores} 指定需要输出的评分结果。综合评分 \texttt{Overall\_Score} 由五个分项加权合成，即 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore}，将这些分项单独列入即可分别保存结果，具体权重见第~\ref{评分系统与指标体系}~节。
 
 \texttt{strict\_\allowbreak{}reference} 用于参照关键元数据的来源检查，启用后将已标记为低置信度默认值的情况从警告升级为错误。\texttt{IGBP\_\allowbreak{}groupby}、\texttt{PFT\_\allowbreak{}groupby} 和 \texttt{climate\_\allowbreak{}zone\_\allowbreak{}groupby} 用于生成分组统计与比较结果，可据此检查模式表现及改进结论是否随土地覆盖、植物功能型或气候区变化，分析方法见第~\ref{评估结论的不确定性与稳健性}~节。
 
@@ -121,7 +119,7 @@ statistics:
 
 \bilingualheading{section}{多参照数据和多模式配置}{Configuration for Multiple Reference Datasets and Models}\label{sec:appb_multimodel}
 
-在第~\ref{sec:appb_basic}~节的基础上，可将 \texttt{reference} 和 \texttt{simulation} 两块替换为下面的配置，其余顶层设置保持不变。本例为蒸散发设置两个参照与三个模拟，形成六种“模拟--参照数据”配对组合。CoLM2024 条目保留前例的文件前缀、变量映射和网格分辨率，新增模式应按各自实际文件核对 \texttt{profile} 映射与文件名前后缀。
+在第~\ref{sec:appb_basic}~节的基础上，可将 \texttt{reference} 和 \texttt{simulation} 两块替换为下面的配置，其余顶层设置保持不变。本例为蒸散发设置两个参照与三个模拟，形成六组模拟与参照配对组合。CoLM2024 条目保留前例的文件前缀、变量映射和网格分辨率，新增模式应按各自实际文件核对 \texttt{profile} 映射与文件名前后缀。
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
@@ -159,11 +157,13 @@ simulation:
 
 \bilingualheading{section}{配置文件拆分}{Splitting Configuration Files}\label{sec:appb_split}
 
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
 模拟实验较多时，可将第~\ref{sec:appb_multimodel}~节的 \texttt{simulation} 块拆到独立文件，便于单独维护各实验设置。在主配置中用下面一行引用该文件。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 simulation: !include sims/all_models.yaml
 \end{lstlisting}
+\end{minipage}\par
 
 \par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
 引用路径以写有 \texttt{!include} 指令的 YAML 文件所在目录为基准。\texttt{sims/\allowbreak{}all\_\allowbreak{}models.yaml} 只包含原 \texttt{simulation} 下的子项，不再重复写顶层 \texttt{simulation:}，各实验设置与第~\ref{sec:appb_multimodel}~节一致。

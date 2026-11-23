@@ -76,12 +76,12 @@
 \setlength{\LTpre}{8pt}
 \setlength{\LTpost}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
-    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{3.85cm}
     >{\raggedright\arraybackslash}p{2.6cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.15cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.8cm}@{}}
 \caption{城市相关数据集} \label{tab:urban-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
@@ -129,11 +129,11 @@
 \setlength{\LTpost}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
     >{\raggedright\arraybackslash}p{3.4cm}
-    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}p{3.15cm}
     >{\raggedright\arraybackslash}p{2.3cm}
     >{\raggedright\arraybackslash}p{1.9cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.95cm}@{}}
 \caption{水库、河流和湖泊相关数据集} \label{tab:dam-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
@@ -160,7 +160,7 @@
 \textbf{GSHA} & 河道流量 & 流域／逐日 & 1979--2021 & 全球 & \citep{yin2024synthesis} & \url{https://zenodo.org/records/10433905} \\
 \textbf{CAMELS} & 河道流量与流域属性 & 流域／逐日流量 & 1980--2014 & 美国本土 & \citep{addor2017camels} & \url{https://ral.ucar.edu/solutions/products/camels} \\
 \textbf{CAMELS-Chem} & 大气沉降与河流水化学资料 & 随变量、站点和时期变化 & 1980--2018 & 美国 & \citep{sterle2022camels} & \url{https://www.hydroshare.org/resource/841f5e85085c423f889ac809c1bed4ac/} \\
-\textbf{Caravan} & 河道流量 & 站点／逐日 & 随站点变化 & 全球 & \citep{kratzert2023caravan} & \url{https://doi.org/10.5281/zenodo.7540792}; \url{https://github.com/kratzert/Caravan/} \\
+\textbf{Caravan} & 河道流量 & 站点／逐日 & 随站点变化 & 全球 & \citep{kratzert2023caravan} & \url{https://doi.org/10.5281/zenodo.7540792}\newline\url{https://github.com/kratzert/Caravan/} \\
 \textbf{GRDC} & 河道流量 & 站点／逐日或逐月 & 1806--2023 & 全球 & The Global Runoff Data Centre (2022) & \url{https://portal.grdc.bafg.de/applications/public.html?publicuser=PublicUser} \\
 \textbf{GIEMS-2 湿地派生数据 v1.0} & 湿地水面范围（面向甲烷估计的派生产品） & 0.25°／逐月 & 1992--2020 & 全球 & \citep{prigent2023giemswetland} & \url{https://catalogue.ceda.ac.uk/uuid/1d01d0efb6c24c218489605b5aa44cf5/} \\
 \textbf{GloFAS 4.0} & 河道流量（水文再分析） & 0.05°／逐日 & 1980--2023 & 全球 & \citep{harrigan2020glofas} & \url{https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=overview} \\
@@ -187,13 +187,13 @@
 \renewcommand{\arraystretch}{0.88}
 \setlength{\LTpre}{8pt}
 \setlength{\LTpost}{3pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
-    >{\raggedright\arraybackslash}p{3.4cm}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.65cm}
+    >{\raggedright\arraybackslash}p{4.55cm}
     >{\raggedright\arraybackslash}p{2.6cm}
-    >{\raggedright\arraybackslash}p{2.3cm}
+    >{\raggedright\arraybackslash}p{2.65cm}
     >{\raggedright\arraybackslash}p{1.9cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.25cm}@{}}
 \caption{水循环相关数据集} \label{tab:water-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
@@ -211,7 +211,7 @@
 \textbf{PLUMBER2} & 潜热通量、降水等 & 站点／30 或 60 分钟 & 随站点变化 & 全球站点 & \citep{ukkola2022flux} & \url{https://researchdata.edu.au/plumber2-forcing-evaluation-surface-models/1656048} \\
 \textbf{ERA5-Land} & 降水、蒸发、土壤水分等 & 0.1°／逐小时 & 1950 年起，持续更新 & 全球陆地 & \citep{munoz2021era5} & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-land?tab=overview} \\
 \textbf{ISMN} & 土壤水分（深度依网络） & 站点／小时参考时刻 & 随站点变化 & 全球 & \citep{hess-25-5749-2021} & \url{https://ismn.earth/en/dataviewer/} \\
-\textbf{GSSM1km} & 表层土壤水分（0--5 cm） & 1 km／逐日 & 2000--2020 & 全球 & \citep{han2023global} & \url{https://doi.org/10.6084/m9.figshare.21806457.v2};\newline\url{https://data.tpdc.ac.cn/en/data/a11479c5-b0a8-40b8-8092-f47719a6c882} \\
+\textbf{GSSM1km} & 表层土壤水分（0--5 cm） & 1 km／逐日 & 2000--2020 & 全球 & \citep{han2023global} & \url{https://doi.org/10.6084/m9.figshare.21806457.v2}\newline\url{https://data.tpdc.ac.cn/en/data/a11479c5-b0a8-40b8-8092-f47719a6c882} \\
 \textbf{SMCI1.0} & 土壤水分（10--100 cm，十层） & 1 km／逐日 & 2000--2022 & 中国 & \citep{49b22de9-5d85-44f2-a7d5-a1ccd17086d2} & \url{https://data.tpdc.ac.cn/en/data/49b22de9-5d85-44f2-a7d5-a1ccd17086d2} \\
 \textbf{SMAP L4 v7} & 表层与根区土壤水分 & 9 km EASE-Grid 2.0／3 小时平均 & 2015-03-31--2025-07-03 & 全球陆地 & \citep{Reichle2022-li} & \url{https://nsidc.org/data/spl4smgp/versions/7#anchor-documentation} \\
 \textbf{SMAP SPL3SMP v9} & 土壤水分（OpenBench 月网格派生） & 0.5°／月（原生 36 km／日） & 2016--2020 项目快照（原生 2015 年起） & 全球 & \citep{https://doi.org/10.5067/4xxogx0oow1s} & \url{https://nsidc.org/data/spl3smp/versions/9} \\
@@ -260,12 +260,12 @@
 \setlength{\LTpre}{8pt}
 \setlength{\LTpost}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
-    >{\raggedright\arraybackslash}p{3.4cm}
-    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}p{3.85cm}
+    >{\raggedright\arraybackslash}p{3.05cm}
     >{\raggedright\arraybackslash}p{2.3cm}
-    >{\raggedright\arraybackslash}p{1.9cm}
+    >{\raggedright\arraybackslash}p{2.05cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.45cm}@{}}
 \caption{生态系统和碳循环相关数据集} \label{tab:ecosystem-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
@@ -295,7 +295,7 @@
 \textbf{GFED5 v0.1} & 火烧面积 & 逐月，格距随时段变化 & 1997--2000 为 1°，2001--2020 为 0.25° & 全球 & \citep{chen2023multi} & \url{https://zenodo.org/records/7668424} \\
 \pagebreak
 \textbf{FireCCILT11 pixel v1.1} & 火烧迹地 & 0.05°／逐月 & 1982--2018，缺 1994 年 & 全球 & \citep{Chuvieco_Pettinari_2020} & \url{https://catalogue.ceda.ac.uk/uuid/b1bd715112ca43ab948226d11d72b85e/} \\*
-\textbf{FireCCI51 grid v5.1} & 火烧面积 & 0.25°／逐月（官方格网版） & 2001--2017（初始发布） & 全球 & \citep{chuvieco2019esa} & \url{https://catalogue.ceda.ac.uk/uuid/3628cb2fdba443588155e15dee8e5352/} \\*
+\textbf{FireCCI51 grid v5.1} & 火烧面积 & 0.25°／逐月\newline（官方格网版） & 2001--2017（初始发布） & 全球 & \citep{chuvieco2019esa} & \url{https://catalogue.ceda.ac.uk/uuid/3628cb2fdba443588155e15dee8e5352/} \\*
 \textbf{FireCCISFD20 pixel v2.0} & 火烧迹地及首次检出日期 & 约 20 m／月度合成 & 2019 & 撒哈拉以南非洲 & \citep{van2024small} & \url{https://catalogue.ceda.ac.uk/uuid/4c5feb539f1f44308ca7ec26e0bb7316/} \\
 
 \end{longtable}
@@ -321,12 +321,12 @@
 \setlength{\LTpre}{8pt}
 \setlength{\LTpost}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
-    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{3.8cm}
     >{\raggedright\arraybackslash}p{2.6cm}
-    >{\raggedright\arraybackslash}p{2.3cm}
+    >{\raggedright\arraybackslash}p{2.65cm}
     >{\raggedright\arraybackslash}p{1.9cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.75cm}@{}}
 \caption{辐射和能量循环相关数据集} \label{tab:radiation-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\
@@ -376,12 +376,12 @@
 \setlength{\LTpre}{8pt}
 \setlength{\LTpost}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}
-    >{\raggedright\arraybackslash}p{3.4cm}
+    >{\raggedright\arraybackslash}p{3.85cm}
     >{\raggedright\arraybackslash}p{2.6cm}
-    >{\raggedright\arraybackslash}p{2.3cm}
+    >{\raggedright\arraybackslash}p{2.85cm}
     >{\raggedright\arraybackslash}p{1.9cm}
     >{\raggedright\arraybackslash}p{2.5cm}
-    >{\raggedright\arraybackslash}p{5.5cm}@{}}
+    >{\raggedright\arraybackslash}p{4.5cm}@{}}
 \caption{驱动相关数据集} \label{tab:forcing-datasets} \\
 \toprule
 数据集 & 主要变量 & 空间／时间特征 & 覆盖期或基准年 & 区域 & 来源 & 获取入口 \\

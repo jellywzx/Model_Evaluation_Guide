@@ -8,15 +8,18 @@
 
 \bilingualheading{section}{使用 \texttt{smoke-test} 的最小样例}{Minimal Example Using \texttt{smoke-test}}\label{sec:appc_smoke_test}
 
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
 第一条命令解包小型参照数据和模拟数据，生成配置并进行预检查。第二条命令执行样例评估与绘图，并保留文件供后续查看。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 openbench smoke-test
 openbench smoke-test --run --keep
 \end{lstlisting}
+\end{minipage}\par
 
 上述命令未指定工作目录，程序会在临时目录中解包样例。未加 \texttt{--keep} 时，退出后会清理临时目录。加上 \texttt{--keep} 则保留样例数据、生成的配置、专用注册信息与运行结果，终端会输出保留目录的位置。
 
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
 生成的配置文件名为 \texttt{openbench-\allowbreak{}smoke.\allowbreak{}yaml}，后续应使用终端输出的配置路径。复跑保留样例时还需指定其专用注册目录，方法见第~\ref{sec:appc_rerun_read}~节。源码模板中的以下占位符由命令自动替换为实际路径，无需手动填写。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
@@ -26,11 +29,13 @@ openbench smoke-test --run --keep
 {station_simulation_root}
 {station_simulation_list}
 \end{lstlisting}
+\end{minipage}\par
 
 \bilingualheading{section}{内置样例配置}{Bundled Example Configuration}\label{sec:appc_smoke_config}
 
 样例同时包含格点模拟和站点模拟，评估蒸散发（ET）、潜热通量（LH）和感热通量（SH）。每个变量使用一套格点参照和一套站点参照，两套参照均与 \texttt{grid\_\allowbreak{}case}、\texttt{station\_\allowbreak{}case} 两套模拟逐一配对，形成四组比较。不同组合的覆盖范围与有效样本可能不同，比较得分前需核对这些条件。以下代码用示意路径说明配置结构，实际运行应使用第~\ref{sec:appc_smoke_test}~节生成的文件。
 
+\par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
 project:
   name: openbench_initial_test_smoke
@@ -50,6 +55,7 @@ project:
   PFT_groupby: false
   climate_zone_groupby: false
 \end{lstlisting}
+\end{minipage}\par
 
 
 \par\noindent\begin{minipage}{\linewidth}
@@ -146,12 +152,14 @@ statistics:
 
 评估完成后，先根据生成的配置中的 \texttt{project.\allowbreak{}output\_\allowbreak{}dir} 和项目名定位结果。当前内置样例的结果位于保留工作目录下的 \texttt{output/\allowbreak{}openbench\_\allowbreak{}initial\_\allowbreak{}test\_\allowbreak{}smoke/}。
 
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}\setlength{\emergencystretch}{2em}
 复跑保留样例时，使用其 \texttt{openbench-\allowbreak{}smoke.\allowbreak{}yaml}，并将 \texttt{OPENBENCH\_HOME} 指向保留工作目录下的 \texttt{home/}，以读取专用参照条目。假设保留目录为 \texttt{/path/\allowbreak{}to/\allowbreak{}smoke-\allowbreak{}work}，可执行以下命令。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 OPENBENCH_HOME="/path/to/smoke-work/home" \
   openbench run "/path/to/smoke-work/openbench-smoke.yaml"
 \end{lstlisting}
+\end{minipage}\par
 
 配置检查、缓存复用和站点预处理续算的方法见附录~\ref{OpenBench安装与配置指南}~的第~\ref{sec:appa_minimal_run}~节。需要绕过缓存时，可用 \texttt{--force} 按当前配置与运行模式重算所选任务。
 
@@ -163,7 +171,7 @@ output/openbench_initial_test_smoke/
   data/            # 预处理后的逐对数据和站点时间序列图
   metrics/         # bias, RMSE, correlation 指标图和数据
   scores/          # Overall_Score 评分图和数据
-  figures/         # 启用报告时汇集的图件
+  figures/         # 预留空目录，报告图件写入 reports/figures/
   comparisons/     # HeatMap 比较图和汇总表
   reports/         # 报告目录，样例默认不生成报告
   scratch/         # 中间产物
@@ -184,7 +192,7 @@ output/openbench_initial_test_smoke/
 
 以下多模式示例使用自备资料，应参照附录~\ref{openbench.yaml完整配置模板}~的完整模板建立独立项目。片段展示案例二中 CoLM2024、CLM5、Today's Earth（TE）和 GLDAS 在固定 ERA5LAND MidRes 参照下进行 LH/SH 比较的配置结构，评估期为 2000--2015 年，目标时间尺度为月尺度。
 
-使用时应在新项目的完整配置中更新下列配置项，并将 \texttt{reference}、\texttt{simulation} 两个配置块整体替换为本例内容，避免保留内置样例中的参照及 \texttt{grid\_\allowbreak{}case}、\texttt{station\_\allowbreak{}case}。未列出的项目设置仍需保留并按新项目核对，包括 \texttt{project.\allowbreak{}name} 和 \texttt{project.\allowbreak{}output\_\allowbreak{}dir}。模拟条目中的 \texttt{grid\_res} 描述输入资料的网格分辨率。因本例各模拟的输入分辨率不同，预处理采用的统一目标网格必须在完整配置的 \texttt{project.\allowbreak{}grid\_\allowbreak{}res} 中明确，否则预检查会因目标网格不唯一报错。CoLM2024 条目的 \(2.0^\circ\) 表示本例输入网格。若要复现案例二的原图，还需根据原始运行记录核对目标网格及有效样本。
+使用时应在新项目的完整配置中更新下列配置项，并将 \texttt{reference}、\texttt{simulation} 两个配置块整体替换为本例内容，避免保留内置样例中的参照条目以及 \texttt{grid\_\allowbreak{}case}、\texttt{station\_\allowbreak{}case}。未列出的项目设置仍需保留并按新项目核对，包括 \texttt{project.\allowbreak{}name} 和 \texttt{project.\allowbreak{}output\_\allowbreak{}dir}。模拟条目中的 \texttt{grid\_res} 描述输入资料的网格分辨率。因本例各模拟的输入分辨率不同，预处理采用的统一目标网格必须在完整配置的 \texttt{project.\allowbreak{}grid\_\allowbreak{}res} 中明确，否则预检查会因目标网格不唯一报错。CoLM2024 条目的 \(2.0^\circ\) 表示本例输入网格。若要复现案例二的原图，还需根据原始运行记录核对目标网格及有效样本。
 
 参照目录沿用附录~\ref{OpenBench安装与配置指南}~的第~\ref{sec:appa_data_prep}~节结构，\texttt{reference.\allowbreak{}data\_\allowbreak{}root} 指向 \texttt{Grid/\allowbreak{}MidRes} 层级，程序再拼接注册条目中各变量的子目录。下面的路径需按本地资料位置调整。
 

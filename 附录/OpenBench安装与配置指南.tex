@@ -88,7 +88,7 @@ openbench smoke-test
 绘制地图类图表时，Cartopy 可能需要 Natural Earth 底图。联网工作站可在首次绘图时下载缺失文件，无外网的集群计算节点则需提前准备。如果只生成不含地图底图的表格或分布图，该步骤不是必需的。
 
 \par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
-\texttt{CARTOPY\_DATA\_DIR} 指定已有底图的查找目录，缺失文件的下载位置由 \texttt{cartopy.\allowbreak{}config["data\_\allowbreak{}dir"]} 决定，两者并不自动相同\footnotemark。因此，在联网环境中准备缓存时，应显式把下载目录设为将要迁移的目录。下面以海岸线、陆地、湖泊和河流图层为例，预取常用尺度的文件。
+环境变量 \texttt{CARTOPY\_\allowbreak{}DATA\_\allowbreak{}DIR} 指定已有底图的查找目录，缺失文件的下载位置由 \texttt{cartopy.\allowbreak{}config["\allowbreak{}data\_\allowbreak{}dir"]} 决定，两者并不自动相同\footnotemark。因此，在联网环境中准备缓存时，应显式把下载目录设为将要迁移的目录。下面以海岸线、陆地、湖泊和河流图层为例，预取常用尺度的文件。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
 export CARTOPY_DATA_DIR="$PWD/cartopy-data"
@@ -163,9 +163,7 @@ openbench run openbench.yaml
 
 \texttt{openbench check} 检查配置结构、资料路径、变量映射和文件可用性等问题。通过预检查不表示全部数据已经完成处理，也不代表其科学质量已经得到验证，仍需结合运行日志和输出检查实际处理结果。
 
-运行结果目录为 \texttt{<project.\allowbreak{}output\_dir>/\allowbreak{}<project.\allowbreak{}name>/}，采用默认输出设置时为 \texttt{output/\allowbreak{}<project\_name>/}。下文的 OpenBench 报告与运行日志路径均相对于这一结果目录。
-
-\texttt{init} 生成的配置默认启用 \texttt{project.\allowbreak{}generate\_report}，而内置样例默认关闭该开关。启用后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html}，\texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html} 则将图像嵌入单个文件，便于分享。
+运行结果目录为 \texttt{<project.\allowbreak{}output\_dir>/\allowbreak{}<project.\allowbreak{}name>/}，采用默认输出设置时为 \texttt{output/\allowbreak{}<project.\allowbreak{}name>/}。下文的 OpenBench 报告与运行日志路径均相对于这一结果目录。\texttt{init} 生成的配置默认启用 \texttt{project.\allowbreak{}generate\_report}，而内置样例默认关闭该开关。启用后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html}，而单文件版 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html} 则将图像嵌入单个文件，便于分享。
 
 \par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{2em}
 重复运行时，默认只复用与当前任务配置匹配且输出完整的缓存结果。配置变化影响到的任务会重新计算。
@@ -195,7 +193,7 @@ openbench run openbench.yaml --force
 
 \bilingualheading{section}{数据准备原则}{Principles for Data Preparation}\label{sec:appa_data_prep}
 
-OpenBench 不会随软件包分发用户的参照数据和模式输出。用户需要在本地准备两类目录，参照数据根目录和模拟数据根目录。配置文件中的 \texttt{reference.\allowbreak{}data\_root} 指向参照数据根目录。\texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir} 指向某个模式实验输出目录。
+OpenBench 不会随软件包分发用户的参照数据和模式输出。用户需要在本地分别准备参照数据根目录和模拟数据根目录，并在配置文件中用 \texttt{reference.\allowbreak{}data\_root} 指向前者，用 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir} 指向某个模式实验输出目录。
 
 建议把配置、参照数据、模拟输出和归档结果分开管理。一个最小项目可按如下方式组织。
 
@@ -213,7 +211,7 @@ et_demo/
   colm2024_new_scheme/
 \end{lstlisting}
 
-其中 \texttt{et\_demo/\allowbreak{}openbench.yaml} 记录本次评估设计，\texttt{/data/\allowbreak{}OpenBench/\allowbreak{}reference/\allowbreak{}Grid/\allowbreak{}LowRes} 作为 \texttt{reference.\allowbreak{}data\_root}，每个模拟实验目录作为一个 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir}。配置引用的是参照数据注册表（\texttt{reference registry}）中的条目名，例如 \texttt{FLUXCOM\_\allowbreak{}LowRes}。磁盘目录则按条目中的 \texttt{root\_dir} 与变量的 \texttt{sub\_dir} 组织，不必与条目同名。本例使用网格资料，显式设置的 \texttt{reference.\allowbreak{}data\_root} 会覆盖条目的 \texttt{root\_dir}，程序随后在这一目录下拼接变量子目录，因此根目录需包含 \texttt{Grid/\allowbreak{}LowRes} 这一层级。
+其中项目配置文件 \texttt{et\_demo/\allowbreak{}openbench.yaml} 记录本次评估设计，目录 \texttt{/data/\allowbreak{}OpenBench/\allowbreak{}reference/\allowbreak{}Grid/\allowbreak{}LowRes} 作为 \texttt{reference.\allowbreak{}data\_root}，每个模拟实验目录作为一个 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}root\_dir}。配置引用的是参照数据注册表（\texttt{reference registry}）中的条目名，例如 \texttt{FLUXCOM\_\allowbreak{}LowRes}。磁盘目录则按条目中的 \texttt{root\_dir} 与变量的 \texttt{sub\_dir} 组织，不必与条目同名。本例使用网格资料，显式设置的 \texttt{reference.\allowbreak{}data\_root} 会覆盖条目的 \texttt{root\_dir}，程序随后在这一目录下拼接变量子目录，因此根目录需包含 \texttt{Grid/\allowbreak{}LowRes} 这一层级。
 
 OpenBench 自身的运行日志为结果目录中的 \texttt{run.log}，不会在项目根目录另建 \texttt{logs/}。若需要保存作业调度系统的日志，可自行增设目录并与之区分。不要为了某次评估临时改动原始数据目录。需要改变评估对象时，应修改 \texttt{openbench.yaml} 或注册新的 \texttt{profile}。
 
@@ -252,12 +250,12 @@ openbench sim scan \
 \begin{enumerate}
 \item \texttt{project.name} 是否是简单项目名，\texttt{project.output\_dir} 是否可写。
 \item \texttt{project.years} 是否落在参照数据和模拟数据共同覆盖的时间范围内。
-\item \texttt{project.\allowbreak{}tim\_\allowbreak{}res}、\texttt{project.\allowbreak{}grid\_\allowbreak{}res}、\texttt{project.\allowbreak{}time\_\allowbreak{}alignment}、\texttt{project.\allowbreak{}weight} 和 \texttt{project.\allowbreak{}unified\_\allowbreak{}mask} 是否与实验设计一致，时间对齐和共同有效样本的要求是否得到落实。
+\item \texttt{project} 块中的 \texttt{tim\_\allowbreak{}res}、\texttt{grid\_\allowbreak{}res}、\texttt{time\_\allowbreak{}alignment}、\texttt{unified\_\allowbreak{}mask} 和 \texttt{weight} 是否与实验设计一致，时间对齐和共同有效样本的要求是否得到落实。
 \item \texttt{evaluation.variables} 是否使用 OpenBench 标准变量名。
 \item 每个变量绑定的参照条目是否能用 \texttt{ref show} 查询到，其条目路径、\texttt{reference.\allowbreak{}data\_root} 或局部覆盖最终解析出的资料路径是否正确且可访问。
 \item \texttt{simulation} 下是否直接列出实验标签，并为每个实验指定 \texttt{model} 和 \texttt{root\_dir}，必要时是否给出 \texttt{prefix}、\texttt{suffix} 或变量覆盖。
 \item \texttt{metrics}、\texttt{scores}、\texttt{comparison.items} 和 \texttt{statistics.items} 是否只包含当前 OpenBench 支持的名称。
-\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics} 八个正式顶层块（\texttt{options} 作为 \texttt{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。当前稳定版不接受 \texttt{uncertainty} 顶层块。
+\item 配置中是否含有当前版本未识别的顶层块。\texttt{colm-openbench \OpenBenchVersion} 只接受八个正式顶层块，分别为 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics}（\texttt{options} 作为 \texttt{project} 的旧别名仍被接受并自动迁移），出现其他顶层键会直接报配置错误。当前稳定版不接受 \texttt{uncertainty} 顶层块。
 \item 正式评估是否启用 \texttt{project.\allowbreak{}strict\_\allowbreak{}reference: true}，将参照关键元数据中已标记为低置信度默认值的情况从警告升级为错误。这项检查针对元数据来源，资料的科学质量仍需另行核验。
 \end{enumerate}
 
@@ -308,12 +306,12 @@ sbatch openbench.slurm
 \caption{OpenBench 初次运行常见问题}
 \label{tab:openbench_install_faq}
 \small
-\begin{tabularx}{\textwidth}{L{0.28\textwidth}>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{L{0.285\textwidth}>{\raggedright\arraybackslash}X}
 \toprule
 现象 & 处理建议 \\
 \midrule
 \texttt{openbench} 命令不存在 & 确认虚拟环境已激活，并用 \texttt{python -m pip show colm-openbench} 检查是否安装到当前环境 \\
-\texttt{Cartopy} 或 \texttt{PROJ} 安装失败 & 按第~\ref{sec:appa_install}~节重建环境，先安装科学计算与地理依赖，再用 \texttt{pip} 安装 OpenBench \\
+Cartopy 或 PROJ 安装失败 & 按第~\ref{sec:appa_install}~节重建环境，先安装科学计算与地理依赖，再用 \texttt{pip} 安装 OpenBench \\
 \texttt{check} 找不到参照数据 & 核对参照条目和实际资料路径，按第~\ref{sec:appa_data_prep}~节预览目录扫描结果 \\
 \texttt{check} 找不到模拟变量 & 用 \texttt{openbench model show <model>} 核对 \texttt{profile}，必要时在 \texttt{simulation.\allowbreak{}<label>.\allowbreak{}variables} 覆盖变量名 \\
 地图绘制失败 & 按第~\ref{sec:naturalearth}~节准备所需图层，并在作业中导出指向该缓存的 \texttt{CARTOPY\_DATA\_DIR} \\
@@ -326,4 +324,4 @@ sbatch openbench.slurm
 
 评估完成后，应将配置、日志、报告和关键结果一并归档，保存 \texttt{openbench.yaml}、\texttt{run.log} 和 \texttt{run\_\allowbreak{}manifest.json}，并记录启动命令、命令行覆盖项，以及 OpenBench、Python 和关键依赖的版本。源码安装还应记录 Git 提交号，并保存本地修改。使用本地 \texttt{registry/profile} 覆盖时，应同时保存实际配置，以便恢复相同的数据映射。
 
-报告可保存为 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html} 及其配套 \texttt{reports/\allowbreak{}figures/}，或单文件 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html}。还应保留关键指标与评分（如 MFM、KGE/KGESS）的数值结果、图表及参数设置，并将参照数据版本、模式版本与输出结果对应起来。完整的归档要求见表~\ref{tab:openbench_reproducibility_manifest}。\par\endgroup
+生成的 HTML 报告可保存为 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.html} 及其配套 \texttt{reports/\allowbreak{}figures/}，也可保存内嵌全部图像的 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.html}。同时应保留 MFM、KGE/KGESS 等关键指标与评分的数值、图表及参数，将参照和模式版本与输出结果对应，完整归档要求见表~\ref{tab:openbench_reproducibility_manifest}。\par\endgroup

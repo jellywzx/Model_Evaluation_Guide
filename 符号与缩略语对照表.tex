@@ -7,7 +7,7 @@
 
 \begingroup
 \small
-\setlength{\LTpre}{0pt}
+\setlength{\LTpre}{8pt}
 \begin{longtable}{@{}>{\bfseries}L{2.6cm}L{6.6cm}L{5.6cm}@{}}
 \toprule
 缩写/符号 & 英文全称 & 中文含义 \\
@@ -53,8 +53,8 @@ SM          & Soil Moisture                                       & 土壤湿度
 SWE         & Snow Water Equivalent                               & 雪水当量 \\
 TWS(C)      & Terrestrial Water Storage (Change)                  & 陆地水储量（变化） \\
 VPD         & Vapor Pressure Deficit                              & 水汽压亏缺（饱和水汽压减实际水汽压） \\
-EF          & Evaporative Fraction, LE/(H+LE)                     & 蒸发比 \\
-$\boldsymbol{\beta}$ & Bowen Ratio, H/LE                           & 波文比 \\
+EF          & Evaporative Fraction, $LE/(H+LE)$                   & 蒸发比 \\
+$\boldsymbol{\beta}$ & Bowen Ratio, $H/LE$                         & 波文比 \\
 \midrule
 
 \multicolumn{3}{@{}l}{\textit{误差与量级指标}} \\
@@ -77,11 +77,11 @@ RSR         & RMSE--Standard Deviation Ratio                      & 均方根误
 $\boldsymbol{r}$ & (Pearson) Correlation Coefficient               & 相关系数 \\
 $\boldsymbol{R^2}$ & Coefficient of Determination                  & 决定系数 \\
 ubR         & Unbiased Correlation Coefficient                   & 无偏相关系数 \\
-ubR2        & Unbiased Coefficient of Determination             & 无偏决定系数 \\
+ubR\textsuperscript{2} & Unbiased Coefficient of Determination             & 无偏决定系数 \\
 NSE         & Nash--Sutcliffe Efficiency                          & 纳什效率系数 \\
 LNSE        & Log Nash--Sutcliffe Efficiency                      & 对数纳什效率系数 \\
 KGE         & Kling--Gupta Efficiency                             & Kling--Gupta 效率系数 \\
-KGESS       & Standardized Kling--Gupta Efficiency                & 标准化 KGE \\
+KGESS       & Kling--Gupta Efficiency Skill Score                 & KGE 技巧评分 \\
 mKGE        & Modified Kling--Gupta Efficiency                    & 改进 KGE \\
 IA          & Index of Agreement                                  & 一致性指数 \\
 CP          & Coefficient of Persistence                          & 持久性系数 \\
@@ -99,7 +99,7 @@ BS          & Brier Score                                         & Brier 评分
 POD         & Probability of Detection                            & 命中率 \\
 FAR         & False Alarm Ratio                                   & 空报比 \\
 CSI         & Critical Success Index                              & 临界成功指数 \\
-HSS         & Heidke Skill Score                                  & 海德克技巧评分 \\
+HSS         & Heidke Skill Score                                  & Heidke 技巧评分 \\
 ROC/AUC     & Receiver Operating Characteristic / Area Under Curve & 受试者工作特征曲线/曲线下面积 \\
 FDC         & Flow Duration Curve                                 & 流量历时曲线 \\
 GEV         & Generalized Extreme Value distribution              & 广义极值分布 \\
