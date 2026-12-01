@@ -2,9 +2,7 @@
 \englishheading{appendix}{Evaluation Code Examples and Results}
 
 \begingroup\setlength{\emergencystretch}{2em}
-附录~\ref{OpenBench安装与配置指南}~说明安装与运行准备，附录~\ref{openbench.yaml完整配置模板}~给出配置模板。本附录用内置样例演示运行、配置核对和结果读取，补充第~\ref{OpenBench评估系统}~章的工作流程和第~\ref{典型评估案例分析}~章的图表解释。
-
-前三节使用小规模内置资料，用于检查软件运行和熟悉输出，模式表现仍需结合研究资料和评估设计判断。第~\ref{sec:appc_multimodel}、\ref{sec:appc_mfm_groupby}~节转向使用自备资料的独立评估项目，说明多模式配置及 MFM、分类分组的设置，第~\ref{sec:appc_checklist}~节给出结果复查要求。示例按 OpenBench \OpenBenchVersion 核对。若本地版本更新，应结合 \texttt{openbench --help} 核对命令用法。
+附录~\ref{OpenBench安装与配置指南}~说明安装与运行准备，附录~\ref{openbench.yaml完整配置模板}~给出配置模板。本附录用内置样例演示运行、配置核对和结果读取，补充第~\ref{OpenBench评估系统}~章的工作流程和第~\ref{典型评估案例分析}~章的图表解释。前三节使用小规模内置资料，用于检查软件运行和熟悉输出，模式表现仍需结合研究资料和评估设计判断。第~\ref{sec:appc_multimodel}、\ref{sec:appc_mfm_groupby}~节转向使用自备资料的独立评估项目，说明多模式配置及 MFM、分类分组的设置，第~\ref{sec:appc_checklist}~节给出结果复查要求。示例按 OpenBench \OpenBenchVersion 核对。若本地版本更新，应结合 \texttt{openbench --help} 核对命令用法。
 
 \bilingualheading{section}{使用 \texttt{smoke-test} 的最小样例}{Minimal Example Using \texttt{smoke-test}}\label{sec:appc_smoke_test}
 
@@ -56,7 +54,6 @@ project:
   climate_zone_groupby: false
 \end{lstlisting}
 \end{minipage}\par
-
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
@@ -144,9 +141,7 @@ statistics:
 \end{lstlisting}
 \end{minipage}\par
 
-\texttt{grid\_\allowbreak{}case} 使用月尺度格点模拟，\texttt{station\_\allowbreak{}case} 使用日尺度站点模拟，两者均按 \texttt{project.\allowbreak{}tim\_\allowbreak{}res} 指定的月尺度进行比较。站点模拟中的 \texttt{fulllist} 指向站点清单，用于匹配参与评估的站点及其文件。
-
-\texttt{OpenBench\_\allowbreak{}Smoke\_*} 参照条目由 \texttt{smoke-test} 创建，保存在本样例的专用注册目录中。本例默认关闭报告生成，结果读取方式见第~\ref{sec:appc_rerun_read}~节。
+\texttt{grid\_\allowbreak{}case} 使用月尺度格点模拟，\texttt{station\_\allowbreak{}case} 使用日尺度站点模拟，两者均按 \texttt{project.\allowbreak{}tim\_\allowbreak{}res} 指定的月尺度进行比较。站点模拟中的 \texttt{fulllist} 指向站点清单，用于匹配参与评估的站点及其文件。\texttt{OpenBench\_\allowbreak{}Smoke\_*} 参照条目由 \texttt{smoke-test} 创建，保存在本样例的专用注册目录中。配置中的模式标签 \texttt{model: CoLM} 对应第~\ref{评估流程}~章示例所用的 CoLM2024 样例输出。本例默认关闭报告生成，结果读取方式见第~\ref{sec:appc_rerun_read}~节。
 
 \bilingualheading{section}{样例复跑与结果读取}{Rerunning the Example and Reading Results}\label{sec:appc_rerun_read}
 
@@ -184,9 +179,7 @@ output/openbench_initial_test_smoke/
 \end{lstlisting}
 \end{minipage}\par
 
-本次样例的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 为 \texttt{false}，默认不生成 HTML 报告。先查看 \texttt{run.\allowbreak{}log} 和 \texttt{run\_\allowbreak{}manifest.\allowbreak{}json}，核对执行情况与实际配置，再到 \texttt{metrics/}、\texttt{scores/} 和 \texttt{comparisons/\allowbreak{}HeatMap/} 查看指标、评分和比较图表。
-
-需要报告时，可将保留配置中的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 改为 \texttt{true}，按上述方式复跑。生成后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.\allowbreak{}html}，再回查指标表与图表。分享时可使用内嵌图像的 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.\allowbreak{}html}，普通报告需连同 \texttt{reports/\allowbreak{}figures/} 保存。第~\ref{典型评估案例分析}~章案例也可沿用这一结果读取顺序。
+本次样例的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 为 \texttt{false}，默认不生成 HTML 报告。先查看 \texttt{run.\allowbreak{}log} 和 \texttt{run\_\allowbreak{}manifest.\allowbreak{}json}，核对执行情况与实际配置，再到 \texttt{metrics/}、\texttt{scores/} 和 \texttt{comparisons/\allowbreak{}HeatMap/} 查看指标、评分和比较图表。需要报告时，可将保留配置中的 \texttt{project.\allowbreak{}generate\_\allowbreak{}report} 改为 \texttt{true}，按上述方式复跑。生成后可先阅读 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report.\allowbreak{}html}，再回查指标表与图表。分享时可使用内嵌图像的 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.\allowbreak{}html}，普通报告需连同 \texttt{reports/\allowbreak{}figures/} 保存。第~\ref{典型评估案例分析}~章案例也可沿用这一结果读取顺序。
 
 \bilingualheading{section}{多模式配置片段}{Multi-model Configuration Snippets}\label{sec:appc_multimodel}
 
@@ -307,9 +300,7 @@ comparison:
 
 \bilingualheading{section}{开启 MFM 和分类分组}{Enabling MFM and Classification-based Grouping}\label{sec:appc_mfm_groupby}
 
-在上述多模式配置中，可将 MFM 加入 \texttt{metrics}，并通过 \texttt{project} 中的分类开关增加格点分组结果。以下仅列出需要调整的配置项，其余设置保留，包括 \texttt{scores} 中的 \texttt{Overall\_Score}。普通比较热图 \texttt{HeatMap} 使用评分，新增的 MFM、KGESS 指标不能替代这一设置。
-
-本例仅开启 IGBP 分组，PFT 和气候区分组仍关闭。当前分类汇总仅处理模拟与参照均为格点资料的组合。\texttt{comparison.\allowbreak{}items} 则选择普通比较图，分类分组热图由 \texttt{project} 中的相应开关控制（本例结果输出至 \texttt{comparisons/\allowbreak{}IGBP\_\allowbreak{}groupby/}）。
+本节承接第~\ref{sec:appc_multimodel}~节的 LH/SH 多模式配置，演示如何在配置中开启 MFM 与分类分组功能（并非第~\ref{分类分组诊断案例}~节图~\ref{fig:case3-igbp}~中 CoLM2024 蒸散发 2000--2001 年结果的对应配置）。在上述多模式配置中，可将 MFM 加入 \texttt{metrics}，并通过 \texttt{project} 中的分类开关增加格点分组结果。以下仅列出需要调整的配置项，其余设置保留，包括 \texttt{scores} 中的 \texttt{Overall\_Score}。普通比较热图 \texttt{HeatMap} 使用评分，新增的 MFM、KGESS 指标不能替代这一设置。本例仅开启 IGBP 分组，PFT 和气候区分组仍关闭。当前分类汇总仅处理模拟与参照均为格点资料的组合。\texttt{comparison.\allowbreak{}items} 则选择普通比较图，分类分组热图由 \texttt{project} 中的相应开关控制（本例结果输出至 \texttt{comparisons/\allowbreak{}IGBP\_\allowbreak{}groupby/}）。
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small\linespread{1}\selectfont,breaklines=true]
@@ -339,9 +330,7 @@ MFM 的数学含义见第~\ref{MFM稳健诊断型模型保真度指标}~节和�
 \needspace{8\baselineskip}
 \bilingualheading{section}{结果展示与复查清单}{Results Presentation and Review Checklist}\label{sec:appc_checklist}
 
-第~\ref{典型评估案例分析}~章讨论的结果图类型包括综合热图、空间指标图、站点时间序列、泰勒图、IGBP 分组热图和 MFM 指标图。完成上述配置与运行后，可结合这些图表逐项复查。
-
-本附录的示例在 \texttt{scores} 中仅列入 \texttt{Overall\_Score}。需要检查综合评分的各分项时，可按附录~\ref{openbench.yaml完整配置模板}~的第~\ref{sec:appb_basic}~节基础配置示例，将所需分项加入 \texttt{scores} 后复跑，再核对相应的数值结果与图表。
+第~\ref{典型评估案例分析}~章讨论的结果图类型包括综合热图、空间指标图、站点时间序列、泰勒图、IGBP 分组热图和 MFM 指标图。完成上述配置与运行后，可结合这些图表逐项复查。本附录的示例在 \texttt{scores} 中仅列入 \texttt{Overall\_Score}。需要检查综合评分的各分项时，可按附录~\ref{openbench.yaml完整配置模板}~的第~\ref{sec:appb_basic}~节基础配置示例，将所需分项加入 \texttt{scores} 后复跑，再核对相应的数值结果与图表。
 
 \begin{enumerate}
 \item 图表标题中的变量、参照数据和模拟标签是否与配置一致。

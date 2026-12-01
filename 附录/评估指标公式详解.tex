@@ -8,11 +8,9 @@
 
 \bilingualheading{subsection}{公式覆盖说明}{Scope of the Formulas}\label{公式覆盖说明}
 
-收录范围包括误差、变率、相关性、分类、效率与综合评价指标，以及概率评分、极值分布和趋势分析方法。极端事件变化与排名稳定性涉及多种分析方法，应按正文要求分项报告。
+收录范围包括误差、变率、相关性、分类、效率与综合评价指标，以及概率评分、极值分布和趋势分析方法。极端事件变化与排名稳定性涉及多种分析方法，应按正文要求分项报告。公式简称与实际配置名的对应关系见各条的平台说明，填写 \texttt{metrics} 时应按所用版本核对配置名称及大小写。
 
 除非条目另有规定，$n$ 表示所需输入均为有限值的共同有效样本数，求和、均值、标准差和相关系数在同一组样本上计算。常规配对公式采用等权重，标准差按 $\sigma_X^2=n^{-1}\sum_i(X_i-\bar X)^2$ 计算，$X$ 表示模拟或参照序列。涉及样本方差、季节分组、集合成员或空间汇总时，按相应条目的约定计算。采用其他权重或缺测规则时，应记录计算方法与有效样本数。
-
-公式简称与实际配置名的对应关系见各条的平台说明。填写 \texttt{metrics} 时，应按所用版本核对配置名称及大小写。
 
 \bilingualheading{subsection}{指标选择的查阅说明}{Guide to Metric Selection}\label{指标适用性综合推荐表}
 
@@ -137,7 +135,7 @@ R\_factor = \frac{\frac{1}{n_v}\sum_{i\in\mathcal V}(U_i-L_i)}{\sigma_{O,\mathca
 
 \textbf{参考文献：} \citet{Abbaspour2007}
 
-\bilingualheading{subsection}{残差平方和}{Residual sum of squares ($RSS$)}
+\bilingualheading{subsection}{残差平方和}{Residual Sum of Squares ($RSS$)}
 
 $RSS$ 是模式预测与参照值之差的平方和。
 
@@ -301,7 +299,7 @@ APFB_{\mathrm{OpenBench}} = \frac{1}{N_v}\sum_{i\in\mathcal Y_v}\frac{Q_{p,sim,i
 \end{equation}
 其中 $\mathcal Y_v$ 为峰值配对有效且参照峰值非零的年份集合，$N_v>0$ 为其年份数。对参照峰值为正的流量序列，平台结果为正表示平均相对高估，为负表示平均相对低估。文献式先汇总年峰值再归一化，平台式则给予各年相同权重。例如，两年的参照峰值为 $[1,10]$、模拟峰值为 $[2,5]$，各值采用相同的流量单位，两式结果换算为百分数后分别为 36.36\% 和 25\%。两式原始结果均为相对比例，百分数需乘以 $100\%$。
 
-\textbf{说明：} 年峰值分别在各年的共同有效时刻内提取，两侧峰值可能发生在不同日期。平台默认按公历年分组，年内资料完整性需另行检查。逐年的正负偏差在两种汇总方式下均可抵消，应同时查看逐年误差，并说明年度划分及资料完整性。
+\textbf{说明：} 年峰值分别在各年的共同有效时刻内提取，两侧峰值可能发生在不同日期。平台默认按公历年分组，年内资料完整性需另行检查。使用非标准日历（如 \texttt{noleap} 或 \texttt{360\_day}）的格点资料时，应先检查平台 \texttt{APFB} 是否因年份分组解析返回缺测。逐年的正负偏差在两种汇总方式下均可抵消，应同时查看逐年误差，并说明年度划分及资料完整性。
 
 \textbf{参考文献：} \citet{mizukami2019choice}
 
@@ -341,9 +339,7 @@ PBIAS_{LF} = \frac{\sum_{i\in\mathcal I_L} (S_i - O_i)}{\sum_{i\in\mathcal I_L} 
 
 \bilingualheading{subsection}{流量历时曲线中段斜率的百分比偏差}{Percent Bias in the FDC Midsegment Slope ($pbiasfdc$)}
 
-高低流量偏差比较参照筛选出的配对时刻。若关注不同流量水平的出现频率，可将流量按大小排序，以流量及其超越概率构成流量历时曲线（FDC）。
-
-在固定概率端点下，$pbiasfdc$ 用两端的对数流量差衡量中段斜率的相对偏差。
+高低流量偏差比较参照筛选出的配对时刻。若关注不同流量水平的出现频率，可将流量按大小排序，以流量及其超越概率构成流量历时曲线（FDC）。在固定概率端点下，$pbiasfdc$ 用两端的对数流量差衡量中段斜率的相对偏差。
 
 \begin{equation}
 pbiasfdc = \frac{(\log Q_{S,h} - \log Q_{S,l}) - (\log Q_{O,h} - \log Q_{O,l})}{(\log Q_{O,h} - \log Q_{O,l})} \times 100\%
@@ -460,7 +456,7 @@ CP = 1 - \frac{\sum_{i\in\mathcal J}(S_i-O_i)^2}{\sum_{i\in\mathcal J}(O_i-O_{i-
 
 \textbf{说明：} 当参照持续性误差平方和大于零时，$CP$ 的上限为 1，且可为负值。$CP>0$ 表示模式优于持续性基准，$CP=0$ 表示两者平方误差相同，$CP<0$ 表示模式误差更大。资料有时间空缺时，应保留规则时间轴与缺测位置，并报告所用时步。参照序列恒定或有效时刻上的持续性误差平方和为零时，返回缺测。
 
-\textbf{OpenBench \OpenBenchVersion 可用性：} 平台配置名为 \texttt{cp}，按对齐后的相邻位置构造前一时步参照值。计算前应将两侧数据补齐到同一等间隔时间轴，并将缺测保留为空值，以保持所用持续性基准的时间间隔一致。
+\textbf{OpenBench \OpenBenchVersion 可用性：} 平台配置名为 \texttt{cp}，按对齐后的相邻位置构造前一时步参照值。计算前应将两侧数据补齐到同一等间隔时间轴，并将缺测保留为空值，以保持所用持续性基准的时间间隔一致。站点评估中的预掩膜处理也可能改变实际参与相邻时步配对的样本，复核时应确认有效时刻序列。
 
 \textbf{参考文献：} \citet{kitanidis1980real}
 
@@ -494,9 +490,7 @@ br^{2}_{+} =
 \end{cases}
 \end{equation}
 
-\textbf{说明：} $b$ 是以参照值为自变量、模拟值为因变量，拟合带截距回归所得的斜率。在相同有效样本上，有 $b=r\,\sigma_S/\sigma_O=r\,rSD$，其中 $rSD$ 为第~\ref{sec:appe_error_bias_var}~节的标准差比，相关的回归分解见第~\ref{误差分解与泰勒图}~节。$r=1$ 且 $b=1$ 时，$br^{2}_{+}=1$，仍需结合截距和平均偏差解释。例如，前述 $O=[1,3]$、$S=[11,13]$ 的例子中，$b=1$、$r=1$、$br^{2}_{+}=1$，回归截距和 Bias 均为 10。
-
-固定 $r=0.5$ 时，$rSD=1$ 对应 $b=0.5$、$br^{2}_{+}=0.125$，$rSD=2$ 则对应 $b=1$、$br^{2}_{+}=0.25$。解释 $br^{2}_{+}$ 的变化时，应结合 $r$ 与 $rSD$ 检查斜率中可能出现的补偿。
+\textbf{说明：} $b$ 是以参照值为自变量、模拟值为因变量，拟合带截距回归所得的斜率。在相同有效样本上，有 $b=r\,\sigma_S/\sigma_O=r\,rSD$，其中 $rSD$ 为第~\ref{sec:appe_error_bias_var}~节的标准差比，相关的回归分解见第~\ref{误差分解与泰勒图}~节。$r=1$ 且 $b=1$ 时，$br^{2}_{+}=1$，仍需结合截距和平均偏差解释。例如，前述 $O=[1,3]$、$S=[11,13]$ 的例子中，$b=1$、$r=1$、$br^{2}_{+}=1$，回归截距和 Bias 均为 10。固定 $r=0.5$ 时，$rSD=1$ 对应 $b=0.5$、$br^{2}_{+}=0.125$，$rSD=2$ 则对应 $b=1$、$br^{2}_{+}=0.25$。解释 $br^{2}_{+}$ 的变化时，应结合 $r$ 与 $rSD$ 检查斜率中可能出现的补偿。
 
 \textbf{OpenBench \OpenBenchVersion 实现：} 平台的 \texttt{br2} 默认 \texttt{use\_abs=True}，对回归斜率取绝对值，因此负斜率也可能得到很高分。本书对 $b\leq0$ 的结果按上式标为不适用，报告平台结果时应同时给出 $r$、$b$ 及截距或 Bias。
 
@@ -579,9 +573,7 @@ valindex = \frac{1}{n} \sum_{i=1}^n I(|S_i - O_i| \leq \varepsilon)
 
 其中，$I()$ 是指示函数，$\varepsilon\geq0$ 是可接受的绝对误差阈值，单位与所评估变量相同，$n$ 为共同有效样本数。阈值应按评估任务在比较前确定，并记录取值依据。
 
-\textbf{说明：} $n>0$ 时，值域为 $[0,1]$，1 表示所有共同有效样本的误差均在容差内，0 表示所有共同有效样本的误差均超过容差。无共同有效样本时返回缺测。
-
-若区间取为 $[S_i-\varepsilon,S_i+\varepsilon]$，且使用同一组有效样本，则本指标的数值等于第~\ref{app:pfactor}~节定义的 $p\_factor$。为这些区间赋予 90\% 等标称覆盖率，需要相应的概率构造依据。
+\textbf{说明：} $n>0$ 时，值域为 $[0,1]$，1 表示所有共同有效样本的误差均在容差内，0 表示所有共同有效样本的误差均超过容差。无共同有效样本时返回缺测。若区间取为 $[S_i-\varepsilon,S_i+\varepsilon]$，且使用同一组有效样本，则本指标的数值等于第~\ref{app:pfactor}~节定义的 $p\_factor$。为这些区间赋予 90\% 等标称覆盖率，需要相应的概率构造依据。
 
 \textbf{OpenBench \OpenBenchVersion 可用性：} \texttt{valindex} 需通过程序接口调用，可显式传入容差参数 \texttt{epsilon}，默认值 0 表示逐点精确相等的比例。本条定义按平台源码实现\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/src/openbench/core/metrics.py\#L650-L655}。}核对。
 
@@ -638,9 +630,7 @@ p_e=\sum_{k=1}^{K}\frac{n_{k,S}}{n}\frac{n_{k,O}}{n}.
 
 表~\ref{tab:appendix_binary_contingency}~中，实际一致率为 $p_o=(25+45)/100=0.70$。预测事件和非事件各 50 次，参照事件 30 次、非事件 70 次，因此 $p_e=0.5\times0.3+0.5\times0.7=0.50$，$\kappa=(0.70-0.50)/(1-0.50)=0.40$。
 
-\textbf{说明：} 当 $n>0$ 且 $p_e<1$ 时，$\kappa$ 值位于 $[-1,1]$。1 表示完全一致，0 表示与上述随机基准一致，负值表示低于该基准。$p_e=1$ 时返回缺测。应同时报告列联表及各类别样本数。
-
-在同一组二分类样本上，若采用上述随机基准且分母非零，$\kappa$ 与后文的 Heidke 技巧评分（HSS）数值相同。
+\textbf{说明：} 当 $n>0$ 且 $p_e<1$ 时，$\kappa$ 值位于 $[-1,1]$。1 表示完全一致，0 表示与上述随机基准一致，负值表示低于该基准。$p_e=1$ 时返回缺测。应同时报告列联表及各类别样本数。在同一组二分类样本上，若采用上述随机基准且分母非零，$\kappa$ 与后文的 Heidke 技巧评分（HSS）数值相同。
 
 \textbf{OpenBench \OpenBenchVersion 可用性：} \texttt{kappa\_coeff} 可通过程序处理整数编码的类别标签，同一类别在模拟与参照中应采用相同编码。普通配置的可选指标清单未列入该方法。
 
@@ -687,7 +677,7 @@ L=\exp[-N(1-NSE)].
 
 %基于综合性能的指标
 
-\bilingualheading{subsection}{Nash-Sutcliffe 效率系数}{Nash-Sutcliffe Efficiency ($NSE$)}
+\bilingualheading{subsection}{Nash--Sutcliffe 效率系数}{Nash--Sutcliffe Efficiency ($NSE$)}
 
 $NSE$ 衡量模式预测相对于参照平均值的相对优势。
 
@@ -703,7 +693,7 @@ $RSR$ 的定义见第~\ref{app:rsr}~节。
 
 \textbf{参考文献：} \citet{nash1970river} 
 
-\bilingualheading{subsection}{对数 NSE}{Log Nash-Sutcliffe Efficiency ($LNSE$)}
+\bilingualheading{subsection}{对数 NSE}{Log Nash--Sutcliffe Efficiency ($LNSE$)}
 
 $LNSE$~是对正值序列取对数后计算的 $NSE$，主要增强对低流量相对差异的敏感性，并相对弱化洪峰绝对误差。
 
@@ -716,7 +706,7 @@ LNSE = 1 - \frac{\sum_{i=1}^n (\ln S_i - \ln O_i)^2}{\sum_{i=1}^n (\ln O_i - \ov
 \textbf{参考文献：} \citet{Krause2005} 
 
 
-\bilingualheading{subsection}{无偏 NSE}{Unbiased Nash-Sutcliffe Efficiency ($ubNSE$)}
+\bilingualheading{subsection}{无偏 NSE}{Unbiased Nash--Sutcliffe Efficiency ($ubNSE$)}
 
 $ubNSE$~是 $NSE$ 的修改版本，移除了均值偏差的影响。
 
@@ -734,7 +724,7 @@ ubNSE=1-\frac{ubRMSE^2}{\sigma_O^2}
 \textbf{参考文献：} \citet{duc2023signal}
 
 
-\bilingualheading{subsection}{修正 NSE}{Modified Nash-Sutcliffe Efficiency ($mNSE$)}
+\bilingualheading{subsection}{修正 NSE}{Modified Nash--Sutcliffe Efficiency ($mNSE$)}
 
 $mNSE$~通过使用绝对差值而不是平方差值来修改 $NSE$。
 
@@ -747,9 +737,9 @@ mNSE = 1 - \frac{\sum_{i=1}^n |S_i - O_i|}{\sum_{i=1}^n |O_i - \bar{O}|}
 \textbf{参考文献：} \citet{legates1999evaluating} 
 
 
-\bilingualheading{subsection}{相对 NSE}{Relative Nash-Sutcliffe Efficiency ($rNSE$)}
+\bilingualheading{subsection}{相对 NSE}{Relative Nash--Sutcliffe Efficiency ($rNSE$)}
 
-$rNSE$ 用每个参照值 $O_i$ 对对应误差归一化，再汇总其平方。
+$rNSE$ 用每个参照值 $O_i$ 对相应误差归一化，再汇总其平方。
 
 \begin{equation}
 rNSE = 1 - \frac{\sum_{i=1}^n \left(\frac{S_i - O_i}{O_i}\right)^2}{\sum_{i=1}^n \left(\frac{O_i - \bar{O}}{\bar{O}}\right)^2}
@@ -763,7 +753,7 @@ rNSE = 1 - \frac{\sum_{i=1}^n \left(\frac{S_i - O_i}{O_i}\right)^2}{\sum_{i=1}^n
 \textbf{参考文献：} \citet{Krause2005} 
 
 
-\bilingualheading{subsection}{加权 NSE}{Weighted Nash-Sutcliffe Efficiency ($wNSE$)}
+\bilingualheading{subsection}{加权 NSE}{Weighted Nash--Sutcliffe Efficiency ($wNSE$)}
 
 $wNSE$ 是 $NSE$ 的加权版本，允许对不同配对样本赋予不同权重。
 
@@ -781,7 +771,7 @@ wNSE = 1 - \frac{\sum_{i=1}^n w_i(S_i - O_i)^2}{\sum_{i=1}^n w_i(O_i - \bar{O}_w
 \textbf{参考文献：} \citet{hundecha2004modeling}
 
 
-\bilingualheading{subsection}{加权季节性 NSE}{Weighted Seasonal Nash-Sutcliffe Efficiency ($wsNSE$)}
+\bilingualheading{subsection}{加权季节性 NSE}{Weighted Seasonal Nash--Sutcliffe Efficiency ($wsNSE$)}
 
 $wsNSE$ 在上一条样本加权的基础上，进一步按季节分组，以各季参照均值预测作为比较基准。\citet{zambrano2012comparing} 讨论通过赋权强调高低流量的相关方法，其作者维护的 \texttt{hydroGOF::wsNSE}\footnote{\url{https://search.r-project.org/CRAN/refmans/hydroGOF/html/wsNSE.html}。} 按流量大小赋权。本条采用与 OpenBench \OpenBenchVersion 一致的季节分组形式。
 
@@ -799,7 +789,7 @@ wsNSE = 1 - \frac{\sum_{j=1}^m \sum_{i=1}^{n_j} w_j(S_{ji} - O_{ji})^2}{\sum_{j=
 \textbf{参考文献：} \citet{zambrano2012comparing,openbench311metrics}\par}
 
 
-\bilingualheading{subsection}{Kling-Gupta 效率}{Kling-Gupta Efficiency ($KGE$)}
+\bilingualheading{subsection}{Kling--Gupta 效率}{Kling--Gupta Efficiency ($KGE$)}
 
 前面的条目讨论了误差形式与归一化基准的变化。$KGE$ 将相关系数、标准差比和均值比组成三分量，以它们到理想点 $(1,1,1)$ 的欧氏距离构造总指标，其与 $NSE$ 的联系见第~\ref{误差分解与泰勒图}~节。
 
@@ -813,7 +803,7 @@ KGE = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2}
 
 \textbf{参考文献：} \citet{gupta2009decomposition} 
 
-\bilingualheading{subsection}{KGE 技巧评分}{Kling-Gupta Efficiency Skill Score ($KGESS$)}
+\bilingualheading{subsection}{KGE 技巧评分}{Kling--Gupta Efficiency Skill Score ($KGESS$)}
 
 $KGESS$~将 $KGE$ 相对于指定基准的改善归一化，其含义见第~\ref{基准比较与技巧评分}~节。
 
@@ -829,14 +819,12 @@ KGESS = \frac{KGE - KGE_O}{1 - KGE_O}
 \begin{equation}
 KGESS_{\mathrm{OpenBench}}=\frac{KGE+0.41}{1.41}.
 \end{equation}
-评估配置未提供其他基准值的设置。$-0.41$ 为 $1-\sqrt{2}$ 的近似值，平台分数的零点对应这一固定数值，使用其他基准时应按通用式另行计算。
-
-常数模拟序列在平台 \texttt{KGE} 中因相关系数无定义而返回缺测，均值预测基准的 $KGE_O$ 需按前述约定给定。
+评估配置未提供其他基准值的设置。$-0.41$ 为 $1-\sqrt{2}$ 的近似值，平台分数的零点对应这一固定数值，使用其他基准时应按通用式另行计算。常数模拟序列在平台 \texttt{KGE} 中因相关系数无定义而返回缺测，均值预测基准的 $KGE_O$ 需按前述约定给定。
 
 \textbf{参考文献：} \citet{knoben2019inherent} 
 
 
-\bilingualheading{subsection}{改进 KGE}{Modified Kling-Gupta Efficiency ($mKGE$)}
+\bilingualheading{subsection}{改进 KGE}{Modified Kling--Gupta Efficiency ($mKGE$)}
 
 $mKGE$ 将标准 KGE 的标准差比改为变异系数比。标准差比描述变化幅度之比，变异系数比描述相对于各自均值的变化幅度之比。
 
@@ -853,7 +841,7 @@ mKGE = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
 \textbf{参考文献：} \citet{kling2012mkge} 
 
 
-\bilingualheading{subsection}{KGE 分量诊断}{Kling-Gupta Efficiency Components}
+\bilingualheading{subsection}{KGE 分量诊断}{Kling--Gupta Efficiency Components}
 
 沿用上一条改进 KGE 的构造，可分别检查相关、均值偏差和相对变率三个分量。
 
@@ -876,7 +864,7 @@ mKGE = 1 - \sqrt{(r-1)^2 + (\beta-1)^2 + (\gamma-1)^2}
 \textbf{参考文献：} \citet{kling2012mkge}
 
 
-\bilingualheading{subsection}{可知矩 KGE}{Kling-Gupta Efficiency with Knowable Moments ($KGE_{km}$)}
+\bilingualheading{subsection}{可知矩 KGE}{Kling--Gupta Efficiency with Knowable Moments ($KGE_{km}$)}
 
 $KGE_{km}$ 将可知矩（K-moments）引入改进 KGE 的三分量构造，保留均值比和原始配对相关系数，用可知矩构造变异性比值。可知矩利用样本的大小次序计算，一阶可知矩等于样本均值，二阶非中心可知矩按原始取值计算，同时包含量级与离散信息。按 \citet{pizarro2024advancing} 提出的构造，有
 \begin{equation}
@@ -901,7 +889,7 @@ KGEkm_{\mathrm{OpenBench}}=1-\sqrt{(r-1)^2+(\alpha-1)^2+(\beta-1)^2+(\gamma-1)^2
 \textbf{参考文献：} \citet{pizarro2024advancing}
 
 
-\bilingualheading{subsection}{低流量 KGE}{Kling-Gupta Efficiency for Low Flows ($KGE_{lf}$)}
+\bilingualheading{subsection}{低流量 KGE}{Kling--Gupta Efficiency for Low Flows ($KGE_{lf}$)}
 
 $KGE_{lf}$ 将原始流量与倒数流量的 KGE 取平均，以兼顾总体表现和低流量表现。两项均采用前述以标准差比为变率分量的 2009 版 KGE。
 
@@ -923,7 +911,7 @@ KGElf_{\mathrm{OpenBench}}=KGE\bigl(S_{\mathcal I_L},O_{\mathcal I_L}\bigr),\qqu
 \textbf{参考文献：} \citet{garcia2017objective} 
 
 
-\bilingualheading{subsection}{非参数 KGE}{Non-parametric Kling-Gupta Efficiency ($KGE_{np}$)}
+\bilingualheading{subsection}{非参数 KGE}{Non-parametric Kling--Gupta Efficiency ($KGE_{np}$)}
 
 $KGE_{np}$ 以秩相关描述单调关联，以归一化流量历时曲线比较相对分布形态，并保留均值比描述平均偏差。
 
@@ -1069,7 +1057,7 @@ Q_{\mathrm{seasonality}}=
 
 \bilingualheading{section}{补充评价指标与统计方法}{Supplementary Evaluation Metrics and Statistical Methods}\label{sec:appe_supplementary}
 
-本节补充分类结果、连续变量表现和概率预测的评价方法，并给出极值分布与趋势分析的计算式。HSS 沿用第~\ref{附录分类基础指标}~节的列联表计数，TSS 汇总连续变量的相关与变率表现，Brier 评分评价事件发生概率，CRPS 评价连续变量的预测分布。POD 和 FAR 描述命中与空报情况，ROC/AUC 检查预警判定阈值变化下的事件区分能力。GEV/GPD 用于估计极值分布和重现水平，Mann-Kendall 检验与 Sen 斜率用于检验单调趋势、估计变化速率。
+本节补充分类结果、连续变量表现和概率预测的评价方法，并给出极值分布与趋势分析的计算式。HSS 沿用第~\ref{附录分类基础指标}~节的列联表计数，TSS 汇总连续变量的相关与变率表现，Brier 评分评价事件发生概率，CRPS 评价连续变量的预测分布。POD 和 FAR 描述命中与空报情况，ROC/AUC 检查预警判定阈值变化下的事件区分能力。GEV/GPD 用于估计极值分布和重现水平，Mann--Kendall 检验与 Sen 斜率用于检验单调趋势、估计变化速率。
 
 \bilingualheading{subsection}{Heidke 技巧评分}{Heidke Skill Score ($HSS$)}
 
@@ -1210,9 +1198,9 @@ H(y)=1-\exp\left(-\frac{y}{\sigma_u}\right),\qquad y\geq0.
 \textbf{参考文献：} \citet{wilks2020statistical}
 
 
-\bilingualheading{subsection}{Mann-Kendall 检验与 Sen 斜率}{Mann-Kendall Test and Sen's Slope}
+\bilingualheading{subsection}{Mann--Kendall 检验与 Sen 斜率}{Mann--Kendall Test and Sen's Slope}
 
-Mann-Kendall 检验用于判断序列是否存在单调变化的统计证据，Sen 斜率用于估计变化速率。将序列中的有效值按时间 $t_1<\cdots<t_n$ 排列为 $x_1,\ldots,x_n$，Mann-Kendall 统计量为
+Mann--Kendall 检验用于判断序列是否存在单调变化的统计证据，Sen 斜率用于估计变化速率。将序列中的有效值按时间 $t_1<\cdots<t_n$ 排列为 $x_1,\ldots,x_n$，Mann--Kendall 统计量为
 \begin{equation}
 S_{\mathrm{MK}} = \sum_{i=1}^{n-1}\sum_{j=i+1}^{n}\operatorname{sign}(x_j-x_i).
 \end{equation}
@@ -1237,7 +1225,7 @@ Sen 斜率为所有成对变化速率的中位数，
 \end{equation}
 应保留实际观测时间，以年、日等时间单位报告斜率。等间隔且间隔取为一个时间单位时，分母可写为 $j-i$。
 
-\textbf{说明：} 检验无需假定原序列服从正态分布，样本独立性仍需检查。存在自相关时，应采用适当的方差修正等方法处理样本依赖。存在季节性时，可采用季节 Mann-Kendall，按相同季节分组比较，以控制周期性分布差异。两者同时存在时，需共同考虑季节差异和序列相关，并报告所用方法及有效样本数。缺测造成的时间空缺应保留在 Sen 斜率的时间差中。
+\textbf{说明：} 检验无需假定原序列服从正态分布，样本独立性仍需检查。存在自相关时，应采用适当的方差修正等方法处理样本依赖。存在季节性时，可采用季节 Mann--Kendall，按相同季节分组比较，以控制周期性分布差异。两者同时存在时，需共同考虑季节差异和序列相关，并报告所用方法及有效样本数。缺测造成的时间空缺应保留在 Sen 斜率的时间差中。
 
 \textbf{OpenBench \OpenBenchVersion 可用性：} 统计分析与比较模块中的 \texttt{Mann\_Kendall\_\allowbreak{}Trend\_Test} 输出检验统计量、$p$ 值和 Sen 斜率，采用并列值修正与连续性修正。有效样本少于 4 个时返回缺测，自相关修正和季节分层需另行处理。
 
@@ -1275,7 +1263,7 @@ MFM = 1 - \sqrt{\frac{(\omega - 1)^2 + (\varphi - 1)^2 + (\eta - 1)^2}{3}}
 
 这里 $NMAE_p$ 的分母为 $|\bar O|$，第~\ref{sec:appe_error_bias_var}~节的 NMAE 采用 $\overline{|O|}$ 作分母。例如，参照为 $[-1,1,2]$、模拟为 $[0,2,3]$ 时，NMAE 为 0.75，本式在 $p=1$ 时的 $NMAE_p$ 为 1.50。对非负且均值为正的参照序列，$p=1$ 时二者相同。
 
-其中，$\theta_{lag}$ 为主导相位差，以弧度计。OpenBench \OpenBenchVersion 对共同有效样本构成的两条序列分别作 FFT，从参照频谱中选取记录内至少包含两个完整周期的最强分量，在同一频率上以模拟相位减去参照相位。有效样本为 3 时，相位惩罚因子取 1，少于 3 时各分量与总分均返回缺测。$\tilde{\theta}_{lag}$ 为归一化到 $[-\pi,\pi]$ 的相位差，参数 \texttt{phase\_penalty\_\allowbreak{}scaling} 对应 $c$。图~\ref{fig:mfm_phase_geometry_appendix}~展示周期信号的时间滞后与相位差大小的对应关系。
+其中，$\theta_{lag}$ 为主导相位差，以弧度计。OpenBench \OpenBenchVersion 对共同有效样本构成的两条序列分别作 FFT，从参照频谱中选取记录内至少包含两个完整周期的最强分量，在同一频率上以模拟相位减去参照相位。有效样本为 3 时，相位惩罚因子取 1，少于 3 时各分量与总分均返回缺测。主频筛选与样本下限以所用软件版本实现为准，复现论文结果时应核对与原论文主频选取规则是否一致。$\tilde{\theta}_{lag}$ 为归一化到 $[-\pi,\pi]$ 的相位差，参数 \texttt{phase\_penalty\_\allowbreak{}scaling} 对应 $c$。图~\ref{fig:mfm_phase_geometry_appendix}~展示周期信号的时间滞后与相位差大小的对应关系。
 
 \begin{figure}[H]
 \centering

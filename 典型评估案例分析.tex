@@ -5,9 +5,7 @@
 
 \bilingualheading{section}{案例的组织与解读}{Organizing and Interpreting Case Studies}\label{案例材料与可信结论}
 
-本章以图表解读和诊断方法示例为主，并说明需要追加对照试验的情形。各案例围绕具体评估问题，交代数据与方法，结合图表说明主要发现、诊断依据及结论的适用条件。
-
-本章先用 ET/LH/SH、多模式比较、分类分组、MFM 与样本诊断展示不同评估任务中的图表解读方法，再补充水文过程、人类活动、径流参数化和多参照数据示例。这些图表主要来自 OpenBench 的原始示例和描述论文~\citep{wei2025openbench}。表~\ref{tab:case_material_boundaries}~概括了各类材料可以支持的判断及其限制。
+本章以图表解读和诊断方法示例为主，并说明需要追加对照试验的情形。各案例围绕具体评估问题，交代数据与方法，结合图表说明主要发现、诊断依据及结论的适用条件。下文先用 ET/LH/SH、多模式比较、分类分组、MFM 与样本诊断展示不同评估任务中的图表解读方法，再补充水文过程、人类活动、径流参数化和多参照数据示例。这些图表主要来自 OpenBench 的原始示例和描述论文~\citep{wei2025openbench}。表~\ref{tab:case_material_boundaries}~概括了各类材料可以支持的判断及其限制。
 
 \begin{table}[H]
 \centering
@@ -127,7 +125,7 @@ MFM 与样本诊断 & 总分图、诊断表及进一步检查所需的分量、�
 
 综合评分显示了不同变量的总体差异，进一步比较同一模式的配置时，可用泰勒图检查相关性和变率幅度。图~\ref{fig:case2-taylor}~包含 CoLM2024 的 11 套配置，即 Case01--Case09、Case11 和 Case12。图中红色参照点位于相关系数为 1、归一化标准差为 1 的位置，径向坐标表示模拟与参照的标准差之比。Case12 位于单位标准差圆弧外侧，对应的图示变率幅度高于参照，Case11 略处于内侧，幅度稍低。标注为 RMSD 的灰色等值线按图中归一化坐标表示中心化均方根差，构造原理见第~\ref{误差分解与泰勒图}~节。
 
-解读区域汇总的泰勒图时，还应核对各坐标的统计口径。按本书所用 OpenBench \OpenBenchVersion 的实现，相关系数和标准差先在各格点沿时间计算，再按选定权重作空间汇总，图示中心化误差由这些汇总统计量构造。解读既有图件时，应结合运行记录确认空间汇总权重及各 Case 标签对应的具体配置差异，此处主要结合图面说明坐标与位置的读法。
+解读区域汇总的泰勒图时，还应核对各坐标的统计口径。按本书所用 OpenBench \OpenBenchVersion 的实现，相关系数和标准差先在各格点沿时间计算，再按选定权重作空间汇总，图示中心化误差由这些汇总统计量构造。解读既有图件时，应结合运行记录确认各配置的评估期、所用参照、共同掩膜、空间汇总权重及各 Case 标签对应的具体配置差异（径向坐标以同一参照标准差归一化），此处主要结合图面说明坐标与位置的读法。
 
 \begin{figure}[!htbp]
 \centering
@@ -142,9 +140,7 @@ MFM 与样本诊断 & 总分图、诊断表及进一步检查所需的分量、�
 
 \bilingualheading{section}{案例三\quad 分类分组诊断}{Case 3: Diagnostics by Classification Group}\label{分类分组诊断案例}
 
-整体汇总后，还可按土地覆盖类型检查差异集中在哪些条件。OpenBench 支持按 IGBP、PFT 或气候区对格点评估结果分组汇总，配置入口见附录~\ref{典型评估代码示例与结果展示}。本例采用 IGBP 分类，检查 CoLM2024 的 ET 在不同土地覆盖类型中的表现。
-
-图~\ref{fig:case3-igbp}~展示以 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes}~\citep{xu2025multimodal} 为参照的 ET 分组指标，采用 2000--2001 年资料，在 $2.0^{\circ}$ 分辨率上比较。各列对应土地覆盖类型，Overall 列给出总体汇总结果。
+整体汇总后，还可按土地覆盖类型检查差异集中在哪些条件。OpenBench 支持按 IGBP、PFT 或气候区对格点评估结果分组汇总，配置入口见附录~\ref{典型评估代码示例与结果展示}。本例采用 IGBP 分类，检查 CoLM2024 的 ET 在不同土地覆盖类型中的表现。图~\ref{fig:case3-igbp}~展示以 \texttt{ET\_\allowbreak Xu\_\allowbreak etal\_\allowbreak 2025\_\allowbreak 0p25\_\allowbreak MidRes}~\citep{xu2025multimodal} 为参照的 ET 分组指标，采用 2000--2001 年资料，在 $2.0^{\circ}$ 分辨率上比较。各列对应土地覆盖类型，Overall 列给出总体汇总结果。
 
 \begin{figure}[H]
 \centering
@@ -153,7 +149,7 @@ MFM 与样本诊断 & 总分图、诊断表及进一步检查所需的分量、�
 \label{fig:case3-igbp}
 \end{figure}
 
-解读 Overall 与各类结果时，需要了解具体汇总方法。按 OpenBench \OpenBenchVersion 的实现，程序读取已计算的格点指标后，在总体与每个类别内分别筛选有限值。当有限格点数不少于 20 时，保留第 5--95 百分位区间内的值，再分别取总体与各类的中位数。不足 20 个有限格点的类别不作百分位截断，因此各类筛选后的有效格点数 $n$ 之和不必严格等于 Overall 列的 $n$。当各指标在同一列的有效格点数一致时，横轴直接标注该列的 $n$，否则在导出的统计表头部记录逐指标计数。图中耕地与自然植被镶嵌类（CVM）、湿地（WET）与草地（GRA）标注的 $n$ 分别为 2、6 和 531，解读时应注意各组样本量的显著差异。
+解读 Overall 与各类结果时，需要了解具体汇总方法。按 OpenBench \OpenBenchVersion 的实现，程序读取已计算的格点指标后，在总体与每个类别内分别筛选有限值。为减少极端异常格点的干扰，当有限格点数不少于 20 时，保留第 5--95 百分位区间内的值，再分别取总体与各类的中位数。不足 20 个有限格点的类别不作百分位截断，因此各类筛选后的有效格点数 $n$ 之和不必严格等于 Overall 列的 $n$。当各指标在同一列的有效格点数一致时，横轴直接标注该列的 $n$，否则在导出的统计表头部记录逐指标计数。图中耕地与自然植被镶嵌类（CVM）、湿地（WET）与草地（GRA）标注的 $n$ 分别为 2、6 和 531，解读时应注意各组样本量的显著差异。
 
 常绿阔叶林（EBF）的 Bias 和 RMSE 分别为 0.82 和 0.94，高于总体汇总的 0.03 和 0.37，单位均为 \si{mm.d^{-1}}，可作为进一步检查该类偏差和误差量级的线索。裸地及稀疏植被（BSV）的 RMSE 为 0.17~\si{mm.d^{-1}}，相关系数为 0.62，KGE 为 0.03。这些指标分别反映绝对误差、共变关系和综合效率，后续可结合第~\ref{评估指标}~章的解释，检查该组参照变率和季节变化。
 
@@ -244,7 +240,7 @@ KGE 较高，MFM 较低 & 指标侧重不同，具体误差特征需按表~\ref{
 \begin{figure}[H]
 \centering
 \includegraphics[alt={三个站点的月尺度流量过程线、站点 KGESS 空间分布和淹没比例相关系数图的组合},width=\linewidth]{Figures/其他案例/Figure2.jpg}
-\caption{河流流量与淹没比例的联合评估示例。(a)--(c) 三个站点的月尺度流量过程线，RMSE 的单位为 \si{m^{3}.s^{-1}}，$R$ 为相关系数。(d) 站点 KGESS 空间分布。(e) 淹没比例相关系数。图引自 OpenBench 论文图 2~\citep{wei2025openbench}。}
+\caption{河流流量与淹没比例的联合评估示例。(a)--(c) 三个站点的月尺度流量过程线，RMSE 的单位为 \si{m^{3}.s^{-1}}，$R$ 为相关系数。(d) 站点 KGESS 空间分布。(e) 淹没比例相关系数。基于 OpenBench 论文图 2 同组试验更新重绘（增补了三个对比站点过程线）~\citep{wei2025openbench}。}
 \label{fig:hydrology-discharge-inundation}
 \end{figure}
 
@@ -302,13 +298,11 @@ KGE 较高，MFM 较低 & 指标侧重不同，具体误差特征需按表~\ref{
 
 \bilingualheading{section}{案例八\quad 径流方案比较与多参照评估}{Case 8: Runoff Parameterizations and Multiple References}\label{短案例补充}
 
-比较径流生成方案时，需要固定参照资料并核对共同样本。评估参照选择的影响时，则沿用同一套模拟输出。图~\ref{fig:runoff-parameterization-case}~和图~\ref{fig:multi-reference-lh-case}~分别展示这两类比较。
-
-图~\ref{fig:runoff-parameterization-case}~在北美地区站点上比较 CoLM2024 的 SIMTOP、新安江（图中记为 XinAnJiang）和 SimpleVIC 三种径流生成方案。山脊图展示各方案在所评估站点上的 KGESS 分布，标注的中位数分别为 0.33、0.36 和 0.43。SimpleVIC 的图示中位数最高，空间图中各方案仍可见低值站点。量化同一站点的改善幅度时，应在共同有效样本上计算方案间的 KGESS 配对差值，再按流域或气候条件分析，差异与排序的检验方法见第~\ref{评估结论的不确定性与稳健性}~节。方案代码版本、配置差异及实际站点样本仍需结合运行记录核实。
+比较径流生成方案时，需要固定参照资料并核对共同样本。评估参照选择的影响时，则沿用同一套模拟输出。图~\ref{fig:runoff-parameterization-case}~和图~\ref{fig:multi-reference-lh-case}~分别展示这两类比较。图~\ref{fig:runoff-parameterization-case}~在北美地区站点上比较 CoLM2024 的 SIMTOP、新安江（图中记为 XinAnJiang）和 SimpleVIC 三种径流生成方案。脊线图展示各方案在所评估站点上的 KGESS 分布，标注的中位数分别为 0.33、0.36 和 0.43。虽然 SimpleVIC 的图示中位数最高，但从空间图看，各方案在部分站点仍存在明显低值。量化同一站点的改善幅度时，应在共同有效样本上计算方案间的 KGESS 配对差值，再按流域或气候条件分析，差异与排序的检验方法见第~\ref{评估结论的不确定性与稳健性}~节。方案代码版本、配置差异及实际站点样本仍需结合运行记录核实。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[alt={SIMTOP、新安江和 SimpleVIC 三种径流方案的站点 KGESS 空间图及 KGESS 分布山脊图，中位数分别为 0.33、0.36 和 0.43},width=0.88\linewidth]{Figures/其他案例/Figure8.jpg}
+\includegraphics[alt={SIMTOP、新安江和 SimpleVIC 三种径流方案的站点 KGESS 空间图及 KGESS 分布脊线图，中位数分别为 0.33、0.36 和 0.43},width=0.88\linewidth]{Figures/其他案例/Figure8.jpg}
 \caption{径流生成方案在北美地区站点上的 KGESS 比较。(a)--(c) 站点空间分布。(d) 各方案站点 KGESS 的分布，虚线和数值标注中位数。图引自 OpenBench 论文图 8~\citep{wei2025openbench}。}
 \label{fig:runoff-parameterization-case}
 \end{figure}
@@ -322,12 +316,10 @@ KGE 较高，MFM 较低 & 指标侧重不同，具体误差特征需按表~\ref{
 \label{fig:multi-reference-lh-case}
 \end{figure}
 
-解释这些差异前，还需核对各列的覆盖范围、评估期、时间聚合、有效样本与汇总权重。PLUMBER2 为站点资料，与格点产品比较时需明确空间代表范围，并在共同站点和有效时期上组织可比结果。ILAMB monthly 的具体产品及版本，以及图中各列实际采用的样本与汇总口径，仍需根据原始配置确认。分析方法见第~\ref{模式集合与参照数据敏感性}~节。
+解释这些差异前，还需核对各列的覆盖范围、评估期、时间聚合、有效样本与汇总权重。PLUMBER2 为站点资料，与格点产品比较时需明确空间代表范围，并在共同站点和有效时期上组织可比结果。ILAMB monthly（原论文正文对应 CLASS，图面列标签沿用平台数据条目名）的具体产品及版本，以及图中各列实际采用的样本与汇总口径，仍需根据原始配置确认。分析方法见第~\ref{模式集合与参照数据敏感性}~节。
 
 \bilingualheading{section}{案例共性总结}{Common Lessons from the Cases}\label{案例共性总结}
 
-ET/LH/SH 与多参照案例展示了不同变量和参照组合下的结果差异，分类分组与径流方案案例则进一步呈现总体汇总和局地表现的关系。解释这些结果时，需要核对各组的有效样本、指标归一化与汇总方法，再讨论差异涉及哪些区域和条件。
-
-KGESS、MFM 和综合评分提供了不同侧面的信息，分量、过程线和取值分布有助于解释分数差异。水文联合评估与人类活动案例进一步说明，过程解释需要相应变量、独立资料和对照试验支持。已有图件可用于识别值得检查的站点与区域，追加试验则应围绕尚待判断的过程问题展开。
+ET/LH/SH 与多参照案例展示了不同变量和参照组合下的结果差异，分类分组与径流方案案例则进一步呈现总体汇总和局地表现的关系。解释这些结果时，需要核对各组的有效样本、指标归一化与汇总方法，再讨论差异涉及哪些区域和条件。KGESS、MFM 和综合评分提供了不同侧面的信息，分量、过程线和取值分布有助于解释分数差异。水文联合评估与人类活动案例进一步说明，过程解释需要相应变量、独立资料和对照试验支持。已有图件可用于识别值得检查的站点与区域，追加试验则应围绕尚待判断的过程问题展开。
 
 评估结论应写明所用变量、参照、时期、区域和样本，说明已得到支持的表现及尚未验证的条件。明确已有判断的依据和仍需检验的问题，评估结果才有可能为下一轮参数调整与过程方案改进提供依据。

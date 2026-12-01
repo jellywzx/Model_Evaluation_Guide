@@ -225,7 +225,7 @@ openbench ref show GLEAM_v4.2a_LowRes
 openbench ref scan /data/OpenBench/reference --dry-run
 \end{lstlisting}
 
-扫描目录可以是资料的上层目录，不必与配置中的网格资料根目录处于同一层级。\texttt{ref scan} 还可用于注册新资料，示例中的 \texttt{--dry-run} 只预览，不写入注册表。如果某个本地参照数据没有收录，应先注册 \texttt{profile}，再在 \texttt{openbench.yaml} 中引用它。注册和扩展细节见附录~\ref{扩展OpenBench的方法与技巧}。
+扫描目录可以是资料的上层目录，不必与配置中的网格资料根目录处于同一层级。\texttt{ref scan} 还可用于注册新资料，示例中的 \texttt{--dry-run} 只预览，不写入注册表。如果某个本地参照数据没有收录，可直接用 \texttt{openbench ref register} 注册具体数据条目；若先用 \texttt{ref register-profile} 注册了跨分辨率模板，还需配合 \texttt{ref scan --rescan} 生成具体数据条目后，才能在 \texttt{openbench.yaml} 中引用。注册和扩展细节见附录~\ref{扩展OpenBench的方法与技巧}。
 
 \bilingualheading{subsection}{模拟数据}{Simulation Data}
 

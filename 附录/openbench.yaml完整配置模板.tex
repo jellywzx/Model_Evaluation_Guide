@@ -2,9 +2,7 @@
 \englishheading{appendix}{Complete \texttt{openbench.yaml} Configuration Template}
 \begingroup\setlength{\emergencystretch}{2em}
 
-附录~\ref{OpenBench安装与配置指南}~说明了安装、数据准备和运行流程。本附录给出配套的 \texttt{openbench.yaml} 示例，第~\ref{sec:appb_basic}~节给出基础配置，第~\ref{sec:appb_multimodel}~节在此基础上扩展参照数据和模拟实验。模板按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。
-
-用 \texttt{openbench ref list} 和 \texttt{openbench model list} 查询参照数据和模式的注册名称，文件路径、实际变量名和单位应与本地资料一致。配置中的标准变量、指标和图表名称及相关使用条件，可用 \texttt{openbench check openbench.yaml} 核对。
+附录~\ref{OpenBench安装与配置指南}~说明了安装、数据准备和运行流程。本附录给出配套的 \texttt{openbench.yaml} 示例，第~\ref{sec:appb_basic}~节给出基础配置，第~\ref{sec:appb_multimodel}~节在此基础上扩展参照数据和模拟实验。模板按本书修订时的 \texttt{colm-openbench \OpenBenchVersion} 核对。用 \texttt{openbench ref list} 和 \texttt{openbench model list} 查询参照数据和模式的注册名称，文件路径、实际变量名和单位应与本地资料一致。配置中的标准变量、指标和图表名称及相关使用条件，可用 \texttt{openbench check openbench.yaml} 核对。
 
 \bilingualheading{section}{基础配置示例}{Basic Configuration Example}\label{sec:appb_basic}
 
@@ -107,15 +105,9 @@ statistics:
 \texttt{project.\allowbreak{}tim\_\allowbreak{}res} 和 \texttt{project.\allowbreak{}grid\_\allowbreak{}res} 指定评估目标的时间、空间分辨率，模拟条目中的同名字段描述输入资料自身的分辨率。本例的输入资料与评估目标均采用月尺度、\(0.5^\circ\) 网格，其他资料不必相同。模拟数据的 \texttt{tim\_\allowbreak{}res: Month} 表示月时间间隔，\texttt{data\_\allowbreak{}groupby: Month} 则表示文件按月组织，两者在其他资料中可以不同。
 \end{minipage}\par
 
-\texttt{simulation.\allowbreak{}\_defaults} 提供多个实验共用的设置，各实验条目可覆盖这些设置。变量映射可采用模式 \texttt{profile}，再通过条目中的 \texttt{variables} 局部调整。
+\texttt{simulation.\allowbreak{}\_defaults} 提供多个实验共用的设置，各实验条目可覆盖这些设置。变量映射可采用模式 \texttt{profile}，再通过条目中的 \texttt{variables} 局部调整。模板中的 \texttt{metrics} 指定待计算的评估指标，\texttt{scores} 指定需要输出的评分结果。综合评分 \texttt{Overall\_Score} 由五个分项加权合成，即 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore}，将这些分项单独列入即可分别保存结果，具体权重见第~\ref{评分系统与指标体系}~节。
 
-模板中的 \texttt{metrics} 指定待计算的评估指标，\texttt{scores} 指定需要输出的评分结果。综合评分 \texttt{Overall\_Score} 由五个分项加权合成，即 \texttt{nBiasScore}、\texttt{nRMSEScore}、\texttt{nPhaseScore}、\texttt{nIavScore} 和 \texttt{nSpatialScore}，将这些分项单独列入即可分别保存结果，具体权重见第~\ref{评分系统与指标体系}~节。
-
-\texttt{strict\_\allowbreak{}reference} 用于参照关键元数据的来源检查，启用后将已标记为低置信度默认值的情况从警告升级为错误。\texttt{IGBP\_\allowbreak{}groupby}、\texttt{PFT\_\allowbreak{}groupby} 和 \texttt{climate\_\allowbreak{}zone\_\allowbreak{}groupby} 用于生成分组统计与比较结果，可据此检查模式表现及改进结论是否随土地覆盖、植物功能型或气候区变化，分析方法见第~\ref{评估结论的不确定性与稳健性}~节。
-
-\texttt{project} 块还可设置 \texttt{debug\_\allowbreak{}mode}、\texttt{only\_\allowbreak{}drawing}、\texttt{force}、\texttt{station\_\allowbreak{}plots}、\texttt{io} 和 \texttt{dask}。站点评估中可用 \texttt{station\_\allowbreak{}plots: false} 关闭逐站时间序列图，以减少绘图耗时，指标、评分和站点分布图仍照常生成。
-
-模板中的 \texttt{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。当前稳定版不接受 \texttt{uncertainty} 顶层块，采样区间与配对比较需按第~\ref{评估结论的不确定性与稳健性}~节的方法另行分析。
+\texttt{strict\_\allowbreak{}reference} 用于参照关键元数据的来源检查，启用后将已标记为低置信度默认值的情况从警告升级为错误。\texttt{IGBP\_\allowbreak{}groupby}、\texttt{PFT\_\allowbreak{}groupby} 和 \texttt{climate\_\allowbreak{}zone\_\allowbreak{}groupby} 用于生成分组统计与比较结果，可据此检查模式表现及改进结论是否随土地覆盖、植物功能型或气候区变化，分析方法见第~\ref{评估结论的不确定性与稳健性}~节。\texttt{project} 块还可设置 \texttt{debug\_\allowbreak{}mode}、\texttt{only\_\allowbreak{}drawing}、\texttt{force}、\texttt{station\_\allowbreak{}plots}、\texttt{io} 和 \texttt{dask}。站点评估中可用 \texttt{station\_\allowbreak{}plots: false} 关闭逐站时间序列图，以减少绘图耗时，指标、评分和站点分布图仍照常生成。模板中的 \texttt{timezone} 当前只参与缓存签名，并不执行时区平移，跨时区站点数据仍需在数据准备阶段自行对齐。当前稳定版不接受 \texttt{uncertainty} 顶层块，采样区间与配对比较需按第~\ref{评估结论的不确定性与稳健性}~节的方法另行分析。
 
 \bilingualheading{section}{多参照数据和多模式配置}{Configuration for Multiple Reference Datasets and Models}\label{sec:appb_multimodel}
 
@@ -199,9 +191,7 @@ noahmp5_et:
 
 \bilingualheading{section}{检查与运行命令}{Validation and Run Commands}\label{sec:appb_check_run}
 
-进入主配置所在目录，执行 \texttt{openbench check openbench.yaml} 进行预检查。\texttt{./output} 相对于当前工作目录解析，按上述方式执行时，本例的输出根目录位于主配置所在目录下。
-
-预检查通过后，按第~\ref{sec:appa_minimal_run}~节运行评估，该节也说明了缓存复用与站点预处理续算的适用条件。需要绕过缓存时，可用 \texttt{--force} 按当前配置与运行模式重算所选任务。
+进入主配置所在目录，执行 \texttt{openbench check openbench.yaml} 进行预检查。\texttt{./output} 相对于当前工作目录解析，按上述方式执行时，本例的输出根目录位于主配置所在目录下。预检查通过后，按第~\ref{sec:appa_minimal_run}~节运行评估，该节也说明了缓存复用与站点预处理续算的适用条件。需要绕过缓存时，可用 \texttt{--force} 按当前配置与运行模式重算所选任务。
 
 \bilingualheading{section}{常见错误}{Common Errors}
 

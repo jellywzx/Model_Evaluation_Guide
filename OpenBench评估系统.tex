@@ -3,7 +3,7 @@
 
 第~\ref{评估流程}~章给出了从问题设计到结论形成的评估流程。其中的数据处理、指标计算、比较制图和结果记录，需要在不同模式、参照数据和试验之间反复执行。本章以 OpenBench 为例，说明如何通过配置组织这些工作，并核对输出与既定评估方案是否一致。
 
-本章依据 2026 年 11 月 13 日核对的 OpenBench 官方仓库 \texttt{main} 分支源码与用户指南，源码版本为 \OpenBenchVersion，核对提交为 \texttt{c1565be}\footnote{OpenBench 官方仓库，\url{https://github.com/CoLM-SYSU/OpenBench/tree/c1565be3d820b2909ffefe2c463b96247afd66e5}。}。后续版本若调整命令或字段，应结合所用版本的命令行帮助和随包文档核查。
+本章依据 2026 年 11 月 13 日核对的 OpenBench 官方仓库 \texttt{main} 分支源码与用户指南，源码版本为 \OpenBenchVersion，核对提交为 \texttt{c1565be}\footnote{OpenBench 官方仓库，\url{https://github.com/CoLM-SYSU/OpenBench/tree/c1565be3d820b2909ffefe2c463b96247afd66e5}。}。需要注意，PyPI 发布的 \OpenBenchVersion\ 稳定包与开发提交 \texttt{c1565be} 在部分预检严格度（如单年数据启用 \texttt{nIavScore} 时的拦截规则）上略有差异，正式复现时应以实际安装版本或指定提交为准。后续版本若调整命令或字段，应结合所用版本的命令行帮助和随包文档核查。
 
 \bilingualheading{section}{OpenBench 的用途与定位}{Uses and Role of OpenBench}\label{设计理念与系统架构}
 
@@ -21,7 +21,7 @@ OpenBench 主要面向陆面过程评估。同一配置可组织多个模式、�
 平台 & 主要侧重 & 对本书的启示 \\
 \midrule
 ILAMB & 全球陆面变量、综合评分和网页报告 & 标准化评分和跨模式汇总需要清楚的数据、变量和区域层级 \\
-ESMValTool & CMIP 和地球系统模式诊断 & 平台应把诊断脚本、配方和输出元数据绑定，保证复现 \\
+ESMValTool & CMIP 和地球系统模式诊断 & 平台应把诊断脚本、配置文件（配方）和输出元数据绑定，保证复现 \\
 PALS 与 PLUMBER & 站点通量、简单基准模型和过程诊断 & 复杂模式应和合理基准比较，而不只是和观测比较 \\
 LVT & 陆面验证、数据同化和不确定性分析 & 评估系统应支持多数据源、多模式和不确定性追踪 \\
 MET / METplus & 天气、气候和水文业务评估 & 指标和图表应服务明确预测任务，并保留业务可追踪性 \\
@@ -34,9 +34,7 @@ OpenBench 按配置执行数据处理、指标计算和结果输出。参照数�
 
 \bilingualheading{section}{评估流程与系统组成}{Evaluation Workflow and System Components}\label{OpenBench当前架构}
 
-OpenBench 的主要评估流程包括 Preprocess、Evaluate、Compare 和 Report 四个阶段。Preprocess 读取模拟和参照数据，并按配置完成变量映射、单位处理、时间对齐、重网格、空间裁剪和有效掩膜处理。Evaluate 针对每个变量、模拟与参照数据的组合计算指标和评分。Compare 按配置汇总结果并生成比较图表。Report 在启用报告生成时，汇集已有结果并生成报告。配置、参照资料注册表和模式数据配置模板支持这些阶段，图~\ref{fig:openbench-architecture}~给出其关系，表~\ref{tab:openbench_pipeline}~列出各阶段的主要工作和需要研究者确认的事项。
-
-配置、日志和运行清单用于追溯整次评估的设置与执行情况。平台在项目输出目录写出 \path{run_manifest.json}，将任务与相应配置和输入信息关联起来。运行记录的内容及项目归档方法见第~\ref{结果解读与应用指南}~节。
+OpenBench 的主要评估流程包括 Preprocess、Evaluate、Compare 和 Report 四个阶段。Preprocess 读取模拟和参照数据，并按配置完成变量映射、单位处理、时间对齐、重网格、空间裁剪和有效掩膜处理。Evaluate 针对每个变量、模拟与参照数据的组合计算指标和评分。Compare 按配置汇总结果并生成比较图表。Report 在启用报告生成时，汇集已有结果并生成报告。配置、参照资料注册表和模式数据配置模板支持这些阶段，图~\ref{fig:openbench-architecture}~给出其关系，表~\ref{tab:openbench_pipeline}~列出各阶段的主要工作和需要研究者确认的事项。配置、日志和运行清单用于追溯整次评估的设置与执行情况。平台在项目输出目录写出 \path{run_manifest.json}，将任务与相应配置和输入信息关联起来。运行记录的内容及项目归档方法见第~\ref{结果解读与应用指南}~节。
 
 \begin{figure}[htbp]
 \centering
@@ -72,7 +70,6 @@ OpenBench 的主要评估流程包括 Preprocess、Evaluate、Compare 和 Report
 \label{fig:openbench-architecture}
 \end{figure}
 
-
 上述阶段承接第~\ref{评估流程}~章中的多项工作。Preprocess 对应第~\ref{准备并对齐评估数据}~节的数据准备与对齐，Evaluate 和 Compare 对应第~\ref{计算指标并检查图表}~节的指标计算与图表检查，Report 为第~\ref{限定结论并进入下一轮}~节的结果整理与归档提供支持。问题定义、模式试验、原因判断和结论形成，仍需研究者依据第~\ref{明确需求与实验设计}~节、第~\ref{执行对照与必要实验}~节、第~\ref{描述差异并开展误差归因}~节和第~\ref{限定结论并进入下一轮}~节的方法完成。第~\ref{OpenBench不确定性分析}~节进一步说明平台对第~\ref{评估结论的不确定性与稳健性}~节各类分析的支持情况与需要补充的工作。
 
 \begin{table}[!htbp]
@@ -87,7 +84,7 @@ OpenBench 的主要评估流程包括 Preprocess、Evaluate、Compare 和 Report
 Preprocess & 数据读取、变量映射、单位转换、重网格、时间对齐、掩膜 & 原始数据是否可读且含义明确，单位和变量含义是否一致，重网格和掩膜是否适合研究问题 \\
 Evaluate & 对每个组合计算 metrics 和 scores & 指标是否回答了科学问题，是否需要 MFM、极端事件或分组诊断 \\
 Compare & 生成多模式、多参照数据或多区域比较图表 & 排名是否受参照数据选择和样本范围控制，是否需要不确定性说明 \\
-Report & 启用报告生成时，汇集已有结果并生成报告 & 报告是否足以复查结论，失败和跳过组合是否被解释，外部归档是否补齐数据来源链、复现实验步骤与校验值 \\
+Report & 启用报告生成时，汇集已有结果并生成报告 & 报告是否足以复查结论，失败和跳过组合是否被解释，外部归档是否补齐数据溯源信息、复现实验步骤与校验值 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -96,7 +93,7 @@ Report & 启用报告生成时，汇集已有结果并生成报告 & 报告是�
 
 \bilingualheading{section}{配置文件}{Configuration Files}\label{openbench.yaml配置}
 
-当前 OpenBench 使用单一 \texttt{openbench.yaml} 作为任务入口。一份配置的顶层结构包括八个正式配置块，\texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics}。其中前四个块必须提供，后四个块可根据需要显式指定或采用默认值。各顶层块的职责见表~\ref{tab:openbench_yaml_blocks}，完整模板见附录~\ref{openbench.yaml完整配置模板}。
+当前 OpenBench 使用单一 \texttt{openbench.yaml} 作为任务入口。一份配置的顶层结构包括八个正式配置块，依次为 \texttt{project}、\texttt{evaluation}、\texttt{reference}、\texttt{simulation}、\texttt{metrics}、\texttt{scores}、\texttt{comparison} 和 \texttt{statistics}。其中前四个块必须提供，后四个块可根据需要显式指定或采用默认值。各顶层块的职责见表~\ref{tab:openbench_yaml_blocks}，完整模板见附录~\ref{openbench.yaml完整配置模板}。
 
 \begin{table}[!htbp]
 \centering
@@ -217,7 +214,7 @@ openbench model register MyModel --data-type grid --grid-res 0.5 \
 {\emergencystretch=1em
 当前注册表收录多类参照产品与变量，包括 GLEAM v4.3a 和 v4.3b 的日尺度 MidRes、月平均 LowRes 条目，以及 v4.2a 条目。OBRefGen 站点产品覆盖湖泊面积与水位、通量塔、城市通量、土壤湿度、雪水当量和地下水等，泥沙评估则区分站点流量、悬沙浓度与悬沙输移量。使用这些条目前，应检查本地文件是否存在，并核对变量定义、单位、覆盖期及站点匹配条件。本书既有案例采用各自注明的数据版本和时期。\par}
 
-\path{Water_Surface_Elevation} 站点观测还可显式配置从 EGM2008 到 EGM96 的垂直基准订正。该功能仅适用于以米为单位的绝对水面高程，模拟值须已采用 EGM96，不能直接用于水深、相对水位或其他水位变量。订正需要用户自行提供两套 GeographicLib PGM 格网，不会自动下载。启用后，\texttt{--comparison-only} 不受支持，仅绘图模式也不能直接重建比较图或报告，应正常运行评估以刷新汇总结果。具体配置与限制见官方仓库文档 \path{docs/manual/station_vertical_datum.md}\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/docs/manual/station_vertical_datum.md}。}。
+\path{Water_Surface_Elevation} 站点观测还可显式配置从 EGM2008 到 EGM96 的垂直基准订正（即两种大地水准面高程基准之间的换算）。该功能仅适用于以米为单位的绝对水面高程，模拟值须已采用 EGM96，不能直接用于水深、相对水位或其他水位变量。订正需要用户自行提供两套 GeographicLib PGM 格网，不会自动下载。启用后，\texttt{--comparison-only} 不受支持，仅绘图模式也不能直接重建比较图或报告，应正常运行评估以刷新汇总结果。具体配置与限制可查阅官方仓库文档 \texttt{docs/\allowbreak{}manual/\allowbreak{}station\_\allowbreak{}vertical\_\allowbreak{}datum.\allowbreak{}md}\footnote{\url{https://github.com/CoLM-SYSU/OpenBench/blob/c1565be3d820b2909ffefe2c463b96247afd66e5/docs/manual/station_vertical_datum.md}。}。
 
 \bilingualheading{section}{指标、评分、统计分析与可视化模块}{Metrics, Scores, Statistical Analysis, and Visualization Modules}\label{评分系统与指标体系}\label{OpenBench不确定性分析}
 
@@ -250,9 +247,7 @@ MFM 可与其他指标配合用于诊断。例如，用 \texttt{bias}、\texttt{
 \end{tabularx}
 \end{table}
 
-核对评分组分和计算条件后，还需判断指标差异与模式排序是否随样本、参照数据或集合组成而改变。第~\ref{评估结论的不确定性与稳健性}~节给出了相应的分析方法，实施时需结合平台已有功能确定需要补充的分析。
-
-OpenBench \OpenBenchVersion 提供特定的不确定性分析入口。例如，\path{statistics.items} 中的 \path{Three_Cornered_Hat} 可用于满足其假设的数据源误差估计，\path{comparison.items} 中的 \path{Single_Model_Performance_Index} 会生成 SMPI 及其专用重采样区间。使用这些功能时，应按各自的统计对象、假设与输出解释结果。SMPI 的公式与区间解释见附录~\ref{评估指标公式详解}。
+核对评分组分和计算条件后，还需判断指标差异与模式排序是否随样本、参照数据或集合组成而改变。第~\ref{评估结论的不确定性与稳健性}~节给出了相应的分析方法，实施时需结合平台已有功能确定需要补充的分析。OpenBench \OpenBenchVersion 提供特定的不确定性分析入口。例如，在配置项 \texttt{statistics.\allowbreak{}items} 中，\path{Three_Cornered_Hat} 可用于满足其假设的数据源误差估计，\path{comparison.items} 中的 \path{Single_Model_Performance_Index} 会生成 SMPI 及其专用重采样区间。使用这些功能时，应按各自的统计对象、假设与输出解释结果。SMPI 的公式与区间解释见附录~\ref{评估指标公式详解}。
 
 {\emergencystretch=1.5em
 若研究需要通用的移动区块自助法、模式配对差值区间或排序判定，应从配对、对齐后的序列出发，在独立分析脚本中实施。当前版本的 \texttt{openbench.\allowbreak{}yaml} 将 \texttt{uncertainty} 顶层块判为未知配置键。分析时应保存代码版本、有效样本、时间缺口、块长、随机种子和有效重采样次数。网格区域平均与逐格点指标、固定站网时间抽样与站点网络空间抽样对应不同统计对象，应分别设计与报告。模式集合离散度和参照数据敏感性也应与时间采样区间分开解释。表~\ref{tab:openbench_uncertainty_verdicts}~给出项目自行归档时可采用的判定名称，项目可按本书约定在完成独立分析后填写相应记录值。\par}
@@ -280,16 +275,14 @@ OpenBench \OpenBenchVersion 提供特定的不确定性分析入口。例如，\
 
 OpenBench 的结果通常写入 \path{output/<project_name>/}。正常评估运行进入主流程后，会建立 \path{data/}、\path{metrics/}、\path{scores/}、\path{figures/}、\path{comparisons/}、\path{reports/}、\path{scratch/} 和 \path{tmp/} 八个子目录。格点结果按指标写成 NetCDF，站点结果写成汇总 CSV。
 
-开启报告生成时，可先查看 \path{reports/evaluation_report.html}。\path{reports/evaluation_report_standalone.html} 是内嵌图像、可单独分享的副本，其图像可能经过缩小与压缩，出版图仍应使用原始图件。解释报告中的差异时，可回到指标表、评分表、原始图件和日志核对具体结果。
-
-运行日志 \path{run.log}、运行清单 \path{run_manifest.json} 和缓存索引 \path{.openbench_cache.json}，分别用于查看执行过程、任务配置与来源信息，以及任务复用情况。这些文件的生成与运行阶段有关，可结合日志和命令输出核对。使用 \texttt{--dump-config} 运行时，中间配置写入 \path{debug/}，包括 \path{runner_config.yaml}、\path{main_nl.yaml}、\path{ref_nml.yaml}、\path{sim_nml.yaml} 和 \path{fig_nml.yaml} 五个文件。
+开启报告生成时，可先查看 \path{reports/evaluation_report.html}；其中 \texttt{reports/\allowbreak{}evaluation\_\allowbreak{}report\_\allowbreak{}standalone.\allowbreak{}html} 是内嵌图像、可单独分享的副本，其图像可能经过缩小与压缩，出版图仍应使用原始图件。解释报告中的差异时，可回到指标表、评分表、原始图件和日志核对具体结果。运行日志 \path{run.log}、运行清单 \path{run_manifest.json} 和缓存索引 \path{.openbench_cache.json}，分别用于查看执行过程、任务配置与来源信息，以及任务复用情况。这些文件的生成与运行阶段有关，可结合日志和命令输出核对。使用 \texttt{--dump-config} 运行时，中间配置写入 \path{debug/}，包括 \path{runner_config.yaml}、\path{main_nl.yaml}、\path{ref_nml.yaml}、\path{sim_nml.yaml} 和 \path{fig_nml.yaml} 五个文件。
 
 {\emergencystretch=1.5em
 重复运行时，系统会根据配置、算法版本和输入文件签名判断已完成的评估任务能否复用，并在任务成功完成后更新缓存索引，重网格权重也可跨运行复用。此外，站点任务可显式使用 \texttt{openbench run openbench.\allowbreak{}yaml --resume}，在预处理签名和产物完整性检查通过后复用站点预处理数据，再继续评估。该选项与 \texttt{--force}、\texttt{project.\allowbreak{}force:\ true}、\texttt{--comparison-only} 和 \texttt{project.\allowbreak{}only\_\allowbreak{}drawing:\ true} 互斥。复用情况记录在运行清单中各任务的 \texttt{preprocessing\_\allowbreak{}reused} 字段内。\par}
 
-第~\ref{陆面与地球系统模式评估概论}~章已把可复查性列为评估系统的四项基本要求之一，这里进一步区分三个层次。可追溯是指能够查明每项结果使用了哪些数据、代码、配置和处理步骤。同条件重复计算是指在相同输入与运行环境下能够再次得到一致结果。独立复现是指其他研究者依据公开说明和材料，能够重新完成分析并得到相同或足以支持同一结论的结果。由于并行归约、软件库和重网格实现可能造成微小数值差异，独立复现不一定要求逐位相同，但应事先说明关键指标或校验量的允许误差。
+第~\ref{陆面与地球系统模式评估概论}~章已把可复查性列为评估系统的四项基本要求之一，这里进一步区分三个层次。可追溯是指能够查明每项结果使用了哪些数据、代码、配置和处理步骤。同条件重复计算是指在相同输入与运行环境下能够再次得到一致结果。独立复现是指其他研究者依据公开说明和材料，能够重新完成分析并得到相同或足以支持同一结论的结果。由于并行计算汇总顺序、底层软件库版本或重网格实现的差异，可能引入微小的浮点数值差别，因此独立复现不一定要求结果逐位完全一致，但应事先说明关键指标或校验量的允许误差。
 
-项目归档应将本次配置、日志、报告、关键图表和输入版本相互对应，并说明异常、跳过和失败的组合，落实第~\ref{保证结果可复查}~节的复查要求。归档记录应同时说明数据与结果来源链和复现实验步骤，以及本次实际使用的缓存与续算方式、复用任务和输入数据变化。使用 \texttt{--force} 时，应结合当前配置选定的任务和运行模式说明重算范围，具体行为见第~\ref{OpenBenchCLI工作流}~节。建议归档内容见表~\ref{tab:openbench_reproducibility_manifest}，各项按实际运行条件和资料情况填写。
+项目归档应将本次配置、日志、报告、关键图表和输入版本相互对应，并说明异常、跳过和失败的组合，落实第~\ref{保证结果可复查}~节的复查要求。归档记录应同时说明数据与结果溯源信息和复现实验步骤，以及本次实际使用的缓存与续算方式、复用任务和输入数据变化。使用 \texttt{--force} 时，应结合当前配置选定的任务和运行模式说明重算范围，具体行为见第~\ref{OpenBenchCLI工作流}~节。建议归档内容见表~\ref{tab:openbench_reproducibility_manifest}，各项按实际运行条件和资料情况填写。
 
 平台在预处理和指标计算前写出 \path{run_manifest.json}，保存解析后配置，以及各任务的变量、模拟、参照数据、缓存键与配置哈希。相关哈希信息还记录 OpenBench 版本、源码指纹，以及输入文件的路径、大小、修改时间和抽样内容摘要。清单写入失败时会记录警告，需结合日志核对记录是否完整。仅绘图且已有清单时，平台保留原评估记录。项目可在这些记录的基础上补充来源与处理过程信息（Provenance），包括原始数据 DOI 或版本、被评估模式的源码版本和外部处理步骤，并按归档需要保存为机器可读的 JSON 或 YAML。对大文件计算的抽样摘要与完整文件校验应分别说明，需要完整校验时可另行保存相应校验值。补充记录的命名与位置按项目归档约定确定。
 
@@ -305,7 +298,7 @@ OpenBench 的结果通常写入 \path{output/<project_name>/}。正常评估运�
 类别 & 建议记录内容 & 用途 \\
 \midrule
 平台与环境 & OpenBench \OpenBenchVersion、代码 commit、OS、Python 及依赖版本，按实际使用情况记录虚拟环境、容器或 Conda 环境 & 支持运行环境重建和重复计算 \\
-数据与结果来源链 & 模式版本、模式 commit、参照数据 DOI 或版本、访问日期、许可证、输入文件校验值 & 追踪每个分数来自哪批输入 \\
+数据与结果溯源信息 & 模式版本、模式 commit、参照数据 DOI 或版本、访问日期、许可证、输入文件校验值 & 追踪每个分数来自哪批输入 \\
 复现实验步骤 & 配置文件、命令行、重网格方法、时间对齐、掩膜、区域范围、指标参数，以及涉及随机过程时使用的随机种子 & 防止隐含处理差异改变结论 \\
 输出校验 & 指标表校验值、关键图表路径、失败组合列表、有效样本数、缓存命中记录 & 支持结果完整性核查 \\
 机器可读的来源与处理过程记录 & \path{run_manifest.json}、\path{run.log}、按需保存的 \texttt{--dump-config} 输出及项目补充的 \texttt{JSON/YAML} & 连接运行配置、任务与输入签名，补充数据出处、模式源码版本和外部处理过程，支持自动核查 \\
@@ -318,13 +311,11 @@ OpenBench 的结果通常写入 \path{output/<project_name>/}。正常评估运�
 OpenBench v3 提供可选的图形界面（GUI），用于交互式创建配置、选择参照数据、选择模式 profile、管理运行参数和查看运行状态。GUI 可载入、预览并导出统一的 \path{openbench.yaml}，交互式配置完成后，可继续使用命令行执行同一项目。GUI 更适合教学、首次配置和复杂项目的可视化检查。批量实验和论文复现仍建议保留命令行脚本，因为命令行更容易纳入版本控制和 HPC 作业系统。安装并启动 GUI 可使用以下命令，其中的 \texttt{[gui]} 可选依赖已包含界面内 SSH 远程运行所需的组件。
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small,breaklines=true]
-pip install "colm-openbench[gui]"
+pip install "colm-openbench[gui]==3.1.1"
 openbench gui
 \end{lstlisting}
 
-需要远程交互时，可在 GUI 中配置 SSH 连接和远端 Python 或 Conda 环境，上传配置，启动检查与评估，并查看日志和运行进度。GUI 通过 SSH 在所连接的远端执行环境中直接运行 OpenBench。
-
-需要排队分配计算资源的集群任务，可通过 Slurm、PBS 或 LSF 作业脚本提交，在作业获得的执行环境中运行 \texttt{openbench run openbench.yaml --cores N}。\texttt{N} 应与作业实际获得的 CPU 资源相匹配。执行端需安装 OpenBench 及运行依赖，并能访问配置所指向的数据。附录~\ref{OpenBench安装与配置指南}~给出安装和集群运行的最小示例。
+需要远程交互时，可在 GUI 中配置 SSH 连接和远端 Python 或 Conda 环境，上传配置，启动检查与评估，并查看日志和运行进度。GUI 通过 SSH 在所连接的远端执行环境中直接运行 OpenBench。需要排队分配计算资源的集群任务，可通过 Slurm、PBS 或 LSF 作业脚本提交，在作业获得的执行环境中运行 \texttt{openbench run openbench.yaml --cores N}。\texttt{N} 应与作业实际获得的 CPU 资源相匹配。执行端需安装 OpenBench 及运行依赖，并能访问配置所指向的数据。附录~\ref{OpenBench安装与配置指南}~给出安装和集群运行的最小示例。
 
 \bilingualheading{section}{OpenBench 的扩展方法}{Extending OpenBench}\label{使用与扩展方法}
 

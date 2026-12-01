@@ -98,9 +98,7 @@ openbench ref scan /data/Reference --rescan --auto
 \end{lstlisting}
 \end{minipage}\par
 
-软件升级后，先用 \texttt{openbench registry diff} 检查本地覆盖是否仍遮蔽新版内置条目。\texttt{openbench registry prune} 仅删除冗余内容并精简覆盖，保持当前生效值不变。需要恢复某条目的新版内置值时，使用 \texttt{openbench registry reset ENTRY}，核对显示的变更后执行。若名称同时属于参照数据和模式，还需指定 \texttt{--kind references} 或 \texttt{--kind models}。
-
-\texttt{prune} 和 \texttt{reset} 会备份本次修改的目录覆盖文件。独立的用户 YAML 覆盖文件需另行按命令提示核对，并按第~\ref{sec:dev-cache}~节保存实际使用的注册信息。
+软件升级后，先用 \texttt{openbench registry diff} 检查本地覆盖是否仍遮蔽新版内置条目。\texttt{openbench registry prune} 仅删除冗余内容并精简覆盖，保持当前生效值不变。需要恢复某条目的新版内置值时，使用 \texttt{openbench registry reset ENTRY}，核对显示的变更后执行。若名称同时属于参照数据和模式，还需指定 \texttt{--kind references} 或 \texttt{--kind models}。\texttt{prune} 和 \texttt{reset} 会备份本次修改的目录覆盖文件，独立的用户 YAML 覆盖文件需另行按命令提示核对，并按第~\ref{sec:dev-cache}~节保存实际使用的注册信息。
 
 \bilingualheading{section}{注册或调整模式配置模板}{Registering or Modifying Model Profiles}\label{sec:appf_model_profile}
 
@@ -191,7 +189,6 @@ openbench model show CoLM2024
 
 \texttt{model validate} 检查变量名、单位是否缺失，以及表达式的语法和允许操作。实际文件中的变量读取及派生结果，按第~\ref{sec:appf_validation}~节的流程进一步核对。
 
-
 \bilingualheading{section}{扫描模拟数据并生成配置片段}{Scanning Simulation Data and Generating Configuration Snippets}\label{sec:appf_sim_scan}
 
 一个目录下包含多个实验或多个站点文件时，可用扫描命令生成 \texttt{simulation} 配置。下面第一条命令使用 \texttt{--dry-run} 预览，第二条使用 \texttt{--model auto} 自动识别模式，并在确认后写出配置。自动识别依据目录名称和 NetCDF 变量与已有模板的匹配情况，无法确定模式时，需按提示补充信息。
@@ -224,7 +221,7 @@ openbench sim scan /data/Simulation/CoLM2024 \
 \begin{itemize}
 \item \textbf{指标：}入口文件为 \texttt{openbench/\allowbreak{}core/\allowbreak{}metrics.py}，在 \texttt{metrics} 类中新增公开方法，用于逐对计算误差、变率或其他评价量。
 \item \textbf{评分：}入口文件为 \texttt{openbench/\allowbreak{}core/\allowbreak{}scores.py}，在 \texttt{scores} 类中实现无量纲评分及综合评分，例如 ILAMB 分项与综合评分。
-\item \textbf{统计模块：}入口位于 \texttt{openbench/\allowbreak{}core/\allowbreak{}statistics/} 下的 \texttt{stat\_*.py} 文件。需在该目录的 \texttt{\_\_init\_\_.py} 中导出相应的计算函数，并在同一目录的 \texttt{Mod\_\allowbreak{}Statistics.py} 的 \texttt{StatisticsProcessing} 类绑定、提供 \texttt{scenarios\_\allowbreak{}<Name>\_\allowbreak{}analysis} 入口，以接入相应的输入配置和输出处理。
+\item \textbf{统计模块：}入口位于 \texttt{openbench/\allowbreak{}core/\allowbreak{}statistics/} 下的 \texttt{stat\_*.py} 文件。需在该目录的 \texttt{\_\_init\_\_.py} 中导出计算函数，并在同一目录的 \texttt{Mod\_\allowbreak{}Statistics.py} 的 \texttt{StatisticsProcessing} 类中绑定、提供 \texttt{scenarios\_\allowbreak{}<Name>\_\allowbreak{}analysis} 入口，以接入输入配置与输出处理；同时在 \texttt{openbench/\allowbreak{}data/\allowbreak{}fignml/\allowbreak{}figlib.yaml} 中登记模块名，以通过 \texttt{openbench check} 预检。
 \item \textbf{比较图表：}绘图函数位于 \texttt{openbench/\allowbreak{}visualization/} 下的 \texttt{Fig\_*.py}，通过该目录中的 \texttt{\_\_init\_\_.py} 导出。其常规评估计算由 \texttt{openbench/\allowbreak{}core/\allowbreak{}comparison.py} 中的 \texttt{ComparisonProcessing} 类及其 \texttt{\_comparison\_\allowbreak{}*.py} 混入模块实现，用于提供 \texttt{scenarios\_\allowbreak{}<Name>\_\allowbreak{}comparison} 入口。仅重绘时则由 \texttt{openbench/\allowbreak{}visualization/\allowbreak{}only\_\allowbreak{}drawing.py} 的对应绘图入口读取已保存结果并绘图。两条路径应明确保存和读取的中间文件。沿用平台绘图配置机制时，还需在 \texttt{openbench/\allowbreak{}data/\allowbreak{}fignml/} 提供配置文件，并在同目录 \texttt{figlib.yaml} 的 \texttt{comparison\_nml} 中登记 \texttt{<Name>\_\allowbreak{}source}，与第~\ref{使用与扩展方法}~节的示例对应。
 \item \textbf{自定义滤镜：}用于需要 Python 逻辑的质量控制、时间轴修正或站点筛选。用户滤镜的存放和调用方式见第~\ref{sec:appf_custom_filters}~节，内置实现位于 \texttt{openbench/\allowbreak{}data/\allowbreak{}custom/}。
 \end{itemize}

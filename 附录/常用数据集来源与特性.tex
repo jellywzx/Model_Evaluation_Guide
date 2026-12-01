@@ -3,9 +3,7 @@
 
 第~\ref{参照数据}~章讨论了参照数据的选择与比较条件。本附录汇集常用数据集的变量、时空特征、资料范围和获取入口，供查阅时初步筛选。数据按用途分为作物（表~\ref{tab:crop-datasets}）、城市（表~\ref{tab:urban-datasets}）、水库、河流和湖泊（表~\ref{tab:dam-datasets}）、水循环（表~\ref{tab:water-datasets}）、生态系统和碳循环（表~\ref{tab:ecosystem-datasets}）、辐射和能量循环（表~\ref{tab:radiation-datasets}）及驱动资料（表~\ref{tab:forcing-datasets}）七类。
 
-查表时应区分原生产品与处理后资料、连续序列与基准年空间图，以及网格间距与有效空间分辨率。OpenBench 派生条目的时空特征按其处理版本理解，表列历史时段未必覆盖产品当前的全部记录。同一产品的不同变量或处理版本可出现在多表中，数据来源仍可能相关。
-
-资料的处理方法也影响其用途。例如，PLUMBER2 提供经过质量控制和气象强迫补缺的站点资料，部分通量还经过能量闭合修正。ERA5-Land 不直接同化观测，观测通过 ERA5 气象强迫间接影响其模拟结果~\citep{ukkola2022flux,munoz2021era5}。ILAMB 是评估框架和数据目录入口，选用时仍需识别其底层产品~\citep{collier2018ilamb}。
+查表时应区分原生产品与处理后资料、连续序列与基准年空间图，以及网格间距与有效空间分辨率。OpenBench 派生条目的时空特征按其处理版本理解，表列历史时段未必覆盖产品当前的全部记录。同一产品的不同变量或处理版本可出现在多表中，彼此并非独立数据源。资料的处理方法也影响其用途。例如，PLUMBER2 提供经过质量控制和气象强迫补缺的站点资料，部分通量还经过能量闭合修正。ERA5-Land 不直接同化观测，观测通过 ERA5 气象强迫间接影响其模拟结果~\citep{ukkola2022flux,munoz2021era5}。ILAMB 是评估框架和数据目录入口，选用时仍需识别其底层产品~\citep{collier2018ilamb}。
 
 下列表格为本手册 \GuideRevision\ 修订时整理的目录。项目还应记录产品版本、原生变量与单位、时空覆盖、预处理步骤、发布或访问日期、许可证、DOI 或网址及文件校验值。OpenBench 数据注册表和配置按平台支持的字段填写，其余来源信息随项目归档。选定产品后，应按附录~\ref{OpenBench安装与配置指南}、\ref{openbench.yaml完整配置模板}~核对 OpenBench 注册名、变量映射和处理版本，表中产品名未必与注册名相同。单位、深度、基准与转换方法见附录~\ref{物理量单位与守恒约定}。
 
@@ -53,7 +51,7 @@
 \textbf{ChinaCropPhen1km} & 作物物候 & 1 km／逐年 & 2000--2015 & 中国 & \citep{luo2020chinacropphen1km} & \url{https://doi.org/10.6084/m9.figshare.8313530} \\
 \textbf{GCPE} & 作物物候（多年平均） & 0.5°／多年平均 & 1996--2005 & 全球 & \citep{mori2023gcpe} & \url{https://doi.org/10.2480/agrmet.D-23-00004} \\
 \textbf{CROPGRIDS} & 收获面积与实际种植面积 & 0.05°／基准年 & 2020 & 全球 & \citep{tang2024cropgrids} & \url{https://figshare.com/articles/dataset/CROPGRIDS/22491997} \\
-\textbf{AgERA5} & 作物模拟的气象强迫 & 0.1°／逐日 & 1979--2023 & 全球 & C3S (2019) & \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/sis-agrometeorological-indicators?tab=overview} \\
+\textbf{AgERA5 v2.0} & 作物模拟的气象强迫 & 0.1°／逐日 & 1979 年起 & 全球 & C3S (2020) & \url{https://doi.org/10.24381/cds.6c68c9bb} \\
 
 \end{longtable}
 \noindent 注：Wit2022 行列示 CDS 产品集合的时间坐标范围。作物生产力指标按 2000--2024 收获年组织，具体变量和年份的覆盖情况需另行核对。CDS 于 2025 年 2 月 13 日公告弃用该产品，并宣布三个月后关闭数据访问，公告可由~\url{https://cds.climate.copernicus.eu/datasets/sis-agroproductivity-indicators?tab=overview}~查阅。
@@ -163,13 +161,15 @@
 \textbf{Caravan} & 河道流量 & 站点／逐日 & 随站点变化 & 全球 & \citep{kratzert2023caravan} & \url{https://doi.org/10.5281/zenodo.7540792}\newline\url{https://github.com/kratzert/Caravan/} \\
 \textbf{GRDC} & 河道流量 & 站点／逐日或逐月 & 1806--2023 & 全球 & The Global Runoff Data Centre (2022) & \url{https://portal.grdc.bafg.de/applications/public.html?publicuser=PublicUser} \\
 \textbf{GIEMS-2 湿地派生数据 v1.0} & 湿地水面范围（面向甲烷估计的派生产品） & 0.25°／逐月 & 1992--2020 & 全球 & \citep{prigent2023giemswetland} & \url{https://catalogue.ceda.ac.uk/uuid/1d01d0efb6c24c218489605b5aa44cf5/} \\
-\textbf{GloFAS 4.0} & 河道流量（水文再分析） & 0.05°／逐日 & 1980--2023 & 全球 & \citep{harrigan2020glofas} & \url{https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=overview} \\
+\textbf{GloFAS 4.0} & 河道流量（水文再分析） & 0.05°／逐日 & 1979 年起 & 全球 & \citep{grimaldi2022glofas4,harrigan2020glofas} & \url{https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=overview} \\
 \textbf{GRADES-hydroDL} & 河道流量（模型估计） & 河段／逐日 & 1980--2023 & 全球 & \citep{lin2019global, yang2023global} & \url{https://www.reachhydro.org/home/records/grades-hydrodl} \\
 \textbf{Reservoir\_\allowbreak{}area\_\allowbreak{}storage\_\allowbreak{}in\_\allowbreak{}China} & 淹没面积与蓄水量动态 & 水体矢量／逐月 & 2017--2021 & 中国 & \citep{chen2024monthly} & \url{https://doi.org/10.1594/PANGAEA.961148} \\
-\textbf{C3S 卫星湖面水温} & 湖面水温（卫星观测） & 0.05°／逐日 & 1995--2023 & 全球 & C3S CDS (2020) & \url{https://cds.climate.copernicus.eu/datasets/satellite-lake-water-temperature?tab=download} \\
+\textbf{C3S 卫星湖面水温} & 湖面水温（卫星上午过境观测） & 0.05°／逐日 & 1995 年起 & 全球 & C3S CDS (2020) & \url{https://cds.climate.copernicus.eu/datasets/satellite-lake-water-temperature?tab=download} \\
 \textbf{HYDAT} & 河道流量、水位与泥沙浓度 & 站点／逐日 & 随站点变化 & 加拿大 & 加拿大环境与气候变化部资料说明 & \url{https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/} \\
 
 \end{longtable}
+\noindent 注：C3S 卫星湖面水温为卫星上午过境观测；旧版 v4.5 在 2021 年后的部分资料存在已知问题，选用时应核对采用 v4.5.2 及以上修正版本。
+
 \end{scriptsize}
 \end{landscape}
 
